@@ -62,7 +62,7 @@ In the **IEEE 1219** maintenance process, impact analysis takes place in the **A
 
 #### Tool 2: `git grep` (data dependency)
 
-![grep data dependency](https://github.com/ngyuheng2003/traccar/raw/assignment_yew_jing_en/docs/impact-analysis/23005033/git_grep_output_.png)
+![grep data dependency](https://github.com/ngyuheng2003/traccar/raw/assignment_yew_jing_en/docs/impact-analysis/23005033/git_grep_output.png)
 
 **What it shows:**
 - The password is **written** in three places: `UserResource.java:131`, `BaseObjectResource.java:125-127` and `PasswordResource.java:85`. These match S2–S4.

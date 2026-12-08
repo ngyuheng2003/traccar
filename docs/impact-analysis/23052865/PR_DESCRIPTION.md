@@ -301,21 +301,4 @@ Two more items the tools could not see:
 | **curl on the running server** (dynamic) | Shows the real headers and pages, including third-party H2 pages that no static tool could see, and gives a "before" baseline to compare against after implementation. | Covers only the requests I sent. Paths I did not request (for example OpenID login) are not checked. |
 | **AI assistant** (Claude Code) | Quickly proposed browser-side risks (frames, inline scripts, HSTS behind a proxy) that are hard to find with code tools alone. | One suggestion was a false positive (`CorsResponseFilter`), so every answer had to be checked against the code and the other tools. |
 
-<details>
-<summary>Commands used (to reproduce)</summary>
 
-```bash
-git clone https://github.com/ngyuheng2003/traccar.git && cd traccar
-git checkout -b assignment_low_en_dong
-git submodule update --init traccar-web
-./gradlew assemble                                    # JDK 21
-jdeps -verbose:class -filter:none --multi-release 21 target/tracker-server.jar > jdeps_all.txt
-git grep -n -E 'addFilter|filter\("' -- src/main/java
-git grep -n -E 'setHeader\(|getHeaders\(\)\.add' -- src/main/java
-git grep --recurse-submodules -n -E '<style>|onerror=|\$\{customHead\}' -- traccar-web/index.html
-for c in $(git log --full-history --no-merges --format=%H -- src/main/java/org/traccar/web/WebServer.java); do
-  git show --name-only --format= $c; done | grep -v 'WebServer.java$' | sort | uniq -c | sort -rn | head -14
-java -jar target/tracker-server.jar ../run.xml        # web.port=18082, web.console=true, media.path set
-curl -s -D - -o /dev/null http://localhost:18082/      # and /api/server, /api/media/1/x.jpg, /console/, ...
-```
-</details>

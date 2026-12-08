@@ -1,0 +1,53 @@
+$ git log --full-history --no-merges --format=%H -- src/main/java/org/traccar/web/WebServer.java | wc -l
+76
+
+$ for c in $(git log --full-history --no-merges --format=%H -- src/main/java/org/traccar/web/WebServer.java); do \
+      git show --name-only --format= $c; done | grep -v "WebServer.java$" | sort | uniq -c | sort -rn | head -14
+     17 src/main/java/org/traccar/config/Keys.java
+     11 src/main/java/org/traccar/MainModule.java
+     11 build.gradle
+      8 src/main/java/org/traccar/Main.java
+      7 src/main/java/org/traccar/database/DataManager.java
+      7 src/main/java/org/traccar/api/ObjectMapperProvider.java
+      7 src/main/java/org/traccar/api/AsyncSocketServlet.java
+      5 src/main/java/org/traccar/storage/DatabaseStorage.java
+      5 src/main/java/org/traccar/api/resource/PositionResource.java
+      5 src/main/java/org/traccar/ServerManager.java
+      5 src/main/java/org/traccar/Context.java
+      4 src/main/java/org/traccar/web/WebModule.java
+      4 src/main/java/org/traccar/web/McpServerHolder.java
+      4 src/main/java/org/traccar/reports/common/ReportUtils.java
+
+$ # pairwise: commits of X that also changed WebServer.java  (comm -12 of the two "git log --full-history --no-merges" lists)
+  config/Keys.java             17 of 240 commits
+  web/OverrideFileFilter.java   3 of   4 commits
+  web/ConsoleServlet.java       3 of   5 commits
+  web/McpAuthFilter.java        3 of   5 commits
+  api/CorsResponseFilter.java   4 of   7 commits
+  web/WebModule.java            4 of   8 commits
+  api/AsyncSocketServlet.java   7 of  19 commits
+  api/MediaFilter.java          4 of  16 commits
+  web/OverrideTextFilter.java   1 of   4 commits
+
+$ git log -G "addFilter" --date=short --format="%h %ad %an  %s" -- src/main/java/org/traccar/web/WebServer.java
+f6f22ea32 2026-07-27 Anton Tananaev  Move media servlet filter
+a39b00963 2025-11-29 Anton Tananaev  Add MCP server authentication
+75ba19272 2025-08-10 Anton Tananaev  Rewrite override code
+50c620788 2025-08-10 Anton Tananaev  Fix client proxy
+b100cb211 2022-06-16 Anton Tananaev  Improve web injection
+104281f16 2022-06-07 Anton Tananaev  Extract user utils from reports
+59416923d 2019-03-31 Anton Tananaev  Convert project to gradle
+
+$ git log --full-history --no-merges --date=short --format="%h %ad %s" -S "HTTP_ONLY" -- src/main/java/org/traccar/config/Keys.java
+d941f5920 2024-10-24 No longer make the httpOnly attribute of the session cookie configurable
+e246da64f 2024-10-16 Add a parameter to configure the httpOnly attribut of the session cookie
+
+$ git blame -L 88,88 -L 153,155 --date=short src/main/java/org/traccar/web/WebServer.java
+b100cb2111 (Anton Tananaev 2022-06-16  88)         servletHandler.addFilter(GuiceFilter.class, "/*", EnumSet.allOf(Dispatcher
+75ba19272e (Anton Tananaev 2025-08-10 153)         FilterHolder filterHolder = new FilterHolder(new OverrideFileFilter());
+75ba19272e (Anton Tananaev 2025-08-10 154)         filterHolder.setInitParameter("overridePath", overrideReal.toString());
+75ba19272e (Anton Tananaev 2025-08-10 155)         servletHandler.addFilter(filterHolder, "/*", EnumSet.of(DispatcherType.REQ
+$ git blame -L 66,66 --date=short src/main/java/org/traccar/api/MediaFilter.java
+d65c5f1a76 (Anton Tananaev 2026-09-06 66)         httpResponse.setHeader(HttpHeaderNames.CONTENT_SECURITY_POLICY.toString(), 
+$ git show -s --format=%s d65c5f1a7
+Set content security policy for media responses

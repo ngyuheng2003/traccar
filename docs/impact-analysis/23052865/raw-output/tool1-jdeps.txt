@@ -1,0 +1,36 @@
+$ jdeps -verbose:class -filter:none --multi-release 21 target/tracker-server.jar > jdeps_all.txt
+  (33778 dependency lines written)
+
+$ grep -E "^ +org.traccar.web.WebServer +-> org.traccar" jdeps_all.txt          # OUTGOING: what WebServer wires/uses
+org.traccar.web.WebServer   -> org.traccar.BaseProtocol   tracker-server.jar
+org.traccar.web.WebServer   -> org.traccar.LifecycleObject   tracker-server.jar
+org.traccar.web.WebServer   -> org.traccar.api.ApiResourceConfig   tracker-server.jar
+org.traccar.web.WebServer   -> org.traccar.api.CorsResponseFilter   tracker-server.jar
+org.traccar.web.WebServer   -> org.traccar.api.MediaFilter   tracker-server.jar
+org.traccar.web.WebServer   -> org.traccar.api.resource.ServerResource   tracker-server.jar
+org.traccar.web.WebServer   -> org.traccar.api.security.LoginService   tracker-server.jar
+org.traccar.web.WebServer   -> org.traccar.config.Config   tracker-server.jar
+org.traccar.web.WebServer   -> org.traccar.config.ConfigKey   tracker-server.jar
+org.traccar.web.WebServer   -> org.traccar.config.ConfigSuffix   tracker-server.jar
+org.traccar.web.WebServer   -> org.traccar.config.Keys   tracker-server.jar
+org.traccar.web.WebServer   -> org.traccar.protocol.OsmAndProtocol   tracker-server.jar
+org.traccar.web.WebServer   -> org.traccar.web.ConsoleServlet   tracker-server.jar
+org.traccar.web.WebServer   -> org.traccar.web.McpAuthFilter   tracker-server.jar
+org.traccar.web.WebServer   -> org.traccar.web.McpServerHolder   tracker-server.jar
+org.traccar.web.WebServer   -> org.traccar.web.OverrideFileFilter   tracker-server.jar
+org.traccar.web.WebServer   -> org.traccar.web.WebRequestLog   tracker-server.jar
+
+$ grep -E -e "-> org.traccar.web.WebServer " jdeps_all.txt                           # INCOMING: who depends on WebServer
+org.traccar.Main   -> org.traccar.web.WebServer   tracker-server.jar
+org.traccar.MainModule   -> org.traccar.web.WebServer   tracker-server.jar
+
+$ grep -E -e "-> org.traccar.(web.(WebModule|OverrideTextFilter|ResponseWrapper|WellKnownServlet)|api.(AsyncSocketServlet|ResourceErrorHandler)) " jdeps_all.txt
+org.traccar.Main   -> org.traccar.web.WebModule   tracker-server.jar
+org.traccar.api.ApiResourceConfig   -> org.traccar.api.ResourceErrorHandler   tracker-server.jar
+org.traccar.web.OverrideTextFilter   -> org.traccar.web.ResponseWrapper   tracker-server.jar
+org.traccar.web.WebModule   -> org.traccar.api.AsyncSocketServlet   tracker-server.jar
+org.traccar.web.WebModule   -> org.traccar.web.OverrideTextFilter   tracker-server.jar
+org.traccar.web.WebModule   -> org.traccar.web.WellKnownServlet   tracker-server.jar
+
+$ grep -E -e "-> org.traccar.config.Keys " jdeps_all.txt | awk "{print \$1}" | sort -u | wc -l
+144

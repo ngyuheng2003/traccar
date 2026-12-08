@@ -1,0 +1,33 @@
+$ git grep --recurse-submodules -n -E "<style>|onerror=|\$\{customHead\}" -- traccar-web/index.html   # inline code CSP would block
+traccar-web/index.html:14:    <!--${customHead}-->
+traccar-web/index.html:15:    <style>
+traccar-web/index.html:28:    <script type="module" src="src/index.jsx" onerror="alert('Loading error.')"></script>
+
+$ git grep --recurse-submodules -c -i -E "<script|onclick=|onload=" -- traccar-web/simple/index.html
+traccar-web/simple/index.html:7
+
+$ git grep --recurse-submodules -h -o -E "https://[a-z0-9.{}-]+\.(com|org|net)" -- traccar-web/src/map | sort -u   # external hosts (CSP img/connect-src)
+https://api.mapbox.com
+https://api.maptiler.com
+https://api.tomtom.com
+https://cdn.traccar.com
+https://core-renderer-tiles.maps.yandex.net
+https://github.com
+https://maps.hereapi.com
+https://nominatim.openstreetmap.org
+https://tile.openstreetmap.org
+https://tile.openweathermap.org
+https://tiles.locationiq.com
+https://tiles.openfreemap.org
+https://tiles.openrailwaymap.org
+https://tiles.openseamap.org
+https://www.openstreetmap.org
+
+$ git grep --recurse-submodules -n -E "\"(maplibre-gl|@emotion/react|@mui/material)\"" -- traccar-web/package.json   # blob: workers + runtime <style> tags
+traccar-web/package.json:8:    "@emotion/react": "^11.14.0",
+traccar-web/package.json:15:    "@mui/material": "^9.5.0",
+traccar-web/package.json:27:    "maplibre-gl": "^6.19.0",
+
+$ git grep -n -E "web\.(path|console)" -- debug.xml setup
+debug.xml:5:    <entry key='web.path'>./traccar-web/simple</entry>
+debug.xml:9:    <entry key='web.console'>true</entry>

@@ -1,0 +1,61 @@
+$ curl -s -D - -o /dev/null http://localhost:18082/
+HTTP/1.1 200 OK
+Server: Jetty(12.1.15)
+Date: Tue, 08 Dec 2026 18:43:42 GMT
+Last-Modified: Tue, 08 Dec 2026 18:40:34 GMT
+Content-Type: text/html
+Accept-Ranges: bytes
+Cache-Control: max-age=3600,public
+Content-Length: 7062
+
+$ curl -s -D - -o /dev/null http://localhost:18082/api/server
+HTTP/1.1 200 OK
+Server: Jetty(12.1.15)
+Date: Tue, 08 Dec 2026 18:43:42 GMT
+Content-Type: application/json
+Access-Control-Allow-Headers: origin, content-type, accept, authorization
+Access-Control-Allow-Credentials: true
+Access-Control-Allow-Methods: GET, POST, PUT, DELETE, OPTIONS
+Access-Control-Allow-Origin: *
+Content-Length: 491
+
+$ curl -s -D - -o /dev/null http://localhost:18082/api/media/1/x.jpg
+HTTP/1.1 401 Unauthorized
+Server: Jetty(12.1.15)
+Date: Tue, 08 Dec 2026 18:43:42 GMT
+content-security-policy: sandbox
+Cache-Control: must-revalidate,no-cache,no-store
+Content-Type: text/html;charset=iso-8859-1
+Content-Length: 440
+
+$ curl -s -D - -o /dev/null http://localhost:18082/console/
+HTTP/1.1 200 OK
+Server: Jetty(12.1.15)
+Date: Tue, 08 Dec 2026 18:43:42 GMT
+Content-Type: text/html
+Cache-Control: no-cache
+Content-Length: 938
+
+$ curl -s -D - -o /dev/null http://localhost:18082/api/socket
+HTTP/1.1 405 Method Not Allowed
+Server: Jetty(12.1.15)
+Date: Tue, 08 Dec 2026 18:43:43 GMT
+Cache-Control: must-revalidate,no-cache,no-store
+Content-Type: text/html;charset=iso-8859-1
+Content-Length: 529
+
+$ curl -s -D - -o /dev/null http://localhost:18082/.well-known/openid-configuration
+HTTP/1.1 200 OK
+Server: Jetty(12.1.15)
+Date: Tue, 08 Dec 2026 18:43:43 GMT
+Content-Type: application/json
+Content-Length: 707
+
+$ curl -s -D - -o /dev/null http://localhost:18082/does-not-exist.js
+HTTP/1.1 404 Not Found
+Server: Jetty(12.1.15)
+Date: Tue, 08 Dec 2026 18:43:43 GMT
+Cache-Control: must-revalidate,no-cache,no-store
+Content-Type: text/html;charset=iso-8859-1
+Content-Length: 431
+

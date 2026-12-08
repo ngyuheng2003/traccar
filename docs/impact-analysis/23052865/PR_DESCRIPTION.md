@@ -1,6 +1,6 @@
 # CR: HTTP Security Headers Filter (add configurable browser security headers to every Traccar web response)
 
-**Student:** Low En Dong (23052865) · **Branch:** `assignment_low_en_dong` · **Analysed version:** fork `master` at `c007359` (9 Dec 2026), web UI submodule `traccar-web` at `b168d6e4` · **Issue:** ISSUE_LINK
+**Student:** Low En Dong (23052865) · **Branch:** `assignment_low_en_dong` · **Analysed version:** fork `master` at `c007359` (9 Dec 2026), web UI submodule `traccar-web` at `b168d6e4` · **Issue:** https://github.com/ngyuheng2003/traccar/issues/8
 
 ---
 

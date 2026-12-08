@@ -319,6 +319,3 @@ java -jar target/tracker-server.jar ../run.xml        # web.port=18082, web.cons
 curl -s -D - -o /dev/null http://localhost:18082/      # and /api/server, /api/media/1/x.jpg, /console/, ...
 ```
 </details>
-
----
-🤖 Generated with [Claude Code](https://claude.com/claude-code)

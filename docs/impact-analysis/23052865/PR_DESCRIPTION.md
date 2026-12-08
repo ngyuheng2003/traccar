@@ -78,13 +78,19 @@ The CR is also cross-cutting: the real question is "which response paths go thro
 
 ### B2. Dependency analysis with tools
 
-All commands were run in Git Bash on my laptop (Windows 11, JDK 21.0.4, Gradle 9.8.2) on a fresh clone of the fork. Each screenshot shows the exact command and its unedited output; I only added colour highlighting to the lines I discuss.
+I ran every command myself in the Git Bash terminal of VS Code on my laptop (Windows 11, JDK 21.0.4, Gradle 9.8.2), on a fresh clone of the fork, and took all the screenshots myself. Each screenshot shows the exact commands with their unedited output.
 
 #### Tool 1: `jdeps` (static analysis, class-level dependency graph)
 
 I built the server (`./gradlew assemble`) and ran `jdeps -verbose:class -filter:none` on `target/tracker-server.jar`. `-filter:none` matters here: by default jdeps hides dependencies inside the same package, and most web classes are in `org.traccar.web`.
 
-![Tool 1: jdeps](https://github.com/ngyuheng2003/traccar/raw/assignment_low_en_dong/docs/impact-analysis/23052865/b2-tool1-jdeps.png)
+![Tool 1: jdeps, outgoing and incoming dependencies of WebServer](https://github.com/ngyuheng2003/traccar/raw/assignment_low_en_dong/docs/impact-analysis/23052865/b2-tool1-jdeps.png)
+
+*Screenshot 1a: building the dependency list (33,778 lines), everything `WebServer` uses (17 classes) and who uses `WebServer` (`Main`, `MainModule`).*
+
+![Tool 1: jdeps, level 2 and 3 links and users of Keys](https://github.com/ngyuheng2003/traccar/raw/assignment_low_en_dong/docs/impact-analysis/23052865/b2-tool1-jdeps-2.png)
+
+*Screenshot 1b: the next ripple levels (`WebModule`, `OverrideTextFilter`, `ResponseWrapper`, `AsyncSocketServlet`, `WellKnownServlet`, `ResourceErrorHandler`) and the 144 classes that use `Keys`.*
 
 **What it shows:**
 - **Outgoing from S1:** `WebServer` directly uses and registers `MediaFilter`, `OverrideFileFilter`, `ConsoleServlet`, `McpAuthFilter`, `CorsResponseFilter`, `ApiResourceConfig` (the REST API) and `WebRequestLog`. Every one of them produces responses that will pass through the new filter, so they are **level 1**.
@@ -97,7 +103,13 @@ I built the server (`./gradlew assemble`) and ran `jdeps -verbose:class -filter:
 
 **2a: server code.** I asked three questions: where are filters registered, who already writes response headers, and does any security-header name already exist?
 
-![Tool 2a: git grep server](https://github.com/ngyuheng2003/traccar/raw/assignment_low_en_dong/docs/impact-analysis/23052865/b2-tool2-git-grep-server.png)
+![Tool 2a: git grep server, filters and response headers](https://github.com/ngyuheng2003/traccar/raw/assignment_low_en_dong/docs/impact-analysis/23052865/b2-tool2-git-grep-server.png)
+
+*Screenshot 2a-1: where filters are registered, who writes response headers, and the only existing security header (`MediaFilter.java:66`).*
+
+![Tool 2a: git grep server, HTTPS detection, web keys and customHead](https://github.com/ngyuheng2003/traccar/raw/assignment_low_en_dong/docs/impact-analysis/23052865/b2-tool2-git-grep-server-2.png)
+
+*Screenshot 2a-2: no HTTPS/proxy detection, the classes that read the `web.*` keys, and where `customHead` is injected.*
 
 **What it shows:**
 - Filters are registered in only two places: `WebServer.java` (lines 88, 120, 155, 163, 179) and `WebModule.java:25`. This confirms S1, and shows `WebModule` must be considered for the filter order.
@@ -109,7 +121,13 @@ I built the server (`./gradlew assemble`) and ran `jdeps -verbose:class -filter:
 
 **2b: web UI and configuration files** (using `--recurse-submodules`, because `traccar-web` is a git submodule).
 
-![Tool 2b: git grep web UI](https://github.com/ngyuheng2003/traccar/raw/assignment_low_en_dong/docs/impact-analysis/23052865/b2-tool2-git-grep-web.png)
+![Tool 2b: git grep web UI, inline code and UI libraries](https://github.com/ngyuheng2003/traccar/raw/assignment_low_en_dong/docs/impact-analysis/23052865/b2-tool2-git-grep-web.png)
+
+*Screenshot 2b-1: inline code in the two web pages, and the UI libraries that need CSP exceptions.*
+
+![Tool 2b: git grep web UI, external map hosts and debug config](https://github.com/ngyuheng2003/traccar/raw/assignment_low_en_dong/docs/impact-analysis/23052865/b2-tool2-git-grep-web-2.png)
+
+*Screenshot 2b-2: external hosts used by the map code, and the `web.*` settings in `debug.xml`.*
 
 **What it shows:**
 - `traccar-web/index.html` has an inline `<style>` (line 15), an inline `onerror=` handler (line 28) and the `customHead` placeholder (line 14). A CSP without `'unsafe-inline'` would block all three.
@@ -119,7 +137,17 @@ I built the server (`./gradlew assemble`) and ran `jdeps -verbose:class -filter:
 
 #### Tool 3: `git log` and `git blame` (version history, co-change)
 
-![Tool 3: git log co-change and blame](https://github.com/ngyuheng2003/traccar/raw/assignment_low_en_dong/docs/impact-analysis/23052865/b2-tool3-git-log-cochange.png)
+![Tool 3: git log, files changed together with WebServer](https://github.com/ngyuheng2003/traccar/raw/assignment_low_en_dong/docs/impact-analysis/23052865/b2-tool3-git-log-cochange.png)
+
+*Screenshot 3a: the 76 commits that changed `WebServer.java`, and the files changed most often in the same commits.*
+
+![Tool 3: git log, pairwise co-change and filter history](https://github.com/ngyuheng2003/traccar/raw/assignment_low_en_dong/docs/impact-analysis/23052865/b2-tool3-git-log-cochange-2.png)
+
+*Screenshot 3b: for each CIS candidate, how many of its commits also changed `WebServer.java`, and the 7 commits that changed the filter registration lines.*
+
+![Tool 3: git log -S and git blame](https://github.com/ngyuheng2003/traccar/raw/assignment_low_en_dong/docs/impact-analysis/23052865/b2-tool3-git-blame.png)
+
+*Screenshot 3c: the `httpOnly` config key that was added and removed in 2024, and `git blame` on the filter registration and on the media CSP line.*
 
 **What it shows:**
 - `WebServer.java` changed in **76** commits since its move to `src/main/java` in 2019. The files changed most often together with it:
@@ -140,9 +168,19 @@ I built the server (`./gradlew assemble`) and ran `jdeps -verbose:class -filter:
 
 #### Tool 4: `curl` against the running server (dynamic analysis)
 
-I ran the **unchanged** server (`java -jar target/tracker-server.jar run.xml`, port 18082, H2 console and media path enabled) and requested one URL of each response type to record the "before" state.
+I ran the **unchanged** server (`java -jar target/tracker-server.jar ../run.xml`, with a test config: port 18082, H2 console and media path enabled, local H2 test database) and requested one URL of each response type to record the "before" state.
 
-![Tool 4: curl response headers before the change](https://github.com/ngyuheng2003/traccar/raw/assignment_low_en_dong/docs/impact-analysis/23052865/b2-tool4-curl-headers-before.png)
+![Tool 4: unchanged server started on port 18082](https://github.com/ngyuheng2003/traccar/raw/assignment_low_en_dong/docs/impact-analysis/23052865/b2-tool4-server-started.png)
+
+*Screenshot 4a: the unchanged server running on Jetty 12.1.15, listening on port 18082.*
+
+![Tool 4: curl response headers before the change, web UI, API and media](https://github.com/ngyuheng2003/traccar/raw/assignment_low_en_dong/docs/impact-analysis/23052865/b2-tool4-curl-headers-before.png)
+
+*Screenshot 4b: response headers of the web UI, the REST API and `/api/media`.*
+
+![Tool 4: curl response headers before the change, console, WebSocket, well-known and 404](https://github.com/ngyuheng2003/traccar/raw/assignment_low_en_dong/docs/impact-analysis/23052865/b2-tool4-curl-headers-before-2.png)
+
+*Screenshot 4c: response headers of the H2 console, the WebSocket endpoint, `/.well-known` and a 404 error page.*
 
 **What it shows:**
 - None of the 7 response types (web UI, REST API, media, console, WebSocket, `/.well-known`, 404 page) has `X-Frame-Options`, `X-Content-Type-Options`, `Referrer-Policy` or HSTS. Only `/api/media` has `content-security-policy: sandbox`. This is the baseline the CR changes.
@@ -150,6 +188,8 @@ I ran the **unchanged** server (`java -jar target/tracker-server.jar run.xml`, p
 - The REST API answers with CORS headers only. These come from `CorsResponseFilter` and do not overlap with the new headers.
 
 ![Tool 4: H2 console uses frames and inline JavaScript](https://github.com/ngyuheng2003/traccar/raw/assignment_low_en_dong/docs/impact-analysis/23052865/b2-tool4-h2-console.png)
+
+*Screenshot 4d: the H2 console's login page and, after logging in, its frameset.*
 
 **What it shows:** after logging in to my local test database, the H2 console served by `ConsoleServlet` is a `<frameset>` with **4 `<frame>`s** from the same origin. Its login page has an inline `<script>` and 6 inline `onclick`/`onchange` handlers. With `X-Frame-Options: DENY` the console would be blank, and with a CSP without `'unsafe-inline'` its buttons would stop working. The static tools could not see these pages (see the DIS in B4).
 
@@ -275,7 +315,7 @@ git grep -n -E 'setHeader\(|getHeaders\(\)\.add' -- src/main/java
 git grep --recurse-submodules -n -E '<style>|onerror=|\$\{customHead\}' -- traccar-web/index.html
 for c in $(git log --full-history --no-merges --format=%H -- src/main/java/org/traccar/web/WebServer.java); do
   git show --name-only --format= $c; done | grep -v 'WebServer.java$' | sort | uniq -c | sort -rn | head -14
-java -jar target/tracker-server.jar run.xml           # web.port=18082, web.console=true, media.path set
+java -jar target/tracker-server.jar ../run.xml        # web.port=18082, web.console=true, media.path set
 curl -s -D - -o /dev/null http://localhost:18082/      # and /api/server, /api/media/1/x.jpg, /console/, ...
 ```
 </details>

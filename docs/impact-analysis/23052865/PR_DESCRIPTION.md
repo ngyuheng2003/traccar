@@ -215,8 +215,6 @@ Prompts I used (exact text, typos kept):
 
 ### B3. Candidate Impact Set (CIS) with ripple levels
 
-🤖 = suggested by the AI assistant, then checked with the tool named.
-
 | # | Component | Dependency type | Ripple level | How found | Action |
 |---|---|---|---|---|---|
 | S1–S4 | See B1 | – | 0 (SIS) | Keyword search, tracing the request, reading the issue | **Modify** |

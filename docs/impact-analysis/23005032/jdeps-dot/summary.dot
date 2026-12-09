@@ -1,0 +1,14 @@
+digraph "summary" {
+  "org.traccar"                                      -> "org.traccar.api.security (tracker-server.jar)";
+  "org.traccar.api"                                  -> "org.traccar.api (tracker-server.jar)";
+  "org.traccar.api"                                  -> "org.traccar.api.security (tracker-server.jar)";
+  "org.traccar.api.resource"                         -> "org.traccar.api (tracker-server.jar)";
+  "org.traccar.api.resource"                         -> "org.traccar.api.security (tracker-server.jar)";
+  "org.traccar.api.resource"                         -> "org.traccar.api.signature (tracker-server.jar)";
+  "org.traccar.api.security"                         -> "org.traccar.api.security (tracker-server.jar)";
+  "org.traccar.api.security"                         -> "org.traccar.api.signature (tracker-server.jar)";
+  "org.traccar.api.signature"                        -> "org.traccar.api.signature (tracker-server.jar)";
+  "org.traccar.database"                             -> "org.traccar.api.security (tracker-server.jar)";
+  "org.traccar.notification"                         -> "org.traccar.api.signature (tracker-server.jar)";
+  "org.traccar.web"                                  -> "org.traccar.api.security (tracker-server.jar)";
+}

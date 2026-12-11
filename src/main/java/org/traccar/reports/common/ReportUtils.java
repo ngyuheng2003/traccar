@@ -175,11 +175,13 @@ public class ReportUtils {
         return null;
     }
 
-    public String findDriverName(String driverUniqueId) throws StorageException {
+    public String findDriverName(long deviceId, String driverUniqueId) throws StorageException {
         if (driverUniqueId != null) {
             Driver driver = storage.getObject(Driver.class, new Request(
                     new Columns.All(),
-                    new Condition.Equals("uniqueId", driverUniqueId)));
+                    new Condition.And(
+                            new Condition.Equals("uniqueId", driverUniqueId),
+                            new Condition.Permission(Device.class, deviceId, Driver.class))));
             if (driver != null) {
                 return driver.getName();
             }
@@ -251,7 +253,7 @@ public class ReportUtils {
         trip.setSpentFuel(calculateFuel(startTrip, endTrip, device, fuelEvents));
 
         trip.setDriverUniqueId(findDriver(startTrip, endTrip));
-        trip.setDriverName(findDriverName(trip.getDriverUniqueId()));
+        trip.setDriverName(findDriverName(device.getId(), trip.getDriverUniqueId()));
 
         if (!ignoreOdometer
                 && startTrip.getDouble(Position.KEY_ODOMETER) != 0
@@ -464,7 +466,7 @@ public class ReportUtils {
                         new Condition.Or(
                                 new Condition.Equals("type", Event.TYPE_DEVICE_MOVING),
                                 new Condition.Equals("type", Event.TYPE_DEVICE_STOPPED)))),
-                new Order("eventTime")));
+                new Order(List.of("eventTime", "id"))));
 
         Position startPosition = PositionUtil.getEdgePosition(storage, device.getId(), from, to, false);
         if (startPosition != null && startPosition.getBoolean(Position.KEY_MOTION) != trips) {

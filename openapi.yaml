@@ -9,7 +9,7 @@ info:
   license:
     name: Apache 2.0
     url: https://www.apache.org/licenses/LICENSE-2.0.html
-  version: '6.18.0'
+  version: '6.18.1'
 servers:
   - url: https://demo.traccar.org/api
     description: Demo Server 1
@@ -332,6 +332,7 @@ paths:
     post:
       operationId: postCommandsSend
       summary: Dispatch commands to device
+      x-mcp: true
       description: Dispatch a new command or Saved Command if _body.id_ set
       tags:
         - Commands
@@ -375,6 +376,7 @@ paths:
       summary: >-
         Fetch a list of available Commands for the Device or all possible
         Commands if Device ommited
+      x-mcp: true
       tags:
         - Commands
       parameters:

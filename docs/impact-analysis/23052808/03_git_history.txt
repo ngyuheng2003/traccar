@@ -1,0 +1,178 @@
+$ git --version
+git version 2.54.0.windows.1
+[exit 0]
+
+$ git rev-parse HEAD
+c007359c8dd181930d9b4a19b41a140cf52e4131
+[exit 0]
+
+$ git remote -v
+origin	https://github.com/ngyuheng2003/traccar.git (fetch)
+origin	https://github.com/ngyuheng2003/traccar.git (push)
+[exit 0]
+
+$ git log -8 --oneline c007359c8dd181930d9b4a19b41a140cf52e4131 -- src/main/java/org/traccar/helper/LogAction.java
+77b4b1354 Fix imports ordering
+30a167433 Migrate more date formatters
+5a93830a6 Reuse create record for tokens
+8040a23fd Support token revocation
+394f8fd32 Store actions in the database
+8b46ee997 Log command actions
+1ed688624 Allow regular users edit accumulators
+b017ab22e Add scheduled reports logging
+[exit 0]
+
+$ git log -8 --oneline c007359c8dd181930d9b4a19b41a140cf52e4131 -- src/main/java/org/traccar/api/resource/SessionResource.java
+03e9c1878 Validate OpenID callback state
+943bb4569 Add token purposes
+66246d189 Close WebSockets on token revocation
+124039c2c Enforce WebSocket expiration
+77b4b1354 Fix imports ordering
+3106d83c3 Preserve session expiration constraints
+98d8512e6 Handle expired login token
+329e73315 Add request origin validation
+[exit 0]
+
+$ git log -8 --oneline c007359c8dd181930d9b4a19b41a140cf52e4131 -- src/main/java/org/traccar/api/resource/AuditResource.java
+77b4b1354 Fix imports ordering
+ca6b67f9e fix: Implemented user email in audit logs with batch fetching (#5647) (#5719)
+88f72410e Implement audit report
+[exit 0]
+
+$ git log -8 --oneline c007359c8dd181930d9b4a19b41a140cf52e4131 -- src/main/java/org/traccar/model/Action.java
+ca6b67f9e fix: Implemented user email in audit logs with batch fetching (#5647) (#5719)
+394f8fd32 Store actions in the database
+[exit 0]
+
+$ git blame -L 108,119 c007359c8dd181930d9b4a19b41a140cf52e4131 -- src/main/java/org/traccar/helper/LogAction.java
+394f8fd323 src/main/java/org/traccar/helper/LogAction.java (Anton Tananaev 2025-03-18 06:35:54 -0700 108)     public void failedLogin(HttpServletRequest request) {
+394f8fd323 src/main/java/org/traccar/helper/LogAction.java (Anton Tananaev 2025-03-18 06:35:54 -0700 109)         Action action = new Action();
+394f8fd323 src/main/java/org/traccar/helper/LogAction.java (Anton Tananaev 2025-03-18 06:35:54 -0700 110)         action.setAddress(WebHelper.retrieveRemoteAddress(request));
+394f8fd323 src/main/java/org/traccar/helper/LogAction.java (Anton Tananaev 2025-03-18 06:35:54 -0700 111)         action.setActionType(ACTION_DENIED);
+394f8fd323 src/main/java/org/traccar/helper/LogAction.java (Anton Tananaev 2025-03-18 06:35:54 -0700 112)         storeAction(action);
+fcad646a7c src/main/java/org/traccar/helper/LogAction.java (developerKurt  2020-01-01 13:42:05 +0300 113) 
+b10824bb57 src/org/traccar/helper/LogAction.java           (Anton Tananaev 2018-09-14 14:33:49 +1200 114)         LOGGER.info(String.format(
+394f8fd323 src/main/java/org/traccar/helper/LogAction.java (Anton Tananaev 2025-03-18 06:35:54 -0700 115)                 "login failed from: %s",
+394f8fd323 src/main/java/org/traccar/helper/LogAction.java (Anton Tananaev 2025-03-18 06:35:54 -0700 116)                 StringUtils.isEmpty(action.getAddress()) ? "unknown" : action.getAddress()));
+394f8fd323 src/main/java/org/traccar/helper/LogAction.java (Anton Tananaev 2025-03-18 06:35:54 -0700 117)     }
+394f8fd323 src/main/java/org/traccar/helper/LogAction.java (Anton Tananaev 2025-03-18 06:35:54 -0700 118) 
+394f8fd323 src/main/java/org/traccar/helper/LogAction.java (Anton Tananaev 2025-03-18 06:35:54 -0700 119)     public void resetAccumulators(HttpServletRequest request, long userId, long deviceId) {
+[exit 0]
+
+$ git blame -L 126,150 c007359c8dd181930d9b4a19b41a140cf52e4131 -- src/main/java/org/traccar/api/resource/SessionResource.java
+c6de74b4bb (Dan            2023-04-03 17:39:06 +0100 126)     @PermitAll
+c6de74b4bb (Dan            2023-04-03 17:39:06 +0100 127)     @POST
+c6de74b4bb (Dan            2023-04-03 17:39:06 +0100 128)     public User add(
+3296318dcc (e-macgregor    2023-10-29 17:20:36 -0600 129)             @FormParam("email") String email,
+3296318dcc (e-macgregor    2023-10-29 17:20:36 -0600 130)             @FormParam("password") String password,
+3296318dcc (e-macgregor    2023-10-29 17:20:36 -0600 131)             @FormParam("code") Integer code) throws StorageException {
+cb20b6984f (Anton Tananaev 2024-02-27 18:44:07 -0800 132)         LoginResult loginResult;
+3296318dcc (e-macgregor    2023-10-29 17:20:36 -0600 133)         try {
+cb20b6984f (Anton Tananaev 2024-02-27 18:44:07 -0800 134)             loginResult = loginService.login(email, password, code);
+3296318dcc (e-macgregor    2023-10-29 17:20:36 -0600 135)         } catch (CodeRequiredException e) {
+3296318dcc (e-macgregor    2023-10-29 17:20:36 -0600 136)             Response response = Response
+3296318dcc (e-macgregor    2023-10-29 17:20:36 -0600 137)                     .status(Response.Status.UNAUTHORIZED)
+3296318dcc (e-macgregor    2023-10-29 17:20:36 -0600 138)                     .header("WWW-Authenticate", "TOTP")
+3296318dcc (e-macgregor    2023-10-29 17:20:36 -0600 139)                     .build();
+3296318dcc (e-macgregor    2023-10-29 17:20:36 -0600 140)             throw new WebApplicationException(response);
+3296318dcc (e-macgregor    2023-10-29 17:20:36 -0600 141)         }
+cb20b6984f (Anton Tananaev 2024-02-27 18:44:07 -0800 142)         if (loginResult != null) {
+967d32485f (Anton Tananaev 2024-02-28 04:51:20 -0800 143)             User user = loginResult.getUser();
+66246d1896 (Anton Tananaev 2026-11-25 18:07:19 -0800 144)             SessionHelper.userLogin(actionLogger, request, user, null, null);
+c6de74b4bb (Dan            2023-04-03 17:39:06 +0100 145)             return user;
+c6de74b4bb (Dan            2023-04-03 17:39:06 +0100 146)         } else {
+394f8fd323 (Anton Tananaev 2025-03-18 06:35:54 -0700 147)             actionLogger.failedLogin(request);
+c6de74b4bb (Dan            2023-04-03 17:39:06 +0100 148)             throw new WebApplicationException(Response.status(Response.Status.UNAUTHORIZED).build());
+c6de74b4bb (Dan            2023-04-03 17:39:06 +0100 149)         }
+c6de74b4bb (Dan            2023-04-03 17:39:06 +0100 150)     }
+[exit 0]
+
+$ git blame -L 40,63 c007359c8dd181930d9b4a19b41a140cf52e4131 -- src/main/java/org/traccar/api/resource/AuditResource.java
+88f72410e4 (Anton Tananaev 2025-07-18 20:34:59 -0700 40) @Consumes(MediaType.APPLICATION_JSON)
+88f72410e4 (Anton Tananaev 2025-07-18 20:34:59 -0700 41) public class AuditResource extends BaseResource {
+88f72410e4 (Anton Tananaev 2025-07-18 20:34:59 -0700 42) 
+88f72410e4 (Anton Tananaev 2025-07-18 20:34:59 -0700 43)     @GET
+88f72410e4 (Anton Tananaev 2025-07-18 20:34:59 -0700 44)     public Stream<Action> get(
+88f72410e4 (Anton Tananaev 2025-07-18 20:34:59 -0700 45)             @QueryParam("from") Date from, @QueryParam("to") Date to) throws StorageException {
+88f72410e4 (Anton Tananaev 2025-07-18 20:34:59 -0700 46)         permissionsService.checkAdmin(getUserId());
+ca6b67f9e4 (Mayank Jain    2025-12-08 19:52:31 +0530 47) 
+ca6b67f9e4 (Mayank Jain    2025-12-08 19:52:31 +0530 48)         Map<Long, String> userEmailMap;
+ca6b67f9e4 (Mayank Jain    2025-12-08 19:52:31 +0530 49)         try (var stream = storage.getObjectsStream(User.class, new Request(new Columns.All()))) {
+ca6b67f9e4 (Mayank Jain    2025-12-08 19:52:31 +0530 50)             userEmailMap = stream
+ca6b67f9e4 (Mayank Jain    2025-12-08 19:52:31 +0530 51)                     .filter(user -> user.getEmail() != null)
+ca6b67f9e4 (Mayank Jain    2025-12-08 19:52:31 +0530 52)                     .collect(Collectors.toMap(User::getId, User::getEmail));
+ca6b67f9e4 (Mayank Jain    2025-12-08 19:52:31 +0530 53)         }
+ca6b67f9e4 (Mayank Jain    2025-12-08 19:52:31 +0530 54) 
+88f72410e4 (Anton Tananaev 2025-07-18 20:34:59 -0700 55)         return storage.getObjectsStream(Action.class, new Request(
+ca6b67f9e4 (Mayank Jain    2025-12-08 19:52:31 +0530 56)                         new Columns.All(),
+ca6b67f9e4 (Mayank Jain    2025-12-08 19:52:31 +0530 57)                         new Condition.Between("actionTime", from, to),
+ca6b67f9e4 (Mayank Jain    2025-12-08 19:52:31 +0530 58)                         new Order("actionTime")))
+ca6b67f9e4 (Mayank Jain    2025-12-08 19:52:31 +0530 59)                 .map(action -> {
+ca6b67f9e4 (Mayank Jain    2025-12-08 19:52:31 +0530 60)                     action.setUserEmail(userEmailMap.get(action.getUserId()));
+ca6b67f9e4 (Mayank Jain    2025-12-08 19:52:31 +0530 61)                     return action;
+ca6b67f9e4 (Mayank Jain    2025-12-08 19:52:31 +0530 62)                 });
+88f72410e4 (Anton Tananaev 2025-07-18 20:34:59 -0700 63)     }
+[exit 0]
+
+$ git show --stat 394f8fd32
+commit 394f8fd323b60ec05cbce8bcfd50df4d8634b876
+Author: Anton Tananaev <anton@traccar.org>
+Date:   Tue Mar 18 06:35:54 2025 -0700
+
+    Store actions in the database
+
+ schema/changelog-6.7.xml                           |  32 ++++
+ schema/changelog-master.xml                        |   1 +
+ src/main/java/org/traccar/MainModule.java          |   7 +-
+ .../java/org/traccar/api/BaseObjectResource.java   |  16 +-
+ .../org/traccar/api/resource/CommandResource.java  |  10 +-
+ .../org/traccar/api/resource/DeviceResource.java   |  10 +-
+ .../traccar/api/resource/PermissionsResource.java  |  12 +-
+ .../org/traccar/api/resource/ReportResource.java   |  30 ++--
+ .../org/traccar/api/resource/ServerResource.java   |  10 +-
+ .../org/traccar/api/resource/SessionResource.java  |  14 +-
+ .../org/traccar/api/resource/UserResource.java     |   7 +-
+ .../java/org/traccar/database/OpenIdProvider.java  |   9 +-
+ src/main/java/org/traccar/helper/LogAction.java    | 164 ++++++++++++++-------
+ .../java/org/traccar/helper/SessionHelper.java     |   4 +-
+ src/main/java/org/traccar/model/Action.java        |  85 +++++++++++
+ .../java/org/traccar/schedule/TaskReports.java     |   6 +-
+ 16 files changed, 325 insertions(+), 92 deletions(-)
+[exit 0]
+
+$ git show --stat 88f72410e
+commit 88f72410e451537ca2df895cc1bd2bd4c0fc7f3a
+Author: Anton Tananaev <anton@traccar.org>
+Date:   Fri Jul 18 20:34:59 2025 -0700
+
+    Implement audit report
+
+ .../org/traccar/api/resource/AuditResource.java    | 50 ++++++++++++++++++++++
+ 1 file changed, 50 insertions(+)
+[exit 0]
+
+$ git show --stat ca6b67f9e
+commit ca6b67f9e4d114a58388221c5a250ad1c0b7500d
+Author: Mayank Jain <mj.mayank98@gmail.com>
+Date:   Mon Dec 8 19:52:31 2025 +0530
+
+    fix: Implemented user email in audit logs with batch fetching (#5647) (#5719)
+    
+    * fix: Implemented user email in audit logs with batch fetching (#5647)
+    
+    * refactor: Fetch all users in single query
+    
+    * refactor: optimize with Stream API and Collectors.toMap
+    
+    * refactor: Use storage.getObjectsStream directly
+    
+    * refactor: Use streams for both users and actions with try-with-resources
+    
+    * style: Replace star import with explicit imports
+    
+    * style: Replaced peek() with map()
+
+ .../org/traccar/api/resource/AuditResource.java     | 21 ++++++++++++++++++---
+ src/main/java/org/traccar/model/Action.java         | 11 +++++++++++
+ 2 files changed, 29 insertions(+), 3 deletions(-)
+[exit 0]

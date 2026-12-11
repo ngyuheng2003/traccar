@@ -1,0 +1,347 @@
+
+$ git show c007359c8dd181930d9b4a19b41a140cf52e4131:src/main/java/org/traccar/helper/LogAction.java  [lines 39-51]
+39: public final class LogAction {
+40: 
+41:     private static final Logger LOGGER = LoggerFactory.getLogger(LogAction.class);
+42: 
+43:     private static final DateTimeFormatter DATE_FORMAT = DateTimeFormatter
+44:             .ofPattern("yyyy-MM-dd HH:mm").withZone(ZoneId.systemDefault());
+45: 
+46:     private final Storage storage;
+47: 
+48:     @Inject
+49:     public LogAction(Storage storage) {
+50:         this.storage = storage;
+51:     }
+
+$ git show c007359c8dd181930d9b4a19b41a140cf52e4131:src/main/java/org/traccar/helper/LogAction.java  [lines 108-119]
+108:     public void failedLogin(HttpServletRequest request) {
+109:         Action action = new Action();
+110:         action.setAddress(WebHelper.retrieveRemoteAddress(request));
+111:         action.setActionType(ACTION_DENIED);
+112:         storeAction(action);
+113: 
+114:         LOGGER.info(String.format(
+115:                 "login failed from: %s",
+116:                 StringUtils.isEmpty(action.getAddress()) ? "unknown" : action.getAddress()));
+117:     }
+118: 
+119:     public void resetAccumulators(HttpServletRequest request, long userId, long deviceId) {
+
+$ git show c007359c8dd181930d9b4a19b41a140cf52e4131:src/main/java/org/traccar/helper/LogAction.java  [lines 194-200]
+194:     private void storeAction(Action action) {
+195:         try {
+196:             storage.addObject(action, new Request(new Columns.Exclude("id")));
+197:         } catch (StorageException e) {
+198:             LOGGER.warn("Failed to store action {}", action.getActionType());
+199:         }
+200:     }
+
+$ git show c007359c8dd181930d9b4a19b41a140cf52e4131:src/main/java/org/traccar/api/resource/SessionResource.java  [lines 126-150]
+126:     @PermitAll
+127:     @POST
+128:     public User add(
+129:             @FormParam("email") String email,
+130:             @FormParam("password") String password,
+131:             @FormParam("code") Integer code) throws StorageException {
+132:         LoginResult loginResult;
+133:         try {
+134:             loginResult = loginService.login(email, password, code);
+135:         } catch (CodeRequiredException e) {
+136:             Response response = Response
+137:                     .status(Response.Status.UNAUTHORIZED)
+138:                     .header("WWW-Authenticate", "TOTP")
+139:                     .build();
+140:             throw new WebApplicationException(response);
+141:         }
+142:         if (loginResult != null) {
+143:             User user = loginResult.getUser();
+144:             SessionHelper.userLogin(actionLogger, request, user, null, null);
+145:             return user;
+146:         } else {
+147:             actionLogger.failedLogin(request);
+148:             throw new WebApplicationException(Response.status(Response.Status.UNAUTHORIZED).build());
+149:         }
+150:     }
+
+$ git show c007359c8dd181930d9b4a19b41a140cf52e4131:src/main/java/org/traccar/helper/SessionHelper.java  [lines 36-57]
+36:     public static void userLogin(
+37:             LogAction actionLogger, HttpServletRequest request, User user, Date expiration, Long tokenId) {
+38:         request.getSession().invalidate();
+39:         request.getSession().setAttribute(USER_ID_KEY, user.getId());
+40: 
+41:         if (expiration != null) {
+42:             request.getSession().setAttribute(EXPIRATION_KEY, expiration);
+43:         }
+44:         if (tokenId != null) {
+45:             request.getSession().setAttribute(TOKEN_ID_KEY, tokenId);
+46:         }
+47: 
+48:         String origin = request.getHeader(HttpHeaderNames.ORIGIN.toString());
+49:         if (origin != null) {
+50:             request.getSession().setAttribute(ORIGIN_KEY, origin);
+51:         }
+52: 
+53:         actionLogger.login(request, user.getId());
+54:     }
+55: 
+56:     public static boolean isSessionOriginValid(HttpServletRequest request) {
+57:         HttpSession session = request.getSession(false);
+
+$ git show c007359c8dd181930d9b4a19b41a140cf52e4131:src/main/java/org/traccar/database/OpenIdProvider.java  [lines 156-214]
+156:     }
+157: 
+158:     public URI handleCallback(String queryParameters, HttpServletRequest request)
+159:             throws StorageException, ParseException, IOException, GeneralSecurityException {
+160: 
+161:         String redirectUriOverride = request.getParameter("redirect_uri");
+162:         URI redirectUri;
+163:         if (redirectUriOverride != null) {
+164:             redirectUri = URI.create(redirectUriOverride);
+165:             if (!"org.traccar.manager".equals(redirectUri.getScheme())) {
+166:                 throw new GeneralSecurityException("Invalid redirect URI");
+167:             }
+168:         } else {
+169:             redirectUri = callbackUrl;
+170:         }
+171:         AuthorizationResponse response = AuthorizationResponse.parse(
+172:                 redirectUri, URLUtils.parseParameters(queryParameters));
+173: 
+174:         var session = request.getSession();
+175:         String state = (String) session.getAttribute(STATE_KEY);
+176:         session.removeAttribute(STATE_KEY);
+177:         if (response.getState() == null || !response.getState().getValue().equals(state)) {
+178:             throw new GeneralSecurityException("Invalid OpenID state");
+179:         }
+180: 
+181:         if (!response.indicatesSuccess()) {
+182:             throw new GeneralSecurityException(response.toErrorResponse().getErrorObject().getDescription());
+183:         }
+184: 
+185:         AuthorizationCode authCode = response.toSuccessResponse().getAuthorizationCode();
+186:         if (authCode == null) {
+187:             throw new GeneralSecurityException("Malformed OpenID callback");
+188:         }
+189: 
+190:         OIDCTokenResponse tokens = getToken(redirectUri, authCode);
+191: 
+192:         BearerAccessToken bearerToken = tokens.getOIDCTokens().getBearerAccessToken();
+193: 
+194:         UserInfo userInfo = getUserInfo(bearerToken);
+195:         Object emailVerified = userInfo.getClaim(UserInfo.EMAIL_VERIFIED_CLAIM_NAME);
+196:         if (Boolean.FALSE.equals(emailVerified) || "false".equals(emailVerified)) {
+197:             throw new GeneralSecurityException("OpenID email is not verified");
+198:         }
+199: 
+200:         List<String> userGroups = userInfo.getStringListClaim(groupsClaimName);
+201:         Boolean administrator = adminGroup != null && userGroups != null ? userGroups.contains(adminGroup) : null;
+202: 
+203:         if (!(Boolean.TRUE.equals(administrator) || allowGroup == null
+204:                 || (userGroups != null && userGroups.contains(allowGroup)))) {
+205:             throw new GeneralSecurityException("Your OpenID Groups do not permit access");
+206:         }
+207: 
+208:         User user = loginService.login(
+209:                 userInfo.getEmailAddress(), userInfo.getName(), administrator).getUser();
+210: 
+211:         SessionHelper.userLogin(actionLogger, request, user, null, null);
+212: 
+213:         return baseUrl.resolve("?openid=success");
+214:     }
+
+$ git show c007359c8dd181930d9b4a19b41a140cf52e4131:src/main/java/org/traccar/model/Action.java  [lines 23-30]
+23: @StorageName("tc_actions")
+24: public class Action extends ExtendedModel {
+25: 
+26:     private Date actionTime = new Date();
+27: 
+28:     public Date getActionTime() {
+29:         return actionTime;
+30:     }
+
+$ git show c007359c8dd181930d9b4a19b41a140cf52e4131:src/main/java/org/traccar/model/ExtendedModel.java  [lines 24-43]
+24:     @JsonDeserialize(as = AttributeMap.class)
+25:     private AttributeMap attributes = new AttributeMap();
+26: 
+27:     public boolean hasAttribute(String key) {
+28:         return attributes.containsKey(key);
+29:     }
+30: 
+31:     public Map<String, Object> getAttributes() {
+32:         return attributes;
+33:     }
+34: 
+35:     public void setAttributes(AttributeMap attributes) {
+36:         this.attributes = attributes != null ? attributes : new AttributeMap();
+37:     }
+38: 
+39:     public void set(String key, Boolean value) {
+40:         if (value != null) {
+41:             attributes.put(key, value);
+42:         }
+43:     }
+
+$ git show c007359c8dd181930d9b4a19b41a140cf52e4131:src/main/java/org/traccar/api/resource/AuditResource.java  [lines 40-65]
+40: @Consumes(MediaType.APPLICATION_JSON)
+41: public class AuditResource extends BaseResource {
+42: 
+43:     @GET
+44:     public Stream<Action> get(
+45:             @QueryParam("from") Date from, @QueryParam("to") Date to) throws StorageException {
+46:         permissionsService.checkAdmin(getUserId());
+47: 
+48:         Map<Long, String> userEmailMap;
+49:         try (var stream = storage.getObjectsStream(User.class, new Request(new Columns.All()))) {
+50:             userEmailMap = stream
+51:                     .filter(user -> user.getEmail() != null)
+52:                     .collect(Collectors.toMap(User::getId, User::getEmail));
+53:         }
+54: 
+55:         return storage.getObjectsStream(Action.class, new Request(
+56:                         new Columns.All(),
+57:                         new Condition.Between("actionTime", from, to),
+58:                         new Order("actionTime")))
+59:                 .map(action -> {
+60:                     action.setUserEmail(userEmailMap.get(action.getUserId()));
+61:                     return action;
+62:                 });
+63:     }
+64: 
+65: }
+
+$ git show c007359c8dd181930d9b4a19b41a140cf52e4131:src/main/java/org/traccar/storage/DatabaseStorage.java  [lines 109-119]
+109:     @Override
+110:     public <T> long addObject(T entity, Request request) throws StorageException {
+111:         List<String> columns = request.getColumns().getColumns(entity.getClass(), "get");
+112:         try (QueryBuilder builder = QueryBuilder.create(
+113:                 config, dataSource, objectMapper, typeCache, formatInsert(entity.getClass(), columns), true)) {
+114:             builder.setObject(entity, columns);
+115:             return builder.executeUpdate();
+116:         } catch (SQLException e) {
+117:             throw new StorageException(e);
+118:         }
+119:     }
+
+$ git show c007359c8dd181930d9b4a19b41a140cf52e4131:src/main/java/org/traccar/storage/QueryBuilder.java  [lines 172-202]
+172:     public void setObject(Object object, List<String> columns) throws SQLException {
+173:         try {
+174:             for (int index = 0; index < columns.size(); index++) {
+175:                 String column = columns.get(index);
+176:                 var property = ReflectionCache.getProperties(object.getClass(), "get").get(column);
+177:                 Class<?> returnType = property.type();
+178:                 Object value = property.handle().invokeExact(object);
+179:                 if (returnType.equals(boolean.class)) {
+180:                     setBoolean(index, (Boolean) value);
+181:                 } else if (returnType.equals(int.class)) {
+182:                     setInteger(index, (Integer) value);
+183:                 } else if (returnType.equals(long.class)) {
+184:                     setLong(index, (Long) value, column.endsWith("Id"));
+185:                 } else if (returnType.equals(double.class)) {
+186:                     setDouble(index, (Double) value);
+187:                 } else if (returnType.equals(String.class)) {
+188:                     setString(index, (String) value);
+189:                 } else if (returnType.isEnum()) {
+190:                     setString(index, value != null ? ((Enum<?>) value).name() : null);
+191:                 } else if (returnType.equals(Date.class)) {
+192:                     setDate(index, (Date) value);
+193:                 } else if (returnType.equals(byte[].class)) {
+194:                     setBlob(index, (byte[]) value);
+195:                 } else {
+196:                     setString(index, objectMapper.writeValueAsString(value));
+197:                 }
+198:             }
+199:         } catch (Throwable e) {
+200:             throw new SQLException("Failed to bind " + object.getClass().getSimpleName(), e);
+201:         }
+202:     }
+
+$ git show c007359c8dd181930d9b4a19b41a140cf52e4131:src/main/java/org/traccar/api/ApiResourceConfig.java  [lines 30-41]
+30:         ResourceConfig resourceConfig = new ResourceConfig();
+31:         resourceConfig.property("jersey.config.server.wadl.disableWadl", true);
+32:         resourceConfig.registerClasses(
+33:                 JacksonFeature.class,
+34:                 ObjectMapperContextResolver.class,
+35:                 DateParameterConverterProvider.class,
+36:                 SecurityRequestFilter.class,
+37:                 ResourceErrorHandler.class,
+38:                 StreamWriter.class);
+39:         resourceConfig.packages(ServerResource.class.getPackage().getName());
+40:         return resourceConfig;
+41:     }
+
+$ git show c007359c8dd181930d9b4a19b41a140cf52e4131:src/main/java/org/traccar/api/StreamWriter.java  [lines 42-60]
+42: 
+43:     @Override
+44:     public boolean isWriteable(Class<?> type, Type genericType, Annotation[] annotations, MediaType mediaType) {
+45:         return Stream.class.isAssignableFrom(type);
+46:     }
+47: 
+48:     @Override
+49:     public void writeTo(
+50:             Stream<?> stream, Class<?> type, Type genericType, Annotation[] annotations, MediaType mediaType,
+51:             MultivaluedMap<String, Object> httpHeaders, OutputStream entityStream) throws IOException {
+52:         try (stream; var generator = objectMapper.createGenerator(entityStream)) {
+53:             generator.writeStartArray();
+54:             for (var it = stream.iterator(); it.hasNext();) {
+55:                 objectMapper.writeValue(generator, it.next());
+56:             }
+57:             generator.writeEndArray();
+58:         }
+59:     }
+60: }
+
+$ git show c007359c8dd181930d9b4a19b41a140cf52e4131:src/main/java/org/traccar/MainModule.java  [lines 143-151]
+143:     @Singleton
+144:     @Provides
+145:     public static Storage provideStorage(Injector injector, Config config) {
+146:         if (config.getBoolean(Keys.DATABASE_MEMORY)) {
+147:             return injector.getInstance(MemoryStorage.class);
+148:         } else {
+149:             return injector.getInstance(DatabaseStorage.class);
+150:         }
+151:     }
+
+$ git show c007359c8dd181930d9b4a19b41a140cf52e4131:src/main/java/org/traccar/helper/WebHelper.java  [lines 39-53]
+39:     public static String retrieveRemoteAddress(HttpServletRequest request) {
+40:         if (request != null) {
+41:             for (String proxyHeader : PROXY_HEADERS) {
+42:                 String originalAddress = request.getHeader(proxyHeader);
+43:                 if (originalAddress != null && !originalAddress.isEmpty()) {
+44:                     int delimiter = originalAddress.indexOf(",");
+45:                     return delimiter > 0 ? originalAddress.substring(0, delimiter) : originalAddress;
+46:                 }
+47:             }
+48:             return request.getRemoteAddr();
+49:         } else {
+50:             return null;
+51:         }
+52:     }
+53: 
+
+$ git show c007359c8dd181930d9b4a19b41a140cf52e4131:src/main/java/org/traccar/helper/Log.java  [lines 195-204]
+195: 
+196:     public static void setupLogger(Config config) {
+197:         setupLogger(
+198:                 config.getBoolean(Keys.LOGGER_CONSOLE),
+199:                 config.getString(Keys.LOGGER_FILE),
+200:                 config.getString(Keys.LOGGER_LEVEL),
+201:                 config.getBoolean(Keys.LOGGER_FULL_STACK_TRACES),
+202:                 config.getBoolean(Keys.LOGGER_ROTATE),
+203:                 config.getString(Keys.LOGGER_ROTATE_INTERVAL));
+204:     }
+
+$ git show c007359c8dd181930d9b4a19b41a140cf52e4131:src/main/java/org/traccar/helper/Log.java  [lines 220-233]
+220:         }
+221: 
+222:         handler.setFormatter(new LogFormatter(fullStackTraces));
+223: 
+224:         Level level = Level.parse(levelString.toUpperCase(Locale.ROOT));
+225:         rootLogger.setLevel(level);
+226:         handler.setLevel(level);
+227:         handler.setFilter(record -> record != null && !record.getLoggerName().startsWith("sun"));
+228: 
+229:         rootLogger.addHandler(handler);
+230:     }
+231: 
+232:     public static String exceptionStack(Throwable exception) {
+233:         Throwable cause = exception.getCause();

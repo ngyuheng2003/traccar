@@ -1,0 +1,1273 @@
+STATIC ANALYSIS: Tree-sitter Java AST, read-only
+Baseline c007359c8dd181930d9b4a19b41a140cf52e4131
+Parsed Java files: 1065
+Versions: tree-sitter=0.27.0, tree-sitter-java=0.23.5
+Files with syntax error flags: 0
+LIMIT: syntax and local declared-type resolution only; no Java type checker,
+overload resolution, virtual dispatch, reflection or runtime execution.
+Call arrows below are CALLER -> CALLEE; ripple arrows reverse calls.
+
+FOCUSED CALL REFERENCES
+SessionResource -> LogAction.failedLogin: 1 locally type-resolved AST call site(s)
+  src/main/java/org/traccar/api/resource/SessionResource.java:147 SessionResource.add -> LogAction.failedLogin/1
+SessionHelper -> LogAction.login: 1 locally type-resolved AST call site(s)
+  src/main/java/org/traccar/helper/SessionHelper.java:53 SessionHelper.userLogin -> LogAction.login/2
+OpenIdProvider -> SessionHelper.userLogin: 1 locally type-resolved AST call site(s)
+  src/main/java/org/traccar/database/OpenIdProvider.java:211 OpenIdProvider.handleCallback -> SessionHelper.userLogin/5
+SessionResource -> LoginService.login: 2 locally type-resolved AST call site(s)
+  src/main/java/org/traccar/api/resource/SessionResource.java:91 SessionResource.get -> LoginService.login/1
+  src/main/java/org/traccar/api/resource/SessionResource.java:134 SessionResource.add -> LoginService.login/3
+SecurityRequestFilter -> LoginService.login: 2 locally type-resolved AST call site(s)
+  src/main/java/org/traccar/api/security/SecurityRequestFilter.java:70 SecurityRequestFilter.filter -> LoginService.login/2
+  src/main/java/org/traccar/api/security/SecurityRequestFilter.java:83 SecurityRequestFilter.filter -> LoginService.login/1
+LogAction -> Storage.addObject: 1 locally type-resolved AST call site(s)
+  src/main/java/org/traccar/helper/LogAction.java:196 LogAction.storeAction -> Storage.addObject/2
+AuditResource -> Storage.getObjectsStream: 0 locally type-resolved AST call site(s)
+
+METHOD DECLARATIONS (inclusive source ranges)
+AuditResource.get src/main/java/org/traccar/api/resource/AuditResource.java:43-63
+SessionResource.get src/main/java/org/traccar/api/resource/SessionResource.java:84-113
+SessionResource.get src/main/java/org/traccar/api/resource/SessionResource.java:115-124
+SessionResource.add src/main/java/org/traccar/api/resource/SessionResource.java:126-150
+SessionResource.remove src/main/java/org/traccar/api/resource/SessionResource.java:152-157
+SessionResource.requestToken src/main/java/org/traccar/api/resource/SessionResource.java:159-168
+SessionResource.revokeToken src/main/java/org/traccar/api/resource/SessionResource.java:170-180
+SessionResource.openIdAuth src/main/java/org/traccar/api/resource/SessionResource.java:182-190
+SessionResource.requestToken src/main/java/org/traccar/api/resource/SessionResource.java:192-200
+LoginService.login src/main/java/org/traccar/api/security/LoginService.java:77-99
+LoginService.login src/main/java/org/traccar/api/security/LoginService.java:101-113
+LoginService.login src/main/java/org/traccar/api/security/LoginService.java:115-126
+LoginService.login src/main/java/org/traccar/api/security/LoginService.java:128-156
+LoginService.login src/main/java/org/traccar/api/security/LoginService.java:158-197
+LoginService.checkUserEnabled src/main/java/org/traccar/api/security/LoginService.java:199-204
+LoginService.checkUserCode src/main/java/org/traccar/api/security/LoginService.java:206-217
+SecurityRequestFilter.filter src/main/java/org/traccar/api/security/SecurityRequestFilter.java:54-111
+StreamWriter.isWriteable src/main/java/org/traccar/api/StreamWriter.java:43-46
+StreamWriter.writeTo src/main/java/org/traccar/api/StreamWriter.java:48-59
+OpenIdProvider.createAuthUri src/main/java/org/traccar/database/OpenIdProvider.java:113-125
+OpenIdProvider.getToken src/main/java/org/traccar/database/OpenIdProvider.java:127-140
+OpenIdProvider.getUserInfo src/main/java/org/traccar/database/OpenIdProvider.java:142-156
+OpenIdProvider.handleCallback src/main/java/org/traccar/database/OpenIdProvider.java:158-214
+OpenIdProvider.getForce src/main/java/org/traccar/database/OpenIdProvider.java:216-218
+LogAction.create src/main/java/org/traccar/helper/LogAction.java:68-70
+LogAction.edit src/main/java/org/traccar/helper/LogAction.java:72-74
+LogAction.remove src/main/java/org/traccar/helper/LogAction.java:76-78
+LogAction.link src/main/java/org/traccar/helper/LogAction.java:80-83
+LogAction.unlink src/main/java/org/traccar/helper/LogAction.java:85-88
+LogAction.login src/main/java/org/traccar/helper/LogAction.java:90-92
+LogAction.logout src/main/java/org/traccar/helper/LogAction.java:94-96
+LogAction.token src/main/java/org/traccar/helper/LogAction.java:98-106
+LogAction.failedLogin src/main/java/org/traccar/helper/LogAction.java:108-117
+LogAction.resetAccumulators src/main/java/org/traccar/helper/LogAction.java:119-127
+LogAction.command src/main/java/org/traccar/helper/LogAction.java:129-142
+LogAction.report src/main/java/org/traccar/helper/LogAction.java:144-158
+LogAction.logObjectAction src/main/java/org/traccar/helper/LogAction.java:160-169
+LogAction.logLinkAction src/main/java/org/traccar/helper/LogAction.java:171-183
+LogAction.logLoginAction src/main/java/org/traccar/helper/LogAction.java:185-192
+LogAction.storeAction src/main/java/org/traccar/helper/LogAction.java:194-200
+SessionHelper.userLogin src/main/java/org/traccar/helper/SessionHelper.java:36-54
+SessionHelper.isSessionOriginValid src/main/java/org/traccar/helper/SessionHelper.java:56-77
+Action.getActionTime src/main/java/org/traccar/model/Action.java:28-30
+Action.setActionTime src/main/java/org/traccar/model/Action.java:32-34
+Action.getAddress src/main/java/org/traccar/model/Action.java:38-40
+Action.setAddress src/main/java/org/traccar/model/Action.java:42-44
+Action.getUserId src/main/java/org/traccar/model/Action.java:48-50
+Action.setUserId src/main/java/org/traccar/model/Action.java:52-54
+Action.getActionType src/main/java/org/traccar/model/Action.java:58-60
+Action.setActionType src/main/java/org/traccar/model/Action.java:62-64
+Action.getObjectType src/main/java/org/traccar/model/Action.java:68-70
+Action.setObjectType src/main/java/org/traccar/model/Action.java:72-74
+Action.getObjectId src/main/java/org/traccar/model/Action.java:78-80
+Action.setObjectId src/main/java/org/traccar/model/Action.java:82-84
+Action.getUserEmail src/main/java/org/traccar/model/Action.java:88-91
+Action.setUserEmail src/main/java/org/traccar/model/Action.java:93-95
+ExtendedModel.hasAttribute src/main/java/org/traccar/model/ExtendedModel.java:27-29
+ExtendedModel.getAttributes src/main/java/org/traccar/model/ExtendedModel.java:31-33
+ExtendedModel.setAttributes src/main/java/org/traccar/model/ExtendedModel.java:35-37
+ExtendedModel.set src/main/java/org/traccar/model/ExtendedModel.java:39-43
+ExtendedModel.set src/main/java/org/traccar/model/ExtendedModel.java:45-49
+ExtendedModel.set src/main/java/org/traccar/model/ExtendedModel.java:51-55
+ExtendedModel.set src/main/java/org/traccar/model/ExtendedModel.java:57-61
+ExtendedModel.set src/main/java/org/traccar/model/ExtendedModel.java:63-67
+ExtendedModel.set src/main/java/org/traccar/model/ExtendedModel.java:69-73
+ExtendedModel.set src/main/java/org/traccar/model/ExtendedModel.java:75-79
+ExtendedModel.set src/main/java/org/traccar/model/ExtendedModel.java:81-85
+ExtendedModel.add src/main/java/org/traccar/model/ExtendedModel.java:87-91
+ExtendedModel.getString src/main/java/org/traccar/model/ExtendedModel.java:93-95
+ExtendedModel.getString src/main/java/org/traccar/model/ExtendedModel.java:97-99
+ExtendedModel.getDouble src/main/java/org/traccar/model/ExtendedModel.java:101-103
+ExtendedModel.getDouble src/main/java/org/traccar/model/ExtendedModel.java:105-107
+ExtendedModel.getBoolean src/main/java/org/traccar/model/ExtendedModel.java:109-111
+ExtendedModel.getInteger src/main/java/org/traccar/model/ExtendedModel.java:113-115
+ExtendedModel.getInteger src/main/java/org/traccar/model/ExtendedModel.java:117-119
+ExtendedModel.getLong src/main/java/org/traccar/model/ExtendedModel.java:121-123
+ExtendedModel.removeAttribute src/main/java/org/traccar/model/ExtendedModel.java:125-127
+ExtendedModel.removeString src/main/java/org/traccar/model/ExtendedModel.java:129-131
+ExtendedModel.removeDouble src/main/java/org/traccar/model/ExtendedModel.java:133-135
+ExtendedModel.removeBoolean src/main/java/org/traccar/model/ExtendedModel.java:137-139
+ExtendedModel.removeInteger src/main/java/org/traccar/model/ExtendedModel.java:141-143
+ExtendedModel.removeLong src/main/java/org/traccar/model/ExtendedModel.java:145-147
+ExtendedModel.parseAsString src/main/java/org/traccar/model/ExtendedModel.java:149-155
+ExtendedModel.parseAsDouble src/main/java/org/traccar/model/ExtendedModel.java:157-165
+ExtendedModel.parseAsBoolean src/main/java/org/traccar/model/ExtendedModel.java:167-175
+ExtendedModel.parseAsInteger src/main/java/org/traccar/model/ExtendedModel.java:177-185
+ExtendedModel.parseAsLong src/main/java/org/traccar/model/ExtendedModel.java:187-195
+DatabaseStorage.getObjects src/main/java/org/traccar/storage/DatabaseStorage.java:68-73
+DatabaseStorage.getObjectsStream src/main/java/org/traccar/storage/DatabaseStorage.java:75-107
+DatabaseStorage.addObject src/main/java/org/traccar/storage/DatabaseStorage.java:109-119
+DatabaseStorage.addObjects src/main/java/org/traccar/storage/DatabaseStorage.java:121-143
+DatabaseStorage.formatInsert src/main/java/org/traccar/storage/DatabaseStorage.java:145-154
+DatabaseStorage.updateObject src/main/java/org/traccar/storage/DatabaseStorage.java:156-171
+DatabaseStorage.updateObjects src/main/java/org/traccar/storage/DatabaseStorage.java:173-189
+DatabaseStorage.formatUpdate src/main/java/org/traccar/storage/DatabaseStorage.java:191-193
+DatabaseStorage.removeObject src/main/java/org/traccar/storage/DatabaseStorage.java:195-210
+DatabaseStorage.getPermissions src/main/java/org/traccar/storage/DatabaseStorage.java:212-239
+DatabaseStorage.addPermission src/main/java/org/traccar/storage/DatabaseStorage.java:241-258
+DatabaseStorage.removePermission src/main/java/org/traccar/storage/DatabaseStorage.java:260-275
+DatabaseStorage.getStorageName src/main/java/org/traccar/storage/DatabaseStorage.java:277-283
+DatabaseStorage.getConditionVariables src/main/java/org/traccar/storage/DatabaseStorage.java:285-319
+DatabaseStorage.formatColumns src/main/java/org/traccar/storage/DatabaseStorage.java:321-323
+DatabaseStorage.formatCondition src/main/java/org/traccar/storage/DatabaseStorage.java:325-327
+DatabaseStorage.formatCondition src/main/java/org/traccar/storage/DatabaseStorage.java:329-390
+DatabaseStorage.formatOrder src/main/java/org/traccar/storage/DatabaseStorage.java:392-418
+DatabaseStorage.formatPermissionQuery src/main/java/org/traccar/storage/DatabaseStorage.java:420-503
+QueryBuilder.create src/main/java/org/traccar/storage/QueryBuilder.java:103-107
+QueryBuilder.setBoolean src/main/java/org/traccar/storage/QueryBuilder.java:109-111
+QueryBuilder.setInteger src/main/java/org/traccar/storage/QueryBuilder.java:113-115
+QueryBuilder.setLong src/main/java/org/traccar/storage/QueryBuilder.java:117-119
+QueryBuilder.setLong src/main/java/org/traccar/storage/QueryBuilder.java:121-130
+QueryBuilder.setDouble src/main/java/org/traccar/storage/QueryBuilder.java:132-134
+QueryBuilder.setString src/main/java/org/traccar/storage/QueryBuilder.java:136-142
+QueryBuilder.setDate src/main/java/org/traccar/storage/QueryBuilder.java:144-150
+QueryBuilder.setBlob src/main/java/org/traccar/storage/QueryBuilder.java:152-158
+QueryBuilder.setValue src/main/java/org/traccar/storage/QueryBuilder.java:160-170
+QueryBuilder.setObject src/main/java/org/traccar/storage/QueryBuilder.java:172-202
+QueryBuilder.process src/main/java/org/traccar/storage/QueryBuilder.java:205-205
+QueryBuilder.addProcessors src/main/java/org/traccar/storage/QueryBuilder.java:208-254
+QueryBuilder.logQuery src/main/java/org/traccar/storage/QueryBuilder.java:256-260
+QueryBuilder.executeQueryStreamed src/main/java/org/traccar/storage/QueryBuilder.java:262-340
+QueryBuilder.tryAdvance src/main/java/org/traccar/storage/QueryBuilder.java:296-316
+QueryBuilder.close src/main/java/org/traccar/storage/QueryBuilder.java:342-357
+QueryBuilder.executeUpdate src/main/java/org/traccar/storage/QueryBuilder.java:359-370
+QueryBuilder.addBatch src/main/java/org/traccar/storage/QueryBuilder.java:372-374
+QueryBuilder.executeUpdateBatch src/main/java/org/traccar/storage/QueryBuilder.java:376-386
+QueryBuilder.executeBatch src/main/java/org/traccar/storage/QueryBuilder.java:388-400
+QueryBuilder.executePermissionsQuery src/main/java/org/traccar/storage/QueryBuilder.java:402-413
+Storage.getObjects src/main/java/org/traccar/storage/Storage.java:32-32
+Storage.getObjectsStream src/main/java/org/traccar/storage/Storage.java:34-34
+Storage.addObject src/main/java/org/traccar/storage/Storage.java:36-36
+Storage.addObjects src/main/java/org/traccar/storage/Storage.java:38-44
+Storage.updateObject src/main/java/org/traccar/storage/Storage.java:46-46
+Storage.updateObjects src/main/java/org/traccar/storage/Storage.java:48-52
+Storage.removeObject src/main/java/org/traccar/storage/Storage.java:54-54
+Storage.getPermissions src/main/java/org/traccar/storage/Storage.java:56-56
+Storage.addPermission src/main/java/org/traccar/storage/Storage.java:58-58
+Storage.removePermission src/main/java/org/traccar/storage/Storage.java:60-60
+Storage.getObject src/main/java/org/traccar/storage/Storage.java:62-66
+
+ALL BOUNDED CALL SITES (unresolved entries are NOT confirmed edges)
+src/main/java/org/traccar/api/AsyncSocket.java:86 AsyncSocket.onWebSocketOpen -> Storage.getObject/2 | storage.getObject(RevokedToken.class, new Request(                     new Columns.All(), new Condition.Equals("id", tokenId)))
+src/main/java/org/traccar/api/AsyncSocketServlet.java:64 AsyncSocketServlet.configure -> LoginService.login/1 | loginService.login(tokens.iterator().next())
+src/main/java/org/traccar/api/AsyncSocketServlet.java:65 AsyncSocketServlet.configure -> LoginService.login/1 | loginService.login(req.getHttpServletRequest())
+src/main/java/org/traccar/api/BaseObjectResource.java:93 BaseObjectResource.add -> LogAction.create/3 | actionLogger.create(request, getUserId(), entity)
+src/main/java/org/traccar/api/BaseObjectResource.java:98 BaseObjectResource.add -> LogAction.link/6 | actionLogger.link(request, getUserId(), User.class, getUserId(), baseClass, entity.getId())
+src/main/java/org/traccar/api/BaseObjectResource.java:135 BaseObjectResource.update -> LogAction.edit/3 | actionLogger.edit(request, getUserId(), entity)
+src/main/java/org/traccar/api/BaseObjectResource.java:169 BaseObjectResource.remove -> LogAction.remove/4 | actionLogger.remove(request, getUserId(), baseClass, id)
+src/main/java/org/traccar/api/MediaFilter.java:69 MediaFilter.doFilter -> LoginService.login/1 | loginService.login((HttpServletRequest) request)
+src/main/java/org/traccar/api/MediaFilter.java:80 MediaFilter.doFilter -> Storage.getObject/2 | storage.getObject(Device.class, new Request(                         new Columns.All(), new Condition.Equals("uniqueId", parts[1])))
+src/main/java/org/traccar/api/resource/AuditResource.java:46 AuditResource.get -> UNRESOLVED.checkAdmin/1 | permissionsService.checkAdmin(getUserId())
+src/main/java/org/traccar/api/resource/AuditResource.java:46 AuditResource.get -> AuditResource.getUserId/0 | getUserId()
+src/main/java/org/traccar/api/resource/AuditResource.java:49 AuditResource.get -> UNRESOLVED.getObjectsStream/2 | storage.getObjectsStream(User.class, new Request(new Columns.All()))
+src/main/java/org/traccar/api/resource/AuditResource.java:50 AuditResource.get -> UNRESOLVED.collect/1 | stream                     .filter(user -> user.getEmail() != null)                     .collect(Collectors.toMap(User::getId, User::getEmail))
+src/main/java/org/traccar/api/resource/AuditResource.java:50 AuditResource.get -> UNRESOLVED.filter/1 | stream                     .filter(user -> user.getEmail() != null)
+src/main/java/org/traccar/api/resource/AuditResource.java:51 AuditResource.get -> UNRESOLVED.getEmail/0 | user.getEmail()
+src/main/java/org/traccar/api/resource/AuditResource.java:52 AuditResource.get -> UNRESOLVED.toMap/2 | Collectors.toMap(User::getId, User::getEmail)
+src/main/java/org/traccar/api/resource/AuditResource.java:55 AuditResource.get -> UNRESOLVED.map/1 | storage.getObjectsStream(Action.class, new Request(                         new Columns.All(),                         new Condition.Between("actionTime", from, to),                         new Order("actionTime")))                 .map(action -> {                     action.setUserEmail(userEmailMap.get(action.getUserId()));                     return action;                 })
+src/main/java/org/traccar/api/resource/AuditResource.java:55 AuditResource.get -> UNRESOLVED.getObjectsStream/2 | storage.getObjectsStream(Action.class, new Request(                         new Columns.All(),                         new Condition.Between("actionTime", from, to),                         new Order("actionTime")))
+src/main/java/org/traccar/api/resource/AuditResource.java:60 AuditResource.get -> UNRESOLVED.setUserEmail/1 | action.setUserEmail(userEmailMap.get(action.getUserId()))
+src/main/java/org/traccar/api/resource/AuditResource.java:60 AuditResource.get -> Map<Long, String>.get/1 | userEmailMap.get(action.getUserId())
+src/main/java/org/traccar/api/resource/AuditResource.java:60 AuditResource.get -> UNRESOLVED.getUserId/0 | action.getUserId()
+src/main/java/org/traccar/api/resource/CommandResource.java:158 CommandResource.send -> LogAction.command/5 | actionLogger.command(request, getUserId(), groupId, entity.getDeviceId(), entity.getType())
+src/main/java/org/traccar/api/resource/DeviceResource.java:183 DeviceResource.updateAccumulators -> LogAction.resetAccumulators/3 | actionLogger.resetAccumulators(request, getUserId(), entity.getDeviceId())
+src/main/java/org/traccar/api/resource/HealthResource.java:84 HealthResource.checkDatabase -> Storage.getObject/2 | storage.getObject(Server.class, new Request(new Columns.All()))
+src/main/java/org/traccar/api/resource/PermissionsResource.java:128 PermissionsResource.add -> LogAction.link/6 | actionLogger.link(request, getUserId(),                     permission.getOwnerClass(), permission.getOwnerId(),                     permission.getPropertyClass(), permission.getPropertyId())
+src/main/java/org/traccar/api/resource/PermissionsResource.java:154 PermissionsResource.remove -> LogAction.unlink/6 | actionLogger.unlink(request, getUserId(),                     permission.getOwnerClass(), permission.getOwnerId(),                     permission.getPropertyClass(), permission.getPropertyId())
+src/main/java/org/traccar/api/resource/ProtocolResource.java:69 ProtocolResource.update -> LogAction.edit/3 | actionLogger.edit(request, getUserId(), settings)
+src/main/java/org/traccar/api/resource/ReportResource.java:138 ReportResource.getCombined -> LogAction.report/8 | actionLogger.report(request, getUserId(), false, "combined", from, to, deviceIds, groupIds)
+src/main/java/org/traccar/api/resource/ReportResource.java:150 ReportResource.getRoute -> LogAction.report/8 | actionLogger.report(request, getUserId(), false, "route", from, to, deviceIds, groupIds)
+src/main/java/org/traccar/api/resource/ReportResource.java:165 ReportResource.getRouteExcel -> LogAction.report/8 | actionLogger.report(request, getUserId(), false, "route", from, to, deviceIds, groupIds)
+src/main/java/org/traccar/api/resource/ReportResource.java:192 ReportResource.getEvents -> LogAction.report/8 | actionLogger.report(request, getUserId(), false, "events", from, to, deviceIds, groupIds)
+src/main/java/org/traccar/api/resource/ReportResource.java:209 ReportResource.getEventsExcel -> LogAction.report/8 | actionLogger.report(request, getUserId(), false, "events", from, to, deviceIds, groupIds)
+src/main/java/org/traccar/api/resource/ReportResource.java:237 ReportResource.getGeofences -> LogAction.report/8 | actionLogger.report(request, getUserId(), false, "geofences", from, to, deviceIds, groupIds)
+src/main/java/org/traccar/api/resource/ReportResource.java:250 ReportResource.getSummary -> LogAction.report/8 | actionLogger.report(request, getUserId(), false, "summary", from, to, deviceIds, groupIds)
+src/main/java/org/traccar/api/resource/ReportResource.java:266 ReportResource.getSummaryExcel -> LogAction.report/8 | actionLogger.report(request, getUserId(), false, "summary", from, to, deviceIds, groupIds)
+src/main/java/org/traccar/api/resource/ReportResource.java:292 ReportResource.getTrips -> LogAction.report/8 | actionLogger.report(request, getUserId(), false, "trips", from, to, deviceIds, groupIds)
+src/main/java/org/traccar/api/resource/ReportResource.java:307 ReportResource.getTripsExcel -> LogAction.report/8 | actionLogger.report(request, getUserId(), false, "trips", from, to, deviceIds, groupIds)
+src/main/java/org/traccar/api/resource/ReportResource.java:332 ReportResource.getStops -> LogAction.report/8 | actionLogger.report(request, getUserId(), false, "stops", from, to, deviceIds, groupIds)
+src/main/java/org/traccar/api/resource/ReportResource.java:347 ReportResource.getStopsExcel -> LogAction.report/8 | actionLogger.report(request, getUserId(), false, "stops", from, to, deviceIds, groupIds)
+src/main/java/org/traccar/api/resource/ServerResource.java:104 ServerResource.get -> OpenIdProvider.getForce/0 | openIdProvider.getForce()
+src/main/java/org/traccar/api/resource/ServerResource.java:123 ServerResource.update -> LogAction.edit/3 | actionLogger.edit(request, getUserId(), server)
+src/main/java/org/traccar/api/resource/SessionResource.java:91 SessionResource.get -> LoginService.login/1 | loginService.login(token)
+src/main/java/org/traccar/api/resource/SessionResource.java:93 SessionResource.get -> UNRESOLVED.build/0 | Response.status(Response.Status.UNAUTHORIZED).build()
+src/main/java/org/traccar/api/resource/SessionResource.java:93 SessionResource.get -> UNRESOLVED.status/1 | Response.status(Response.Status.UNAUTHORIZED)
+src/main/java/org/traccar/api/resource/SessionResource.java:96 SessionResource.get -> LoginResult.getUser/0 | loginResult.getUser()
+src/main/java/org/traccar/api/resource/SessionResource.java:97 SessionResource.get -> SessionHelper.userLogin/5 | SessionHelper.userLogin(                         actionLogger, request, user, loginResult.getExpiration(), loginResult.getTokenId())
+src/main/java/org/traccar/api/resource/SessionResource.java:98 SessionResource.get -> LoginResult.getExpiration/0 | loginResult.getExpiration()
+src/main/java/org/traccar/api/resource/SessionResource.java:98 SessionResource.get -> LoginResult.getTokenId/0 | loginResult.getTokenId()
+src/main/java/org/traccar/api/resource/SessionResource.java:103 SessionResource.get -> HttpServletRequest.getSession/1 | request.getSession(false)
+src/main/java/org/traccar/api/resource/SessionResource.java:104 SessionResource.get -> HttpSession.getAttribute/1 | session.getAttribute(SessionHelper.USER_ID_KEY)
+src/main/java/org/traccar/api/resource/SessionResource.java:105 SessionResource.get -> SessionHelper.isSessionOriginValid/1 | SessionHelper.isSessionOriginValid(request)
+src/main/java/org/traccar/api/resource/SessionResource.java:106 SessionResource.get -> UNRESOLVED.getUser/1 | permissionsService.getUser(userId)
+src/main/java/org/traccar/api/resource/SessionResource.java:112 SessionResource.get -> UNRESOLVED.build/0 | Response.status(Response.Status.NOT_FOUND).build()
+src/main/java/org/traccar/api/resource/SessionResource.java:112 SessionResource.get -> UNRESOLVED.status/1 | Response.status(Response.Status.NOT_FOUND)
+src/main/java/org/traccar/api/resource/SessionResource.java:118 SessionResource.get -> UNRESOLVED.checkUser/2 | permissionsService.checkUser(getUserId(), userId)
+src/main/java/org/traccar/api/resource/SessionResource.java:118 SessionResource.get -> SessionResource.getUserId/0 | getUserId()
+src/main/java/org/traccar/api/resource/SessionResource.java:119 SessionResource.get -> UNRESOLVED.getObject/2 | storage.getObject(User.class, new Request(                 new Columns.All(), new Condition.Equals("id", userId)))
+src/main/java/org/traccar/api/resource/SessionResource.java:121 SessionResource.get -> SessionHelper.userLogin/5 | SessionHelper.userLogin(                 actionLogger, request, user, getUserPrincipal().getExpiration(), getUserPrincipal().getTokenId())
+src/main/java/org/traccar/api/resource/SessionResource.java:122 SessionResource.get -> UNRESOLVED.getExpiration/0 | getUserPrincipal().getExpiration()
+src/main/java/org/traccar/api/resource/SessionResource.java:122 SessionResource.get -> SessionResource.getUserPrincipal/0 | getUserPrincipal()
+src/main/java/org/traccar/api/resource/SessionResource.java:122 SessionResource.get -> UNRESOLVED.getTokenId/0 | getUserPrincipal().getTokenId()
+src/main/java/org/traccar/api/resource/SessionResource.java:122 SessionResource.get -> SessionResource.getUserPrincipal/0 | getUserPrincipal()
+src/main/java/org/traccar/api/resource/SessionResource.java:134 SessionResource.add -> LoginService.login/3 | loginService.login(email, password, code)
+src/main/java/org/traccar/api/resource/SessionResource.java:136 SessionResource.add -> UNRESOLVED.build/0 | Response                     .status(Response.Status.UNAUTHORIZED)                     .header("WWW-Authenticate", "TOTP")                     .build()
+src/main/java/org/traccar/api/resource/SessionResource.java:136 SessionResource.add -> UNRESOLVED.header/2 | Response                     .status(Response.Status.UNAUTHORIZED)                     .header("WWW-Authenticate", "TOTP")
+src/main/java/org/traccar/api/resource/SessionResource.java:136 SessionResource.add -> UNRESOLVED.status/1 | Response                     .status(Response.Status.UNAUTHORIZED)
+src/main/java/org/traccar/api/resource/SessionResource.java:143 SessionResource.add -> LoginResult.getUser/0 | loginResult.getUser()
+src/main/java/org/traccar/api/resource/SessionResource.java:144 SessionResource.add -> SessionHelper.userLogin/5 | SessionHelper.userLogin(actionLogger, request, user, null, null)
+src/main/java/org/traccar/api/resource/SessionResource.java:147 SessionResource.add -> LogAction.failedLogin/1 | actionLogger.failedLogin(request)
+src/main/java/org/traccar/api/resource/SessionResource.java:148 SessionResource.add -> UNRESOLVED.build/0 | Response.status(Response.Status.UNAUTHORIZED).build()
+src/main/java/org/traccar/api/resource/SessionResource.java:148 SessionResource.add -> UNRESOLVED.status/1 | Response.status(Response.Status.UNAUTHORIZED)
+src/main/java/org/traccar/api/resource/SessionResource.java:154 SessionResource.remove -> LogAction.logout/2 | actionLogger.logout(request, getUserId())
+src/main/java/org/traccar/api/resource/SessionResource.java:154 SessionResource.remove -> SessionResource.getUserId/0 | getUserId()
+src/main/java/org/traccar/api/resource/SessionResource.java:155 SessionResource.remove -> UNRESOLVED.removeAttribute/1 | request.getSession().removeAttribute(SessionHelper.USER_ID_KEY)
+src/main/java/org/traccar/api/resource/SessionResource.java:155 SessionResource.remove -> HttpServletRequest.getSession/0 | request.getSession()
+src/main/java/org/traccar/api/resource/SessionResource.java:156 SessionResource.remove -> UNRESOLVED.build/0 | Response.noContent().build()
+src/main/java/org/traccar/api/resource/SessionResource.java:156 SessionResource.remove -> UNRESOLVED.noContent/0 | Response.noContent()
+src/main/java/org/traccar/api/resource/SessionResource.java:163 SessionResource.requestToken -> UNRESOLVED.min/2 | DateUtil.min(expiration, getUserPrincipal().getExpiration())
+src/main/java/org/traccar/api/resource/SessionResource.java:163 SessionResource.requestToken -> UNRESOLVED.getExpiration/0 | getUserPrincipal().getExpiration()
+src/main/java/org/traccar/api/resource/SessionResource.java:163 SessionResource.requestToken -> SessionResource.getUserPrincipal/0 | getUserPrincipal()
+src/main/java/org/traccar/api/resource/SessionResource.java:164 SessionResource.requestToken -> TokenManager.generateToken/3 | tokenManager.generateToken(getUserId(), expiration, TokenPurpose.ACCESS)
+src/main/java/org/traccar/api/resource/SessionResource.java:164 SessionResource.requestToken -> SessionResource.getUserId/0 | getUserId()
+src/main/java/org/traccar/api/resource/SessionResource.java:165 SessionResource.requestToken -> TokenManager.decodeToken/1 | tokenManager.decodeToken(token)
+src/main/java/org/traccar/api/resource/SessionResource.java:166 SessionResource.requestToken -> LogAction.token/3 | actionLogger.token(request, getUserId(), data.getId())
+src/main/java/org/traccar/api/resource/SessionResource.java:166 SessionResource.requestToken -> SessionResource.getUserId/0 | getUserId()
+src/main/java/org/traccar/api/resource/SessionResource.java:166 SessionResource.requestToken -> TokenManager.TokenData.getId/0 | data.getId()
+src/main/java/org/traccar/api/resource/SessionResource.java:174 SessionResource.revokeToken -> TokenManager.decodeToken/1 | tokenManager.decodeToken(token)
+src/main/java/org/traccar/api/resource/SessionResource.java:176 SessionResource.revokeToken -> RevokedToken.setId/1 | revokedToken.setId(data.getId())
+src/main/java/org/traccar/api/resource/SessionResource.java:176 SessionResource.revokeToken -> TokenManager.TokenData.getId/0 | data.getId()
+src/main/java/org/traccar/api/resource/SessionResource.java:177 SessionResource.revokeToken -> UNRESOLVED.addObject/2 | storage.addObject(revokedToken, new Request(new Columns.Include("id")))
+src/main/java/org/traccar/api/resource/SessionResource.java:178 SessionResource.revokeToken -> BroadcastService.invalidateObject/4 | broadcastService.invalidateObject(true, RevokedToken.class, data.getId(), ObjectOperation.ADD)
+src/main/java/org/traccar/api/resource/SessionResource.java:178 SessionResource.revokeToken -> TokenManager.TokenData.getId/0 | data.getId()
+src/main/java/org/traccar/api/resource/SessionResource.java:179 SessionResource.revokeToken -> UNRESOLVED.build/0 | Response.noContent().build()
+src/main/java/org/traccar/api/resource/SessionResource.java:179 SessionResource.revokeToken -> UNRESOLVED.noContent/0 | Response.noContent()
+src/main/java/org/traccar/api/resource/SessionResource.java:189 SessionResource.openIdAuth -> UNRESOLVED.build/0 | Response.seeOther(openIdProvider.createAuthUri(request)).build()
+src/main/java/org/traccar/api/resource/SessionResource.java:189 SessionResource.openIdAuth -> UNRESOLVED.seeOther/1 | Response.seeOther(openIdProvider.createAuthUri(request))
+src/main/java/org/traccar/api/resource/SessionResource.java:189 SessionResource.openIdAuth -> OpenIdProvider.createAuthUri/1 | openIdProvider.createAuthUri(request)
+src/main/java/org/traccar/api/resource/SessionResource.java:199 SessionResource.requestToken -> UNRESOLVED.build/0 | Response.seeOther(openIdProvider.handleCallback(request.getQueryString(), request)).build()
+src/main/java/org/traccar/api/resource/SessionResource.java:199 SessionResource.requestToken -> UNRESOLVED.seeOther/1 | Response.seeOther(openIdProvider.handleCallback(request.getQueryString(), request))
+src/main/java/org/traccar/api/resource/SessionResource.java:199 SessionResource.requestToken -> OpenIdProvider.handleCallback/2 | openIdProvider.handleCallback(request.getQueryString(), request)
+src/main/java/org/traccar/api/resource/SessionResource.java:199 SessionResource.requestToken -> HttpServletRequest.getQueryString/0 | request.getQueryString()
+src/main/java/org/traccar/api/resource/UnsubscribeResource.java:77 UnsubscribeResource.remove -> LogAction.remove/4 | actionLogger.remove(request, userId, Notification.class, id)
+src/main/java/org/traccar/api/resource/UserResource.java:134 UserResource.add -> LogAction.create/3 | actionLogger.create(request, getUserId(), entity)
+src/main/java/org/traccar/api/resource/UserResource.java:138 UserResource.add -> LogAction.link/6 | actionLogger.link(request, getUserId(), User.class, getUserId(), ManagedUser.class, entity.getId())
+src/main/java/org/traccar/api/security/LoginService.java:71 LoginService.LoginService -> Config.getString/1 | config.getString(Keys.WEB_SERVICE_ACCOUNT_TOKEN)
+src/main/java/org/traccar/api/security/LoginService.java:72 LoginService.LoginService -> Config.getBoolean/1 | config.getBoolean(Keys.LDAP_FORCE)
+src/main/java/org/traccar/api/security/LoginService.java:73 LoginService.LoginService -> Config.getBoolean/1 | config.getBoolean(Keys.OPENID_FORCE)
+src/main/java/org/traccar/api/security/LoginService.java:74 LoginService.LoginService -> Config.getBoolean/1 | config.getBoolean(Keys.OPENID_ALLOW_REGISTRATION)
+src/main/java/org/traccar/api/security/LoginService.java:78 LoginService.login -> SessionHelper.isSessionOriginValid/1 | SessionHelper.isSessionOriginValid(request)
+src/main/java/org/traccar/api/security/LoginService.java:79 LoginService.login -> HttpServletRequest.getSession/1 | request.getSession(false)
+src/main/java/org/traccar/api/security/LoginService.java:80 LoginService.login -> HttpSession.getAttribute/1 | session.getAttribute(SessionHelper.EXPIRATION_KEY)
+src/main/java/org/traccar/api/security/LoginService.java:81 LoginService.login -> Date.before/1 | expiration.before(new Date())
+src/main/java/org/traccar/api/security/LoginService.java:82 LoginService.login -> HttpSession.invalidate/0 | session.invalidate()
+src/main/java/org/traccar/api/security/LoginService.java:84 LoginService.login -> HttpSession.getAttribute/1 | session.getAttribute(SessionHelper.USER_ID_KEY)
+src/main/java/org/traccar/api/security/LoginService.java:86 LoginService.login -> UNRESOLVED.getUser/1 | permissionsServiceProvider.get().getUser(userId)
+src/main/java/org/traccar/api/security/LoginService.java:86 LoginService.login -> Provider<PermissionsService>.get/0 | permissionsServiceProvider.get()
+src/main/java/org/traccar/api/security/LoginService.java:88 LoginService.login -> LoginService.checkUserEnabled/1 | checkUserEnabled(user)
+src/main/java/org/traccar/api/security/LoginService.java:89 LoginService.login -> HttpSession.getAttribute/1 | session.getAttribute(SessionHelper.TOKEN_ID_KEY)
+src/main/java/org/traccar/api/security/LoginService.java:91 LoginService.login -> TokenManager.checkRevoked/1 | tokenManager.checkRevoked(tokenId)
+src/main/java/org/traccar/api/security/LoginService.java:103 LoginService.login -> String.toLowerCase/1 | scheme.toLowerCase(Locale.ROOT)
+src/main/java/org/traccar/api/security/LoginService.java:105 LoginService.login -> LoginService.login/1 | login(credentials)
+src/main/java/org/traccar/api/security/LoginService.java:107 LoginService.login -> UNRESOLVED.parseBase64/1 | DataConverter.parseBase64(credentials)
+src/main/java/org/traccar/api/security/LoginService.java:108 LoginService.login -> UNRESOLVED.split/2 | new String(decodedBytes, StandardCharsets.US_ASCII).split(":", 2)
+src/main/java/org/traccar/api/security/LoginService.java:109 LoginService.login -> LoginService.login/3 | login(auth[0], auth[1], (Integer) null)
+src/main/java/org/traccar/api/security/LoginService.java:116 LoginService.login -> String.equals/1 | serviceAccountToken.equals(token)
+src/main/java/org/traccar/api/security/LoginService.java:119 LoginService.login -> TokenManager.verifyToken/2 | tokenManager.verifyToken(token, TokenPurpose.ACCESS)
+src/main/java/org/traccar/api/security/LoginService.java:120 LoginService.login -> Storage.getObject/2 | storage.getObject(User.class, new Request(                 new Columns.All(), new Condition.Equals("id", tokenData.getUserId())))
+src/main/java/org/traccar/api/security/LoginService.java:121 LoginService.login -> TokenManager.TokenData.getUserId/0 | tokenData.getUserId()
+src/main/java/org/traccar/api/security/LoginService.java:123 LoginService.login -> LoginService.checkUserEnabled/1 | checkUserEnabled(user)
+src/main/java/org/traccar/api/security/LoginService.java:125 LoginService.login -> TokenManager.TokenData.getExpiration/0 | tokenData.getExpiration()
+src/main/java/org/traccar/api/security/LoginService.java:125 LoginService.login -> TokenManager.TokenData.getId/0 | tokenData.getId()
+src/main/java/org/traccar/api/security/LoginService.java:133 LoginService.login -> UNRESOLVED.toLowerCase/1 | email.trim().toLowerCase(Locale.ROOT)
+src/main/java/org/traccar/api/security/LoginService.java:133 LoginService.login -> String.trim/0 | email.trim()
+src/main/java/org/traccar/api/security/LoginService.java:134 LoginService.login -> Storage.getObject/2 | storage.getObject(User.class, new Request(                 new Columns.All(), new Condition.Equals("email", email)))
+src/main/java/org/traccar/api/security/LoginService.java:137 LoginService.login -> Storage.getObject/2 | storage.getObject(User.class, new Request(                     new Columns.All(), new Condition.Equals("login", email)))
+src/main/java/org/traccar/api/security/LoginService.java:141 LoginService.login -> User.getLogin/0 | user.getLogin()
+src/main/java/org/traccar/api/security/LoginService.java:141 LoginService.login -> LdapProvider.login/2 | ldapProvider.login(user.getLogin(), password)
+src/main/java/org/traccar/api/security/LoginService.java:141 LoginService.login -> User.getLogin/0 | user.getLogin()
+src/main/java/org/traccar/api/security/LoginService.java:142 LoginService.login -> User.isPasswordValid/1 | user.isPasswordValid(password)
+src/main/java/org/traccar/api/security/LoginService.java:143 LoginService.login -> LoginService.checkUserCode/2 | checkUserCode(user, code)
+src/main/java/org/traccar/api/security/LoginService.java:144 LoginService.login -> LoginService.checkUserEnabled/1 | checkUserEnabled(user)
+src/main/java/org/traccar/api/security/LoginService.java:148 LoginService.login -> LdapProvider.login/2 | ldapProvider.login(email, password)
+src/main/java/org/traccar/api/security/LoginService.java:149 LoginService.login -> LdapProvider.getUser/1 | ldapProvider.getUser(email)
+src/main/java/org/traccar/api/security/LoginService.java:150 LoginService.login -> User.setId/1 | user.setId(storage.addObject(user, new Request(new Columns.Exclude("id"))))
+src/main/java/org/traccar/api/security/LoginService.java:150 LoginService.login -> Storage.addObject/2 | storage.addObject(user, new Request(new Columns.Exclude("id")))
+src/main/java/org/traccar/api/security/LoginService.java:151 LoginService.login -> LoginService.checkUserEnabled/1 | checkUserEnabled(user)
+src/main/java/org/traccar/api/security/LoginService.java:160 LoginService.login -> Storage.getObject/2 | storage.getObject(User.class, new Request(                 new Columns.All(),                 new Condition.Equals("email", email.toLowerCase(Locale.ROOT))))
+src/main/java/org/traccar/api/security/LoginService.java:162 LoginService.login -> String.toLowerCase/1 | email.toLowerCase(Locale.ROOT)
+src/main/java/org/traccar/api/security/LoginService.java:166 LoginService.login -> UNRESOLVED.isEmpty/1 | UserUtil.isEmpty(storage)
+src/main/java/org/traccar/api/security/LoginService.java:167 LoginService.login -> Storage.getObject/2 | storage.getObject(Server.class, new Request(new Columns.All()))
+src/main/java/org/traccar/api/security/LoginService.java:168 LoginService.login -> Server.getRegistration/0 | server.getRegistration()
+src/main/java/org/traccar/api/security/LoginService.java:174 LoginService.login -> UNRESOLVED.setUserDefaults/2 | UserUtil.setUserDefaults(user, config)
+src/main/java/org/traccar/api/security/LoginService.java:175 LoginService.login -> User.setName/1 | user.setName(name)
+src/main/java/org/traccar/api/security/LoginService.java:176 LoginService.login -> User.setEmail/1 | user.setEmail(email)
+src/main/java/org/traccar/api/security/LoginService.java:177 LoginService.login -> User.setFixedEmail/1 | user.setFixedEmail(true)
+src/main/java/org/traccar/api/security/LoginService.java:179 LoginService.login -> User.setAdministrator/1 | user.setAdministrator(administrator)
+src/main/java/org/traccar/api/security/LoginService.java:181 LoginService.login -> User.setId/1 | user.setId(storage.addObject(user, new Request(new Columns.Exclude("id"))))
+src/main/java/org/traccar/api/security/LoginService.java:181 LoginService.login -> Storage.addObject/2 | storage.addObject(user, new Request(new Columns.Exclude("id")))
+src/main/java/org/traccar/api/security/LoginService.java:183 LoginService.login -> UNRESOLVED.equals/2 | Objects.equals(name, user.getName())
+src/main/java/org/traccar/api/security/LoginService.java:183 LoginService.login -> User.getName/0 | user.getName()
+src/main/java/org/traccar/api/security/LoginService.java:184 LoginService.login -> User.getFixedEmail/0 | user.getFixedEmail()
+src/main/java/org/traccar/api/security/LoginService.java:184 LoginService.login -> User.getAdministrator/0 | user.getAdministrator()
+src/main/java/org/traccar/api/security/LoginService.java:186 LoginService.login -> User.setName/1 | user.setName(name)
+src/main/java/org/traccar/api/security/LoginService.java:187 LoginService.login -> User.getFixedEmail/0 | user.getFixedEmail()
+src/main/java/org/traccar/api/security/LoginService.java:188 LoginService.login -> User.setAdministrator/1 | user.setAdministrator(administrator)
+src/main/java/org/traccar/api/security/LoginService.java:190 LoginService.login -> Storage.updateObject/2 | storage.updateObject(user, new Request(                     new Columns.Include("name", "administrator"),                     new Condition.Equals("id", user.getId())))
+src/main/java/org/traccar/api/security/LoginService.java:192 LoginService.login -> User.getId/0 | user.getId()
+src/main/java/org/traccar/api/security/LoginService.java:195 LoginService.login -> LoginService.checkUserEnabled/1 | checkUserEnabled(user)
+src/main/java/org/traccar/api/security/LoginService.java:203 LoginService.checkUserEnabled -> User.checkDisabled/0 | user.checkDisabled()
+src/main/java/org/traccar/api/security/LoginService.java:207 LoginService.checkUserCode -> User.getTotpKey/0 | user.getTotpKey()
+src/main/java/org/traccar/api/security/LoginService.java:208 LoginService.checkUserCode -> String.isEmpty/0 | key.isEmpty()
+src/main/java/org/traccar/api/security/LoginService.java:213 LoginService.checkUserCode -> GoogleAuthenticator.authorize/2 | authenticator.authorize(key, code)
+src/main/java/org/traccar/api/security/PermissionsService.java:58 PermissionsService.getServer -> Storage.getObject/2 | storage.getObject(                     Server.class, new Request(new Columns.All()))
+src/main/java/org/traccar/api/security/PermissionsService.java:69 PermissionsService.getUser -> Storage.getObject/2 | storage.getObject(                         User.class, new Request(new Columns.All(), new Condition.Equals("id", userId)))
+src/main/java/org/traccar/api/security/PermissionsService.java:115 PermissionsService.checkEdit -> Storage.getObjects/2 | storage.getObjects(Device.class, new Request(                             new Columns.Include("id"),                             new Condition.Permission(User.class, userId, Device.class)))
+src/main/java/org/traccar/api/security/PermissionsService.java:138 PermissionsService.checkEdit -> Storage.getObject/2 | storage.getObject(after.getClass(), new Request(                                 new Columns.Include("groupId"), new Condition.Equals("id", after.getId())))
+src/main/java/org/traccar/api/security/PermissionsService.java:150 PermissionsService.checkEdit -> Storage.getObject/2 | storage.getObject(after.getClass(), new Request(                                 new Columns.Include("calendarId"), new Condition.Equals("id", object.getId())))
+src/main/java/org/traccar/api/security/PermissionsService.java:162 PermissionsService.checkEdit -> Storage.getObject/2 | storage.getObject(after.getClass(), new Request(                                 new Columns.Include("commandId"), new Condition.Equals("id", object.getId())))
+src/main/java/org/traccar/api/security/PermissionsService.java:176 PermissionsService.checkUser -> Storage.getPermissions/1 | storage.getPermissions(List.of(new Permission(                             User.class, userId, ManagedUser.class, managedUserId)))
+src/main/java/org/traccar/api/security/PermissionsService.java:220 PermissionsService.checkPermission -> Storage.getObject/2 | storage.getObject(queryClass, new Request(                     new Columns.Include("id"),                     new Condition.And(                             new Condition.Equals("id", objectId),                             new Condition.Permission(                                     User.class, userId,                                     queryClass.equals(User.class) ? ManagedUser.class : queryClass))))
+src/main/java/org/traccar/api/security/SecurityRequestFilter.java:57 SecurityRequestFilter.filter -> UNRESOLVED.equals/1 | requestContext.getMethod().equals("OPTIONS")
+src/main/java/org/traccar/api/security/SecurityRequestFilter.java:57 SecurityRequestFilter.filter -> ContainerRequestContext.getMethod/0 | requestContext.getMethod()
+src/main/java/org/traccar/api/security/SecurityRequestFilter.java:65 SecurityRequestFilter.filter -> ContainerRequestContext.getHeaderString/1 | requestContext.getHeaderString("Authorization")
+src/main/java/org/traccar/api/security/SecurityRequestFilter.java:69 SecurityRequestFilter.filter -> String.split/1 | authHeader.split(" ")
+src/main/java/org/traccar/api/security/SecurityRequestFilter.java:70 SecurityRequestFilter.filter -> LoginService.login/2 | loginService.login(auth[0], auth[1])
+src/main/java/org/traccar/api/security/SecurityRequestFilter.java:71 SecurityRequestFilter.filter -> LoginResult.getUser/0 | loginResult.getUser()
+src/main/java/org/traccar/api/security/SecurityRequestFilter.java:72 SecurityRequestFilter.filter -> LoginResult.getUser/0 | loginResult.getUser()
+src/main/java/org/traccar/api/security/SecurityRequestFilter.java:73 SecurityRequestFilter.filter -> StatisticsManager.registerRequest/1 | statisticsManager.registerRequest(user.getId())
+src/main/java/org/traccar/api/security/SecurityRequestFilter.java:73 SecurityRequestFilter.filter -> User.getId/0 | user.getId()
+src/main/java/org/traccar/api/security/SecurityRequestFilter.java:75 SecurityRequestFilter.filter -> User.getId/0 | user.getId()
+src/main/java/org/traccar/api/security/SecurityRequestFilter.java:75 SecurityRequestFilter.filter -> LoginResult.getExpiration/0 | loginResult.getExpiration()
+src/main/java/org/traccar/api/security/SecurityRequestFilter.java:75 SecurityRequestFilter.filter -> LoginResult.getTokenId/0 | loginResult.getTokenId()
+src/main/java/org/traccar/api/security/SecurityRequestFilter.java:83 SecurityRequestFilter.filter -> LoginService.login/1 | loginService.login(request)
+src/main/java/org/traccar/api/security/SecurityRequestFilter.java:84 SecurityRequestFilter.filter -> LoginResult.getUser/0 | loginResult.getUser()
+src/main/java/org/traccar/api/security/SecurityRequestFilter.java:85 SecurityRequestFilter.filter -> LoginResult.getUser/0 | loginResult.getUser()
+src/main/java/org/traccar/api/security/SecurityRequestFilter.java:86 SecurityRequestFilter.filter -> StatisticsManager.registerRequest/1 | statisticsManager.registerRequest(user.getId())
+src/main/java/org/traccar/api/security/SecurityRequestFilter.java:86 SecurityRequestFilter.filter -> User.getId/0 | user.getId()
+src/main/java/org/traccar/api/security/SecurityRequestFilter.java:88 SecurityRequestFilter.filter -> User.getId/0 | user.getId()
+src/main/java/org/traccar/api/security/SecurityRequestFilter.java:88 SecurityRequestFilter.filter -> LoginResult.getExpiration/0 | loginResult.getExpiration()
+src/main/java/org/traccar/api/security/SecurityRequestFilter.java:88 SecurityRequestFilter.filter -> LoginResult.getTokenId/0 | loginResult.getTokenId()
+src/main/java/org/traccar/api/security/SecurityRequestFilter.java:94 SecurityRequestFilter.filter -> Logger.warn/2 | LOGGER.warn("Authentication error", e)
+src/main/java/org/traccar/api/security/SecurityRequestFilter.java:98 SecurityRequestFilter.filter -> ContainerRequestContext.setSecurityContext/1 | requestContext.setSecurityContext(securityContext)
+src/main/java/org/traccar/api/security/SecurityRequestFilter.java:100 SecurityRequestFilter.filter -> ResourceInfo.getResourceMethod/0 | resourceInfo.getResourceMethod()
+src/main/java/org/traccar/api/security/SecurityRequestFilter.java:101 SecurityRequestFilter.filter -> Method.isAnnotationPresent/1 | method.isAnnotationPresent(PermitAll.class)
+src/main/java/org/traccar/api/security/SecurityRequestFilter.java:102 SecurityRequestFilter.filter -> UNRESOLVED.status/1 | Response.status(Response.Status.UNAUTHORIZED)
+src/main/java/org/traccar/api/security/SecurityRequestFilter.java:103 SecurityRequestFilter.filter -> HttpServletRequest.getHeader/1 | request.getHeader("Accept")
+src/main/java/org/traccar/api/security/SecurityRequestFilter.java:104 SecurityRequestFilter.filter -> String.contains/1 | accept.contains("text/html")
+src/main/java/org/traccar/api/security/SecurityRequestFilter.java:105 SecurityRequestFilter.filter -> Response.ResponseBuilder.header/2 | responseBuilder.header("WWW-Authenticate", "Basic realm=\"api\"")
+src/main/java/org/traccar/api/security/SecurityRequestFilter.java:107 SecurityRequestFilter.filter -> Response.ResponseBuilder.build/0 | responseBuilder.build()
+src/main/java/org/traccar/api/signature/CryptoManager.java:89 CryptoManager.loadOrGenerate -> Storage.getObject/2 | storage.getObject(KeystoreModel.class, new Request(new Columns.All()))
+src/main/java/org/traccar/api/signature/CryptoManager.java:103 CryptoManager.loadOrGenerate -> Storage.addObject/2 | storage.addObject(model, new Request(new Columns.Exclude("id")))
+src/main/java/org/traccar/api/signature/TokenManager.java:110 TokenManager.checkRevoked -> Storage.getObject/2 | storage.getObject(RevokedToken.class, new Request(                 new Columns.All(), new Condition.Equals("id", tokenId)))
+src/main/java/org/traccar/api/StreamWriter.java:45 StreamWriter.isWriteable -> UNRESOLVED.isAssignableFrom/1 | Stream.class.isAssignableFrom(type)
+src/main/java/org/traccar/api/StreamWriter.java:52 StreamWriter.writeTo -> ObjectMapper.createGenerator/1 | objectMapper.createGenerator(entityStream)
+src/main/java/org/traccar/api/StreamWriter.java:53 StreamWriter.writeTo -> UNRESOLVED.writeStartArray/0 | generator.writeStartArray()
+src/main/java/org/traccar/api/StreamWriter.java:54 StreamWriter.writeTo -> Stream<?>.iterator/0 | stream.iterator()
+src/main/java/org/traccar/api/StreamWriter.java:54 StreamWriter.writeTo -> var.hasNext/0 | it.hasNext()
+src/main/java/org/traccar/api/StreamWriter.java:55 StreamWriter.writeTo -> ObjectMapper.writeValue/2 | objectMapper.writeValue(generator, it.next())
+src/main/java/org/traccar/api/StreamWriter.java:55 StreamWriter.writeTo -> var.next/0 | it.next()
+src/main/java/org/traccar/api/StreamWriter.java:57 StreamWriter.writeTo -> UNRESOLVED.writeEndArray/0 | generator.writeEndArray()
+src/main/java/org/traccar/database/CommandsManager.java:80 CommandsManager.sendCommand -> Storage.getObject/2 | storage.getObject(Device.class, new Request(                 new Columns.All(), new Condition.Equals("id", deviceId)))
+src/main/java/org/traccar/database/CommandsManager.java:86 CommandsManager.sendCommand -> Storage.getObject/2 | storage.getObject(Position.class, new Request(                 new Columns.All(), new Condition.And(                         new Condition.Equals("deviceId", deviceId),                         new Condition.Equals("id", device.getPositionId()))))
+src/main/java/org/traccar/database/CommandsManager.java:113 CommandsManager.sendCommand -> Storage.addObject/2 | storage.addObject(queuedCommand, new Request(new Columns.Exclude("id")))
+src/main/java/org/traccar/database/CommandsManager.java:130 CommandsManager.readQueuedCommands -> Storage.getObjects/2 | storage.getObjects(QueuedCommand.class, new Request(                     new Columns.All(),                     new Condition.Equals("deviceId", deviceId),                     new Order("id", false, count)))
+src/main/java/org/traccar/database/CommandsManager.java:136 CommandsManager.readQueuedCommands -> Storage.removeObject/2 | storage.removeObject(QueuedCommand.class, new Request(                         new Condition.Equals("id", command.getId())))
+src/main/java/org/traccar/database/CommandsManager.java:167 CommandsManager.updateNotificationToken -> Storage.updateObject/2 | storage.updateObject(device, new Request(                         new Columns.Include("attributes"),                         new Condition.Equals("id", deviceId)))
+src/main/java/org/traccar/database/DeviceLookupService.java:62 DeviceLookupService.lookup -> Storage.getObject/2 | storage.getObject(Device.class, new Request(                             new Columns.All(), new Condition.Equals("uniqueId", uniqueId)))
+src/main/java/org/traccar/database/DeviceUpdateManager.java:63 DeviceUpdateManager.update -> Storage.updateObject/2 | storage.updateObject(createDevice(deviceId, values), new Request(                     new Columns.Include(values.keySet().toArray(String[]::new)), new Condition.Equals("id", deviceId)))
+src/main/java/org/traccar/database/DeviceUpdateManager.java:91 DeviceUpdateManager.flush -> Storage.updateObjects/2 | storage.updateObjects(devices, columns)
+src/main/java/org/traccar/database/NotificationManager.java:85 NotificationManager.updateEvent -> Storage.addObject/2 | storage.addObject(event, new Request(new Columns.Exclude("id")))
+src/main/java/org/traccar/database/OpenIdProvider.java:89 OpenIdProvider.OpenIdProvider -> Config.getBoolean/1 | config.getBoolean(Keys.OPENID_FORCE)
+src/main/java/org/traccar/database/OpenIdProvider.java:90 OpenIdProvider.OpenIdProvider -> Config.getString/1 | config.getString(Keys.OPENID_CLIENT_ID)
+src/main/java/org/traccar/database/OpenIdProvider.java:91 OpenIdProvider.OpenIdProvider -> Config.getString/1 | config.getString(Keys.OPENID_CLIENT_SECRET)
+src/main/java/org/traccar/database/OpenIdProvider.java:93 OpenIdProvider.OpenIdProvider -> UNRESOLVED.create/1 | URI.create(WebHelper.retrieveWebUrl(config) + "/")
+src/main/java/org/traccar/database/OpenIdProvider.java:93 OpenIdProvider.OpenIdProvider -> UNRESOLVED.retrieveWebUrl/1 | WebHelper.retrieveWebUrl(config)
+src/main/java/org/traccar/database/OpenIdProvider.java:94 OpenIdProvider.OpenIdProvider -> UNRESOLVED.create/1 | URI.create(WebHelper.retrieveWebUrl(config) + "/api/session/openid/callback")
+src/main/java/org/traccar/database/OpenIdProvider.java:94 OpenIdProvider.OpenIdProvider -> UNRESOLVED.retrieveWebUrl/1 | WebHelper.retrieveWebUrl(config)
+src/main/java/org/traccar/database/OpenIdProvider.java:96 OpenIdProvider.OpenIdProvider -> Config.hasKey/1 | config.hasKey(Keys.OPENID_ISSUER_URL)
+src/main/java/org/traccar/database/OpenIdProvider.java:97 OpenIdProvider.OpenIdProvider -> UNRESOLVED.resolve/1 | OIDCProviderMetadata.resolve(                     new Issuer(config.getString(Keys.OPENID_ISSUER_URL)))
+src/main/java/org/traccar/database/OpenIdProvider.java:98 OpenIdProvider.OpenIdProvider -> Config.getString/1 | config.getString(Keys.OPENID_ISSUER_URL)
+src/main/java/org/traccar/database/OpenIdProvider.java:99 OpenIdProvider.OpenIdProvider -> OIDCProviderMetadata.getAuthorizationEndpointURI/0 | meta.getAuthorizationEndpointURI()
+src/main/java/org/traccar/database/OpenIdProvider.java:100 OpenIdProvider.OpenIdProvider -> OIDCProviderMetadata.getTokenEndpointURI/0 | meta.getTokenEndpointURI()
+src/main/java/org/traccar/database/OpenIdProvider.java:101 OpenIdProvider.OpenIdProvider -> OIDCProviderMetadata.getUserInfoEndpointURI/0 | meta.getUserInfoEndpointURI()
+src/main/java/org/traccar/database/OpenIdProvider.java:103 OpenIdProvider.OpenIdProvider -> Config.getString/1 | config.getString(Keys.OPENID_AUTH_URL)
+src/main/java/org/traccar/database/OpenIdProvider.java:104 OpenIdProvider.OpenIdProvider -> Config.getString/1 | config.getString(Keys.OPENID_TOKEN_URL)
+src/main/java/org/traccar/database/OpenIdProvider.java:105 OpenIdProvider.OpenIdProvider -> Config.getString/1 | config.getString(Keys.OPENID_USERINFO_URL)
+src/main/java/org/traccar/database/OpenIdProvider.java:108 OpenIdProvider.OpenIdProvider -> Config.getString/1 | config.getString(Keys.OPENID_ADMIN_GROUP)
+src/main/java/org/traccar/database/OpenIdProvider.java:109 OpenIdProvider.OpenIdProvider -> Config.getString/1 | config.getString(Keys.OPENID_ALLOW_GROUP)
+src/main/java/org/traccar/database/OpenIdProvider.java:110 OpenIdProvider.OpenIdProvider -> Config.getString/1 | config.getString(Keys.OPENID_GROUPS_CLAIM_NAME)
+src/main/java/org/traccar/database/OpenIdProvider.java:115 OpenIdProvider.createAuthUri -> UNRESOLVED.setAttribute/2 | request.getSession().setAttribute(STATE_KEY, state.getValue())
+src/main/java/org/traccar/database/OpenIdProvider.java:115 OpenIdProvider.createAuthUri -> HttpServletRequest.getSession/0 | request.getSession()
+src/main/java/org/traccar/database/OpenIdProvider.java:115 OpenIdProvider.createAuthUri -> UNRESOLVED.getValue/0 | state.getValue()
+src/main/java/org/traccar/database/OpenIdProvider.java:118 OpenIdProvider.createAuthUri -> Scope.add/1 | scope.add(groupsClaimName)
+src/main/java/org/traccar/database/OpenIdProvider.java:120 OpenIdProvider.createAuthUri -> UNRESOLVED.toURI/0 | new AuthenticationRequest.Builder(new ResponseType("code"), scope, clientId, callbackUrl)                 .endpointURI(authUrl)                 .state(state)                 .build()                 .toURI()
+src/main/java/org/traccar/database/OpenIdProvider.java:120 OpenIdProvider.createAuthUri -> UNRESOLVED.build/0 | new AuthenticationRequest.Builder(new ResponseType("code"), scope, clientId, callbackUrl)                 .endpointURI(authUrl)                 .state(state)                 .build()
+src/main/java/org/traccar/database/OpenIdProvider.java:120 OpenIdProvider.createAuthUri -> UNRESOLVED.state/1 | new AuthenticationRequest.Builder(new ResponseType("code"), scope, clientId, callbackUrl)                 .endpointURI(authUrl)                 .state(state)
+src/main/java/org/traccar/database/OpenIdProvider.java:120 OpenIdProvider.createAuthUri -> UNRESOLVED.endpointURI/1 | new AuthenticationRequest.Builder(new ResponseType("code"), scope, clientId, callbackUrl)                 .endpointURI(authUrl)
+src/main/java/org/traccar/database/OpenIdProvider.java:133 OpenIdProvider.getToken -> UNRESOLVED.send/0 | tokenRequest.toHTTPRequest().send()
+src/main/java/org/traccar/database/OpenIdProvider.java:133 OpenIdProvider.getToken -> TokenRequest.toHTTPRequest/0 | tokenRequest.toHTTPRequest()
+src/main/java/org/traccar/database/OpenIdProvider.java:134 OpenIdProvider.getToken -> UNRESOLVED.parse/1 | OIDCTokenResponseParser.parse(tokenResponse)
+src/main/java/org/traccar/database/OpenIdProvider.java:135 OpenIdProvider.getToken -> UNRESOLVED.indicatesSuccess/0 | token.indicatesSuccess()
+src/main/java/org/traccar/database/OpenIdProvider.java:139 OpenIdProvider.getToken -> UNRESOLVED.toSuccessResponse/0 | token.toSuccessResponse()
+src/main/java/org/traccar/database/OpenIdProvider.java:145 OpenIdProvider.getUserInfo -> UNRESOLVED.send/0 | new UserInfoRequest(userInfoUrl, token)                 .toHTTPRequest()                 .send()
+src/main/java/org/traccar/database/OpenIdProvider.java:145 OpenIdProvider.getUserInfo -> UNRESOLVED.toHTTPRequest/0 | new UserInfoRequest(userInfoUrl, token)                 .toHTTPRequest()
+src/main/java/org/traccar/database/OpenIdProvider.java:149 OpenIdProvider.getUserInfo -> UNRESOLVED.parse/1 | UserInfoResponse.parse(httpResponse)
+src/main/java/org/traccar/database/OpenIdProvider.java:151 OpenIdProvider.getUserInfo -> UserInfoResponse.indicatesSuccess/0 | userInfoResponse.indicatesSuccess()
+src/main/java/org/traccar/database/OpenIdProvider.java:155 OpenIdProvider.getUserInfo -> UNRESOLVED.getUserInfo/0 | userInfoResponse.toSuccessResponse().getUserInfo()
+src/main/java/org/traccar/database/OpenIdProvider.java:155 OpenIdProvider.getUserInfo -> UserInfoResponse.toSuccessResponse/0 | userInfoResponse.toSuccessResponse()
+src/main/java/org/traccar/database/OpenIdProvider.java:161 OpenIdProvider.handleCallback -> HttpServletRequest.getParameter/1 | request.getParameter("redirect_uri")
+src/main/java/org/traccar/database/OpenIdProvider.java:164 OpenIdProvider.handleCallback -> UNRESOLVED.create/1 | URI.create(redirectUriOverride)
+src/main/java/org/traccar/database/OpenIdProvider.java:165 OpenIdProvider.handleCallback -> UNRESOLVED.equals/1 | "org.traccar.manager".equals(redirectUri.getScheme())
+src/main/java/org/traccar/database/OpenIdProvider.java:165 OpenIdProvider.handleCallback -> URI.getScheme/0 | redirectUri.getScheme()
+src/main/java/org/traccar/database/OpenIdProvider.java:171 OpenIdProvider.handleCallback -> UNRESOLVED.parse/2 | AuthorizationResponse.parse(                 redirectUri, URLUtils.parseParameters(queryParameters))
+src/main/java/org/traccar/database/OpenIdProvider.java:172 OpenIdProvider.handleCallback -> UNRESOLVED.parseParameters/1 | URLUtils.parseParameters(queryParameters)
+src/main/java/org/traccar/database/OpenIdProvider.java:174 OpenIdProvider.handleCallback -> HttpServletRequest.getSession/0 | request.getSession()
+src/main/java/org/traccar/database/OpenIdProvider.java:175 OpenIdProvider.handleCallback -> var.getAttribute/1 | session.getAttribute(STATE_KEY)
+src/main/java/org/traccar/database/OpenIdProvider.java:176 OpenIdProvider.handleCallback -> var.removeAttribute/1 | session.removeAttribute(STATE_KEY)
+src/main/java/org/traccar/database/OpenIdProvider.java:177 OpenIdProvider.handleCallback -> AuthorizationResponse.getState/0 | response.getState()
+src/main/java/org/traccar/database/OpenIdProvider.java:177 OpenIdProvider.handleCallback -> UNRESOLVED.equals/1 | response.getState().getValue().equals(state)
+src/main/java/org/traccar/database/OpenIdProvider.java:177 OpenIdProvider.handleCallback -> UNRESOLVED.getValue/0 | response.getState().getValue()
+src/main/java/org/traccar/database/OpenIdProvider.java:177 OpenIdProvider.handleCallback -> AuthorizationResponse.getState/0 | response.getState()
+src/main/java/org/traccar/database/OpenIdProvider.java:181 OpenIdProvider.handleCallback -> AuthorizationResponse.indicatesSuccess/0 | response.indicatesSuccess()
+src/main/java/org/traccar/database/OpenIdProvider.java:182 OpenIdProvider.handleCallback -> UNRESOLVED.getDescription/0 | response.toErrorResponse().getErrorObject().getDescription()
+src/main/java/org/traccar/database/OpenIdProvider.java:182 OpenIdProvider.handleCallback -> UNRESOLVED.getErrorObject/0 | response.toErrorResponse().getErrorObject()
+src/main/java/org/traccar/database/OpenIdProvider.java:182 OpenIdProvider.handleCallback -> AuthorizationResponse.toErrorResponse/0 | response.toErrorResponse()
+src/main/java/org/traccar/database/OpenIdProvider.java:185 OpenIdProvider.handleCallback -> UNRESOLVED.getAuthorizationCode/0 | response.toSuccessResponse().getAuthorizationCode()
+src/main/java/org/traccar/database/OpenIdProvider.java:185 OpenIdProvider.handleCallback -> AuthorizationResponse.toSuccessResponse/0 | response.toSuccessResponse()
+src/main/java/org/traccar/database/OpenIdProvider.java:190 OpenIdProvider.handleCallback -> OpenIdProvider.getToken/2 | getToken(redirectUri, authCode)
+src/main/java/org/traccar/database/OpenIdProvider.java:192 OpenIdProvider.handleCallback -> UNRESOLVED.getBearerAccessToken/0 | tokens.getOIDCTokens().getBearerAccessToken()
+src/main/java/org/traccar/database/OpenIdProvider.java:192 OpenIdProvider.handleCallback -> OIDCTokenResponse.getOIDCTokens/0 | tokens.getOIDCTokens()
+src/main/java/org/traccar/database/OpenIdProvider.java:194 OpenIdProvider.handleCallback -> OpenIdProvider.getUserInfo/1 | getUserInfo(bearerToken)
+src/main/java/org/traccar/database/OpenIdProvider.java:195 OpenIdProvider.handleCallback -> UserInfo.getClaim/1 | userInfo.getClaim(UserInfo.EMAIL_VERIFIED_CLAIM_NAME)
+src/main/java/org/traccar/database/OpenIdProvider.java:196 OpenIdProvider.handleCallback -> UNRESOLVED.equals/1 | Boolean.FALSE.equals(emailVerified)
+src/main/java/org/traccar/database/OpenIdProvider.java:196 OpenIdProvider.handleCallback -> UNRESOLVED.equals/1 | "false".equals(emailVerified)
+src/main/java/org/traccar/database/OpenIdProvider.java:200 OpenIdProvider.handleCallback -> UserInfo.getStringListClaim/1 | userInfo.getStringListClaim(groupsClaimName)
+src/main/java/org/traccar/database/OpenIdProvider.java:201 OpenIdProvider.handleCallback -> List<String>.contains/1 | userGroups.contains(adminGroup)
+src/main/java/org/traccar/database/OpenIdProvider.java:203 OpenIdProvider.handleCallback -> UNRESOLVED.equals/1 | Boolean.TRUE.equals(administrator)
+src/main/java/org/traccar/database/OpenIdProvider.java:204 OpenIdProvider.handleCallback -> List<String>.contains/1 | userGroups.contains(allowGroup)
+src/main/java/org/traccar/database/OpenIdProvider.java:208 OpenIdProvider.handleCallback -> UNRESOLVED.getUser/0 | loginService.login(                 userInfo.getEmailAddress(), userInfo.getName(), administrator).getUser()
+src/main/java/org/traccar/database/OpenIdProvider.java:208 OpenIdProvider.handleCallback -> LoginService.login/3 | loginService.login(                 userInfo.getEmailAddress(), userInfo.getName(), administrator)
+src/main/java/org/traccar/database/OpenIdProvider.java:209 OpenIdProvider.handleCallback -> UserInfo.getEmailAddress/0 | userInfo.getEmailAddress()
+src/main/java/org/traccar/database/OpenIdProvider.java:209 OpenIdProvider.handleCallback -> UserInfo.getName/0 | userInfo.getName()
+src/main/java/org/traccar/database/OpenIdProvider.java:211 OpenIdProvider.handleCallback -> SessionHelper.userLogin/5 | SessionHelper.userLogin(actionLogger, request, user, null, null)
+src/main/java/org/traccar/database/OpenIdProvider.java:213 OpenIdProvider.handleCallback -> URI.resolve/1 | baseUrl.resolve("?openid=success")
+src/main/java/org/traccar/database/PositionBatchWriter.java:70 PositionBatchWriter.submit -> Storage.addObject/2 | storage.addObject(position, INSERT_REQUEST)
+src/main/java/org/traccar/database/PositionBatchWriter.java:93 PositionBatchWriter.flush -> Storage.addObjects/2 | storage.addObjects(positions, INSERT_REQUEST)
+src/main/java/org/traccar/database/StatisticsManager.java:116 StatisticsManager.checkSplit -> Storage.addObject/2 | storage.addObject(statistics, new Request(new Columns.Exclude("id")))
+src/main/java/org/traccar/handler/events/MotionEventHandler.java:105 MotionEventHandler.handleNewLogic -> Storage.updateObject/2 | storage.updateObject(device, new Request(                         new Columns.Include(                                 "motionStreak", "motionTime", "motionLatitude", "motionLongitude",                                 "attributes"),                         new Condition.Equals("id", device.getId())))
+src/main/java/org/traccar/handler/events/MotionEventHandler.java:127 MotionEventHandler.handleOldLogic -> Storage.updateObject/2 | storage.updateObject(device, new Request(                         new Columns.Include(                                 "motionStreak", "motionState", "motionPositionId", "motionTime", "motionDistance"),                         new Condition.Equals("id", device.getId())))
+src/main/java/org/traccar/handler/events/OverspeedEventHandler.java:99 OverspeedEventHandler.onPosition -> Storage.updateObject/2 | storage.updateObject(device, new Request(                         new Columns.Include("overspeedState", "overspeedTime", "overspeedGeofenceId"),                         new Condition.Equals("id", device.getId())))
+src/main/java/org/traccar/helper/LogAction.java:69 LogAction.create -> LogAction.logObjectAction/5 | logObjectAction(request, ACTION_CREATE, userId, object.getClass(), object.getId())
+src/main/java/org/traccar/helper/LogAction.java:69 LogAction.create -> BaseModel.getClass/0 | object.getClass()
+src/main/java/org/traccar/helper/LogAction.java:69 LogAction.create -> BaseModel.getId/0 | object.getId()
+src/main/java/org/traccar/helper/LogAction.java:73 LogAction.edit -> LogAction.logObjectAction/5 | logObjectAction(request, ACTION_EDIT, userId, object.getClass(), object.getId())
+src/main/java/org/traccar/helper/LogAction.java:73 LogAction.edit -> BaseModel.getClass/0 | object.getClass()
+src/main/java/org/traccar/helper/LogAction.java:73 LogAction.edit -> BaseModel.getId/0 | object.getId()
+src/main/java/org/traccar/helper/LogAction.java:77 LogAction.remove -> LogAction.logObjectAction/5 | logObjectAction(request, ACTION_REMOVE, userId, clazz, objectId)
+src/main/java/org/traccar/helper/LogAction.java:82 LogAction.link -> LogAction.logLinkAction/7 | logLinkAction(request, ACTION_LINK, userId, owner, ownerId, property, propertyId)
+src/main/java/org/traccar/helper/LogAction.java:87 LogAction.unlink -> LogAction.logLinkAction/7 | logLinkAction(request, ACTION_UNLINK, userId, owner, ownerId, property, propertyId)
+src/main/java/org/traccar/helper/LogAction.java:91 LogAction.login -> LogAction.logLoginAction/3 | logLoginAction(request, ACTION_LOGIN, userId)
+src/main/java/org/traccar/helper/LogAction.java:95 LogAction.logout -> LogAction.logLoginAction/3 | logLoginAction(request, ACTION_LOGOUT, userId)
+src/main/java/org/traccar/helper/LogAction.java:100 LogAction.token -> Action.setAddress/1 | action.setAddress(WebHelper.retrieveRemoteAddress(request))
+src/main/java/org/traccar/helper/LogAction.java:100 LogAction.token -> UNRESOLVED.retrieveRemoteAddress/1 | WebHelper.retrieveRemoteAddress(request)
+src/main/java/org/traccar/helper/LogAction.java:101 LogAction.token -> Action.setUserId/1 | action.setUserId(userId)
+src/main/java/org/traccar/helper/LogAction.java:102 LogAction.token -> Action.setActionType/1 | action.setActionType(ACTION_CREATE)
+src/main/java/org/traccar/helper/LogAction.java:103 LogAction.token -> Action.setObjectType/1 | action.setObjectType("token")
+src/main/java/org/traccar/helper/LogAction.java:104 LogAction.token -> Action.setObjectId/1 | action.setObjectId(tokenId)
+src/main/java/org/traccar/helper/LogAction.java:105 LogAction.token -> LogAction.storeAction/1 | storeAction(action)
+src/main/java/org/traccar/helper/LogAction.java:110 LogAction.failedLogin -> Action.setAddress/1 | action.setAddress(WebHelper.retrieveRemoteAddress(request))
+src/main/java/org/traccar/helper/LogAction.java:110 LogAction.failedLogin -> UNRESOLVED.retrieveRemoteAddress/1 | WebHelper.retrieveRemoteAddress(request)
+src/main/java/org/traccar/helper/LogAction.java:111 LogAction.failedLogin -> Action.setActionType/1 | action.setActionType(ACTION_DENIED)
+src/main/java/org/traccar/helper/LogAction.java:112 LogAction.failedLogin -> LogAction.storeAction/1 | storeAction(action)
+src/main/java/org/traccar/helper/LogAction.java:114 LogAction.failedLogin -> Logger.info/1 | LOGGER.info(String.format(                 "login failed from: %s",                 StringUtils.isEmpty(action.getAddress()) ? "unknown" : action.getAddress()))
+src/main/java/org/traccar/helper/LogAction.java:114 LogAction.failedLogin -> UNRESOLVED.format/2 | String.format(                 "login failed from: %s",                 StringUtils.isEmpty(action.getAddress()) ? "unknown" : action.getAddress())
+src/main/java/org/traccar/helper/LogAction.java:116 LogAction.failedLogin -> UNRESOLVED.isEmpty/1 | StringUtils.isEmpty(action.getAddress())
+src/main/java/org/traccar/helper/LogAction.java:116 LogAction.failedLogin -> Action.getAddress/0 | action.getAddress()
+src/main/java/org/traccar/helper/LogAction.java:116 LogAction.failedLogin -> Action.getAddress/0 | action.getAddress()
+src/main/java/org/traccar/helper/LogAction.java:121 LogAction.resetAccumulators -> Action.setAddress/1 | action.setAddress(WebHelper.retrieveRemoteAddress(request))
+src/main/java/org/traccar/helper/LogAction.java:121 LogAction.resetAccumulators -> UNRESOLVED.retrieveRemoteAddress/1 | WebHelper.retrieveRemoteAddress(request)
+src/main/java/org/traccar/helper/LogAction.java:122 LogAction.resetAccumulators -> Action.setUserId/1 | action.setUserId(userId)
+src/main/java/org/traccar/helper/LogAction.java:123 LogAction.resetAccumulators -> Action.setActionType/1 | action.setActionType(ACTION_ACCUMULATORS)
+src/main/java/org/traccar/helper/LogAction.java:124 LogAction.resetAccumulators -> Action.setObjectType/1 | action.setObjectType(Introspector.decapitalize(Device.class.getSimpleName()))
+src/main/java/org/traccar/helper/LogAction.java:124 LogAction.resetAccumulators -> UNRESOLVED.decapitalize/1 | Introspector.decapitalize(Device.class.getSimpleName())
+src/main/java/org/traccar/helper/LogAction.java:124 LogAction.resetAccumulators -> UNRESOLVED.getSimpleName/0 | Device.class.getSimpleName()
+src/main/java/org/traccar/helper/LogAction.java:125 LogAction.resetAccumulators -> Action.setObjectId/1 | action.setObjectId(deviceId)
+src/main/java/org/traccar/helper/LogAction.java:126 LogAction.resetAccumulators -> LogAction.storeAction/1 | storeAction(action)
+src/main/java/org/traccar/helper/LogAction.java:131 LogAction.command -> Action.setAddress/1 | action.setAddress(WebHelper.retrieveRemoteAddress(request))
+src/main/java/org/traccar/helper/LogAction.java:131 LogAction.command -> UNRESOLVED.retrieveRemoteAddress/1 | WebHelper.retrieveRemoteAddress(request)
+src/main/java/org/traccar/helper/LogAction.java:132 LogAction.command -> Action.setUserId/1 | action.setUserId(userId)
+src/main/java/org/traccar/helper/LogAction.java:133 LogAction.command -> Action.setActionType/1 | action.setActionType(ACTION_COMMAND)
+src/main/java/org/traccar/helper/LogAction.java:135 LogAction.command -> Action.setObjectType/1 | action.setObjectType(Introspector.decapitalize(Group.class.getSimpleName()))
+src/main/java/org/traccar/helper/LogAction.java:135 LogAction.command -> UNRESOLVED.decapitalize/1 | Introspector.decapitalize(Group.class.getSimpleName())
+src/main/java/org/traccar/helper/LogAction.java:135 LogAction.command -> UNRESOLVED.getSimpleName/0 | Group.class.getSimpleName()
+src/main/java/org/traccar/helper/LogAction.java:136 LogAction.command -> Action.setObjectId/1 | action.setObjectId(groupId)
+src/main/java/org/traccar/helper/LogAction.java:138 LogAction.command -> Action.setObjectType/1 | action.setObjectType(Introspector.decapitalize(Device.class.getSimpleName()))
+src/main/java/org/traccar/helper/LogAction.java:138 LogAction.command -> UNRESOLVED.decapitalize/1 | Introspector.decapitalize(Device.class.getSimpleName())
+src/main/java/org/traccar/helper/LogAction.java:138 LogAction.command -> UNRESOLVED.getSimpleName/0 | Device.class.getSimpleName()
+src/main/java/org/traccar/helper/LogAction.java:139 LogAction.command -> Action.setObjectId/1 | action.setObjectId(deviceId)
+src/main/java/org/traccar/helper/LogAction.java:141 LogAction.command -> LogAction.storeAction/1 | storeAction(action)
+src/main/java/org/traccar/helper/LogAction.java:148 LogAction.report -> Action.setAddress/1 | action.setAddress(WebHelper.retrieveRemoteAddress(request))
+src/main/java/org/traccar/helper/LogAction.java:148 LogAction.report -> UNRESOLVED.retrieveRemoteAddress/1 | WebHelper.retrieveRemoteAddress(request)
+src/main/java/org/traccar/helper/LogAction.java:149 LogAction.report -> Action.setUserId/1 | action.setUserId(userId)
+src/main/java/org/traccar/helper/LogAction.java:150 LogAction.report -> Action.setActionType/1 | action.setActionType(ACTION_REPORT)
+src/main/java/org/traccar/helper/LogAction.java:151 LogAction.report -> Action.set/2 | action.set("scheduled", scheduled ? true : null)
+src/main/java/org/traccar/helper/LogAction.java:152 LogAction.report -> Action.set/2 | action.set("type", report)
+src/main/java/org/traccar/helper/LogAction.java:153 LogAction.report -> Action.set/2 | action.set("from", DATE_FORMAT.format(from.toInstant()))
+src/main/java/org/traccar/helper/LogAction.java:153 LogAction.report -> DateTimeFormatter.format/1 | DATE_FORMAT.format(from.toInstant())
+src/main/java/org/traccar/helper/LogAction.java:153 LogAction.report -> Date.toInstant/0 | from.toInstant()
+src/main/java/org/traccar/helper/LogAction.java:154 LogAction.report -> Action.set/2 | action.set("to", DATE_FORMAT.format(to.toInstant()))
+src/main/java/org/traccar/helper/LogAction.java:154 LogAction.report -> DateTimeFormatter.format/1 | DATE_FORMAT.format(to.toInstant())
+src/main/java/org/traccar/helper/LogAction.java:154 LogAction.report -> Date.toInstant/0 | to.toInstant()
+src/main/java/org/traccar/helper/LogAction.java:155 LogAction.report -> Action.set/2 | action.set("devices", deviceIds.toString())
+src/main/java/org/traccar/helper/LogAction.java:155 LogAction.report -> List<Long>.toString/0 | deviceIds.toString()
+src/main/java/org/traccar/helper/LogAction.java:156 LogAction.report -> Action.set/2 | action.set("groups", groupIds.toString())
+src/main/java/org/traccar/helper/LogAction.java:156 LogAction.report -> List<Long>.toString/0 | groupIds.toString()
+src/main/java/org/traccar/helper/LogAction.java:157 LogAction.report -> LogAction.storeAction/1 | storeAction(action)
+src/main/java/org/traccar/helper/LogAction.java:163 LogAction.logObjectAction -> Action.setAddress/1 | action.setAddress(WebHelper.retrieveRemoteAddress(request))
+src/main/java/org/traccar/helper/LogAction.java:163 LogAction.logObjectAction -> UNRESOLVED.retrieveRemoteAddress/1 | WebHelper.retrieveRemoteAddress(request)
+src/main/java/org/traccar/helper/LogAction.java:164 LogAction.logObjectAction -> Action.setUserId/1 | action.setUserId(userId)
+src/main/java/org/traccar/helper/LogAction.java:165 LogAction.logObjectAction -> Action.setActionType/1 | action.setActionType(actionType)
+src/main/java/org/traccar/helper/LogAction.java:166 LogAction.logObjectAction -> Action.setObjectType/1 | action.setObjectType(Introspector.decapitalize(clazz.getSimpleName()))
+src/main/java/org/traccar/helper/LogAction.java:166 LogAction.logObjectAction -> UNRESOLVED.decapitalize/1 | Introspector.decapitalize(clazz.getSimpleName())
+src/main/java/org/traccar/helper/LogAction.java:166 LogAction.logObjectAction -> Class<?>.getSimpleName/0 | clazz.getSimpleName()
+src/main/java/org/traccar/helper/LogAction.java:167 LogAction.logObjectAction -> Action.setObjectId/1 | action.setObjectId(objectId)
+src/main/java/org/traccar/helper/LogAction.java:168 LogAction.logObjectAction -> LogAction.storeAction/1 | storeAction(action)
+src/main/java/org/traccar/helper/LogAction.java:175 LogAction.logLinkAction -> Action.setAddress/1 | action.setAddress(WebHelper.retrieveRemoteAddress(request))
+src/main/java/org/traccar/helper/LogAction.java:175 LogAction.logLinkAction -> UNRESOLVED.retrieveRemoteAddress/1 | WebHelper.retrieveRemoteAddress(request)
+src/main/java/org/traccar/helper/LogAction.java:176 LogAction.logLinkAction -> Action.setUserId/1 | action.setUserId(userId)
+src/main/java/org/traccar/helper/LogAction.java:177 LogAction.logLinkAction -> Action.setActionType/1 | action.setActionType(actionType)
+src/main/java/org/traccar/helper/LogAction.java:178 LogAction.logLinkAction -> Action.setObjectType/1 | action.setObjectType(Introspector.decapitalize(property.getSimpleName()))
+src/main/java/org/traccar/helper/LogAction.java:178 LogAction.logLinkAction -> UNRESOLVED.decapitalize/1 | Introspector.decapitalize(property.getSimpleName())
+src/main/java/org/traccar/helper/LogAction.java:178 LogAction.logLinkAction -> Class<?>.getSimpleName/0 | property.getSimpleName()
+src/main/java/org/traccar/helper/LogAction.java:179 LogAction.logLinkAction -> Action.setObjectId/1 | action.setObjectId(propertyId)
+src/main/java/org/traccar/helper/LogAction.java:180 LogAction.logLinkAction -> Action.set/2 | action.set("ownerType", Introspector.decapitalize(owner.getSimpleName()))
+src/main/java/org/traccar/helper/LogAction.java:180 LogAction.logLinkAction -> UNRESOLVED.decapitalize/1 | Introspector.decapitalize(owner.getSimpleName())
+src/main/java/org/traccar/helper/LogAction.java:180 LogAction.logLinkAction -> Class<?>.getSimpleName/0 | owner.getSimpleName()
+src/main/java/org/traccar/helper/LogAction.java:181 LogAction.logLinkAction -> Action.set/2 | action.set("ownerId", ownerId)
+src/main/java/org/traccar/helper/LogAction.java:182 LogAction.logLinkAction -> LogAction.storeAction/1 | storeAction(action)
+src/main/java/org/traccar/helper/LogAction.java:188 LogAction.logLoginAction -> Action.setAddress/1 | action.setAddress(WebHelper.retrieveRemoteAddress(request))
+src/main/java/org/traccar/helper/LogAction.java:188 LogAction.logLoginAction -> UNRESOLVED.retrieveRemoteAddress/1 | WebHelper.retrieveRemoteAddress(request)
+src/main/java/org/traccar/helper/LogAction.java:189 LogAction.logLoginAction -> Action.setUserId/1 | action.setUserId(userId)
+src/main/java/org/traccar/helper/LogAction.java:190 LogAction.logLoginAction -> Action.setActionType/1 | action.setActionType(actionType)
+src/main/java/org/traccar/helper/LogAction.java:191 LogAction.logLoginAction -> LogAction.storeAction/1 | storeAction(action)
+src/main/java/org/traccar/helper/LogAction.java:196 LogAction.storeAction -> Storage.addObject/2 | storage.addObject(action, new Request(new Columns.Exclude("id")))
+src/main/java/org/traccar/helper/LogAction.java:198 LogAction.storeAction -> Logger.warn/2 | LOGGER.warn("Failed to store action {}", action.getActionType())
+src/main/java/org/traccar/helper/LogAction.java:198 LogAction.storeAction -> Action.getActionType/0 | action.getActionType()
+src/main/java/org/traccar/helper/model/AttributeUtil.java:169 AttributeUtil.getGroup -> Storage.getObject/2 | storage.getObject(                         Group.class, new Request(new Columns.All(), new Condition.Equals("id", groupId)))
+src/main/java/org/traccar/helper/model/DeviceUtil.java:38 DeviceUtil.resetStatus -> Storage.updateObject/2 | storage.updateObject(new Device(), new Request(new Columns.Include("status")))
+src/main/java/org/traccar/helper/model/DeviceUtil.java:45 DeviceUtil.getAccessibleDevices -> Storage.getObjects/2 | storage.getObjects(Device.class, new Request(                 new Columns.All(),                 new Condition.Permission(User.class, userId, Device.class)))
+src/main/java/org/traccar/helper/model/DeviceUtil.java:59 DeviceUtil.getAccessibleDevices -> Storage.getObjects/2 | storage.getObjects(Group.class, new Request(                 new Columns.All(),                 new Condition.Permission(User.class, userId, Group.class)))
+src/main/java/org/traccar/helper/model/PositionUtil.java:61 PositionUtil.getPositionsStreamWithExtra -> Storage.getObject/2 | storage.getObject(Position.class, new Request(                 new Columns.Include("fixTime"),                 Condition.merge(conditions),                 new Order("fixTime", true, 1)))
+src/main/java/org/traccar/helper/model/PositionUtil.java:70 PositionUtil.getPositionsStream -> Storage.getObjectsStream/2 | storage.getObjectsStream(Position.class, new Request(                 new Columns.All(),                 new Condition.And(                         new Condition.Equals("deviceId", deviceId),                         new Condition.Between("fixTime", from, to)),                 new Order("fixTime", false, limit, offset)))
+src/main/java/org/traccar/helper/model/PositionUtil.java:80 PositionUtil.getEdgePosition -> Storage.getObject/2 | storage.getObject(Position.class, new Request(                 new Columns.All(),                 new Condition.And(                         new Condition.Equals("deviceId", deviceId),                         new Condition.Between("fixTime", from, to)),                 new Order("fixTime", end, 1)))
+src/main/java/org/traccar/helper/model/PositionUtil.java:89 PositionUtil.getLatestPosition -> Storage.getObject/2 | storage.getObject(Device.class, new Request(                 new Columns.Include("positionId"), new Condition.Equals("id", deviceId)))
+src/main/java/org/traccar/helper/model/PositionUtil.java:94 PositionUtil.getLatestPosition -> Storage.getObject/2 | storage.getObject(Position.class, new Request(                 new Columns.All(), new Condition.And(                         new Condition.Equals("deviceId", deviceId),                         new Condition.Equals("id", device.getPositionId()))))
+src/main/java/org/traccar/helper/model/PositionUtil.java:101 PositionUtil.getLatestPositions -> Storage.getObjects/2 | storage.getObjects(Position.class, new Request(                 new Columns.All(),                 new Condition.LatestPositions(new Condition.Permission(User.class, userId, Device.class))))
+src/main/java/org/traccar/helper/model/UserUtil.java:36 UserUtil.isEmpty -> Storage.getObjects/2 | storage.getObjects(User.class, new Request(                 new Columns.Include("id"),                 new Order("id", false, 1)))
+src/main/java/org/traccar/helper/SessionHelper.java:38 SessionHelper.userLogin -> UNRESOLVED.invalidate/0 | request.getSession().invalidate()
+src/main/java/org/traccar/helper/SessionHelper.java:38 SessionHelper.userLogin -> HttpServletRequest.getSession/0 | request.getSession()
+src/main/java/org/traccar/helper/SessionHelper.java:39 SessionHelper.userLogin -> UNRESOLVED.setAttribute/2 | request.getSession().setAttribute(USER_ID_KEY, user.getId())
+src/main/java/org/traccar/helper/SessionHelper.java:39 SessionHelper.userLogin -> HttpServletRequest.getSession/0 | request.getSession()
+src/main/java/org/traccar/helper/SessionHelper.java:39 SessionHelper.userLogin -> User.getId/0 | user.getId()
+src/main/java/org/traccar/helper/SessionHelper.java:42 SessionHelper.userLogin -> UNRESOLVED.setAttribute/2 | request.getSession().setAttribute(EXPIRATION_KEY, expiration)
+src/main/java/org/traccar/helper/SessionHelper.java:42 SessionHelper.userLogin -> HttpServletRequest.getSession/0 | request.getSession()
+src/main/java/org/traccar/helper/SessionHelper.java:45 SessionHelper.userLogin -> UNRESOLVED.setAttribute/2 | request.getSession().setAttribute(TOKEN_ID_KEY, tokenId)
+src/main/java/org/traccar/helper/SessionHelper.java:45 SessionHelper.userLogin -> HttpServletRequest.getSession/0 | request.getSession()
+src/main/java/org/traccar/helper/SessionHelper.java:48 SessionHelper.userLogin -> HttpServletRequest.getHeader/1 | request.getHeader(HttpHeaderNames.ORIGIN.toString())
+src/main/java/org/traccar/helper/SessionHelper.java:48 SessionHelper.userLogin -> UNRESOLVED.toString/0 | HttpHeaderNames.ORIGIN.toString()
+src/main/java/org/traccar/helper/SessionHelper.java:50 SessionHelper.userLogin -> UNRESOLVED.setAttribute/2 | request.getSession().setAttribute(ORIGIN_KEY, origin)
+src/main/java/org/traccar/helper/SessionHelper.java:50 SessionHelper.userLogin -> HttpServletRequest.getSession/0 | request.getSession()
+src/main/java/org/traccar/helper/SessionHelper.java:53 SessionHelper.userLogin -> LogAction.login/2 | actionLogger.login(request, user.getId())
+src/main/java/org/traccar/helper/SessionHelper.java:53 SessionHelper.userLogin -> User.getId/0 | user.getId()
+src/main/java/org/traccar/helper/SessionHelper.java:57 SessionHelper.isSessionOriginValid -> HttpServletRequest.getSession/1 | request.getSession(false)
+src/main/java/org/traccar/helper/SessionHelper.java:61 SessionHelper.isSessionOriginValid -> HttpSession.getAttribute/1 | session.getAttribute(ORIGIN_KEY)
+src/main/java/org/traccar/helper/SessionHelper.java:62 SessionHelper.isSessionOriginValid -> HttpServletRequest.getHeader/1 | request.getHeader(HttpHeaderNames.ORIGIN.toString())
+src/main/java/org/traccar/helper/SessionHelper.java:62 SessionHelper.isSessionOriginValid -> UNRESOLVED.toString/0 | HttpHeaderNames.ORIGIN.toString()
+src/main/java/org/traccar/helper/SessionHelper.java:67 SessionHelper.isSessionOriginValid -> String.equals/1 | sessionOrigin.equals(requestOrigin)
+src/main/java/org/traccar/helper/SessionHelper.java:69 SessionHelper.isSessionOriginValid -> HttpServletRequest.getHeader/1 | request.getHeader(HttpHeaderNames.HOST.toString())
+src/main/java/org/traccar/helper/SessionHelper.java:69 SessionHelper.isSessionOriginValid -> UNRESOLVED.toString/0 | HttpHeaderNames.HOST.toString()
+src/main/java/org/traccar/helper/SessionHelper.java:71 SessionHelper.isSessionOriginValid -> UNRESOLVED.getHost/0 | new URI(requestOrigin).getHost()
+src/main/java/org/traccar/helper/SessionHelper.java:72 SessionHelper.isSessionOriginValid -> UNRESOLVED.getHost/0 | new URI("//" + host).getHost()
+src/main/java/org/traccar/helper/SessionHelper.java:73 SessionHelper.isSessionOriginValid -> String.equalsIgnoreCase/1 | originHost.equalsIgnoreCase(requestHost)
+src/main/java/org/traccar/model/ExtendedModel.java:28 ExtendedModel.hasAttribute -> AttributeMap.containsKey/1 | attributes.containsKey(key)
+src/main/java/org/traccar/model/ExtendedModel.java:41 ExtendedModel.set -> AttributeMap.put/2 | attributes.put(key, value)
+src/main/java/org/traccar/model/ExtendedModel.java:47 ExtendedModel.set -> AttributeMap.put/2 | attributes.put(key, value.intValue())
+src/main/java/org/traccar/model/ExtendedModel.java:47 ExtendedModel.set -> UNRESOLVED.intValue/0 | value.intValue()
+src/main/java/org/traccar/model/ExtendedModel.java:53 ExtendedModel.set -> AttributeMap.put/2 | attributes.put(key, value.intValue())
+src/main/java/org/traccar/model/ExtendedModel.java:53 ExtendedModel.set -> UNRESOLVED.intValue/0 | value.intValue()
+src/main/java/org/traccar/model/ExtendedModel.java:59 ExtendedModel.set -> AttributeMap.put/2 | attributes.put(key, value)
+src/main/java/org/traccar/model/ExtendedModel.java:65 ExtendedModel.set -> AttributeMap.put/2 | attributes.put(key, value)
+src/main/java/org/traccar/model/ExtendedModel.java:71 ExtendedModel.set -> AttributeMap.put/2 | attributes.put(key, value.doubleValue())
+src/main/java/org/traccar/model/ExtendedModel.java:71 ExtendedModel.set -> UNRESOLVED.doubleValue/0 | value.doubleValue()
+src/main/java/org/traccar/model/ExtendedModel.java:77 ExtendedModel.set -> AttributeMap.put/2 | attributes.put(key, value)
+src/main/java/org/traccar/model/ExtendedModel.java:82 ExtendedModel.set -> UNRESOLVED.isEmpty/0 | value.isEmpty()
+src/main/java/org/traccar/model/ExtendedModel.java:83 ExtendedModel.set -> AttributeMap.put/2 | attributes.put(key, value)
+src/main/java/org/traccar/model/ExtendedModel.java:88 ExtendedModel.add -> Map.Entry<String, Object>.getValue/0 | entry.getValue()
+src/main/java/org/traccar/model/ExtendedModel.java:89 ExtendedModel.add -> AttributeMap.put/2 | attributes.put(entry.getKey(), entry.getValue())
+src/main/java/org/traccar/model/ExtendedModel.java:89 ExtendedModel.add -> Map.Entry<String, Object>.getKey/0 | entry.getKey()
+src/main/java/org/traccar/model/ExtendedModel.java:89 ExtendedModel.add -> Map.Entry<String, Object>.getValue/0 | entry.getValue()
+src/main/java/org/traccar/model/ExtendedModel.java:94 ExtendedModel.getString -> ExtendedModel.parseAsString/2 | parseAsString(attributes.get(key), defaultValue)
+src/main/java/org/traccar/model/ExtendedModel.java:94 ExtendedModel.getString -> AttributeMap.get/1 | attributes.get(key)
+src/main/java/org/traccar/model/ExtendedModel.java:98 ExtendedModel.getString -> ExtendedModel.parseAsString/2 | parseAsString(attributes.get(key), null)
+src/main/java/org/traccar/model/ExtendedModel.java:98 ExtendedModel.getString -> AttributeMap.get/1 | attributes.get(key)
+src/main/java/org/traccar/model/ExtendedModel.java:102 ExtendedModel.getDouble -> ExtendedModel.parseAsDouble/2 | parseAsDouble(attributes.get(key), defaultValue)
+src/main/java/org/traccar/model/ExtendedModel.java:102 ExtendedModel.getDouble -> AttributeMap.get/1 | attributes.get(key)
+src/main/java/org/traccar/model/ExtendedModel.java:106 ExtendedModel.getDouble -> ExtendedModel.parseAsDouble/2 | parseAsDouble(attributes.get(key), 0.0)
+src/main/java/org/traccar/model/ExtendedModel.java:106 ExtendedModel.getDouble -> AttributeMap.get/1 | attributes.get(key)
+src/main/java/org/traccar/model/ExtendedModel.java:110 ExtendedModel.getBoolean -> ExtendedModel.parseAsBoolean/2 | parseAsBoolean(attributes.get(key), false)
+src/main/java/org/traccar/model/ExtendedModel.java:110 ExtendedModel.getBoolean -> AttributeMap.get/1 | attributes.get(key)
+src/main/java/org/traccar/model/ExtendedModel.java:114 ExtendedModel.getInteger -> ExtendedModel.parseAsInteger/2 | parseAsInteger(attributes.get(key), defaultValue)
+src/main/java/org/traccar/model/ExtendedModel.java:114 ExtendedModel.getInteger -> AttributeMap.get/1 | attributes.get(key)
+src/main/java/org/traccar/model/ExtendedModel.java:118 ExtendedModel.getInteger -> ExtendedModel.parseAsInteger/2 | parseAsInteger(attributes.get(key), 0)
+src/main/java/org/traccar/model/ExtendedModel.java:118 ExtendedModel.getInteger -> AttributeMap.get/1 | attributes.get(key)
+src/main/java/org/traccar/model/ExtendedModel.java:122 ExtendedModel.getLong -> ExtendedModel.parseAsLong/2 | parseAsLong(attributes.get(key), 0L)
+src/main/java/org/traccar/model/ExtendedModel.java:122 ExtendedModel.getLong -> AttributeMap.get/1 | attributes.get(key)
+src/main/java/org/traccar/model/ExtendedModel.java:126 ExtendedModel.removeAttribute -> AttributeMap.remove/1 | attributes.remove(key)
+src/main/java/org/traccar/model/ExtendedModel.java:130 ExtendedModel.removeString -> ExtendedModel.parseAsString/2 | parseAsString(attributes.remove(key), null)
+src/main/java/org/traccar/model/ExtendedModel.java:130 ExtendedModel.removeString -> AttributeMap.remove/1 | attributes.remove(key)
+src/main/java/org/traccar/model/ExtendedModel.java:134 ExtendedModel.removeDouble -> ExtendedModel.parseAsDouble/2 | parseAsDouble(attributes.remove(key), null)
+src/main/java/org/traccar/model/ExtendedModel.java:134 ExtendedModel.removeDouble -> AttributeMap.remove/1 | attributes.remove(key)
+src/main/java/org/traccar/model/ExtendedModel.java:138 ExtendedModel.removeBoolean -> ExtendedModel.parseAsBoolean/2 | parseAsBoolean(attributes.remove(key), null)
+src/main/java/org/traccar/model/ExtendedModel.java:138 ExtendedModel.removeBoolean -> AttributeMap.remove/1 | attributes.remove(key)
+src/main/java/org/traccar/model/ExtendedModel.java:142 ExtendedModel.removeInteger -> ExtendedModel.parseAsInteger/2 | parseAsInteger(attributes.remove(key), null)
+src/main/java/org/traccar/model/ExtendedModel.java:142 ExtendedModel.removeInteger -> AttributeMap.remove/1 | attributes.remove(key)
+src/main/java/org/traccar/model/ExtendedModel.java:146 ExtendedModel.removeLong -> ExtendedModel.parseAsLong/2 | parseAsLong(attributes.remove(key), null)
+src/main/java/org/traccar/model/ExtendedModel.java:146 ExtendedModel.removeLong -> AttributeMap.remove/1 | attributes.remove(key)
+src/main/java/org/traccar/model/ExtendedModel.java:153 ExtendedModel.parseAsString -> UNRESOLVED.toString/0 | value.toString()
+src/main/java/org/traccar/model/ExtendedModel.java:161 ExtendedModel.parseAsDouble -> UNRESOLVED.doubleValue/0 | numberValue.doubleValue()
+src/main/java/org/traccar/model/ExtendedModel.java:163 ExtendedModel.parseAsDouble -> UNRESOLVED.parseDouble/1 | Double.parseDouble(value.toString())
+src/main/java/org/traccar/model/ExtendedModel.java:163 ExtendedModel.parseAsDouble -> UNRESOLVED.toString/0 | value.toString()
+src/main/java/org/traccar/model/ExtendedModel.java:173 ExtendedModel.parseAsBoolean -> UNRESOLVED.parseBoolean/1 | Boolean.parseBoolean(value.toString())
+src/main/java/org/traccar/model/ExtendedModel.java:173 ExtendedModel.parseAsBoolean -> UNRESOLVED.toString/0 | value.toString()
+src/main/java/org/traccar/model/ExtendedModel.java:181 ExtendedModel.parseAsInteger -> UNRESOLVED.intValue/0 | numberValue.intValue()
+src/main/java/org/traccar/model/ExtendedModel.java:183 ExtendedModel.parseAsInteger -> UNRESOLVED.parseInt/1 | Integer.parseInt(value.toString())
+src/main/java/org/traccar/model/ExtendedModel.java:183 ExtendedModel.parseAsInteger -> UNRESOLVED.toString/0 | value.toString()
+src/main/java/org/traccar/model/ExtendedModel.java:191 ExtendedModel.parseAsLong -> UNRESOLVED.longValue/0 | numberValue.longValue()
+src/main/java/org/traccar/model/ExtendedModel.java:193 ExtendedModel.parseAsLong -> UNRESOLVED.parseLong/1 | Long.parseLong(value.toString())
+src/main/java/org/traccar/model/ExtendedModel.java:193 ExtendedModel.parseAsLong -> UNRESOLVED.toString/0 | value.toString()
+src/main/java/org/traccar/notification/PropertiesProvider.java:40 PropertiesProvider.getString -> ExtendedModel.getString/1 | extendedModel.getString(key.getKey())
+src/main/java/org/traccar/notification/PropertiesProvider.java:49 PropertiesProvider.getInteger -> ExtendedModel.getAttributes/0 | extendedModel.getAttributes()
+src/main/java/org/traccar/notification/PropertiesProvider.java:66 PropertiesProvider.getBoolean -> ExtendedModel.getAttributes/0 | extendedModel.getAttributes()
+src/main/java/org/traccar/notificators/NotificatorCommand.java:55 NotificatorCommand.sendAsync -> Storage.getObject/2 | storage.getObject(Command.class, new Request(                     new Columns.All(), new Condition.Equals("id", notification.getCommandId())))
+src/main/java/org/traccar/notificators/NotificatorFirebase.java:177 NotificatorFirebase.onSuccess -> Storage.updateObject/2 | storage.updateObject(user, new Request(                                     new Columns.Include("attributes"),                                     new Condition.Equals("id", user.getId())))
+src/main/java/org/traccar/notificators/NotificatorTraccar.java:137 NotificatorTraccar.sendAsync -> Storage.updateObject/2 | storage.updateObject(user, new Request(                             new Columns.Include("attributes"),                             new Condition.Equals("id", user.getId())))
+src/main/java/org/traccar/reports/CombinedReportProvider.java:63 CombinedReportProvider.getObjects -> Storage.getObjects/2 | storage.getObjects(Event.class, new Request(                     new Columns.All(),                     new Condition.And(                             new Condition.Equals("deviceId", device.getId()),                             new Condition.Between("eventTime", from, to)),                     new Order("eventTime")))
+src/main/java/org/traccar/reports/common/ReportUtils.java:96 ReportUtils.getObject -> Storage.getObject/2 | storage.getObject(clazz, new Request(                     new Columns.All(),                     new Condition.And(                             new Condition.Equals("id", objectId),                             new Condition.Permission(User.class, userId, clazz))))
+src/main/java/org/traccar/reports/common/ReportUtils.java:159 ReportUtils.getFuelEvents -> Storage.getObjects/2 | storage.getObjects(Event.class, new Request(                 new Columns.All(),                 Condition.merge(List.of(                         new Condition.Equals("deviceId", device.getId()),                         new Condition.Between("eventTime", from, to),                         new Condition.Or(                                 new Condition.Equals("type", Event.TYPE_DEVICE_FUEL_INCREASE),                                 new Condition.Equals("type", Event.TYPE_DEVICE_FUEL_DROP))))))
+src/main/java/org/traccar/reports/common/ReportUtils.java:180 ReportUtils.findDriverName -> Storage.getObject/2 | storage.getObject(Driver.class, new Request(                     new Columns.All(),                     new Condition.Equals("uniqueId", driverUniqueId)))
+src/main/java/org/traccar/reports/common/ReportUtils.java:459 ReportUtils.fastTripsAndStops -> Storage.getObjects/2 | storage.getObjects(Event.class, new Request(                 new Columns.All(),                 Condition.merge(List.of(                         new Condition.Equals("deviceId", device.getId()),                         new Condition.Between("eventTime", from, to),                         new Condition.Or(                                 new Condition.Equals("type", Event.TYPE_DEVICE_MOVING),                                 new Condition.Equals("type", Event.TYPE_DEVICE_STOPPED)))),                 new Order("eventTime")))
+src/main/java/org/traccar/reports/common/ReportUtils.java:477 ReportUtils.fastTripsAndStops -> Storage.getObject/2 | storage.getObject(Position.class, new Request(                         new Columns.All(),                         new Condition.And(                                 new Condition.Equals("deviceId", device.getId()),                                 new Condition.Equals("id", event.getPositionId()))))
+src/main/java/org/traccar/reports/common/ReportUtils.java:483 ReportUtils.fastTripsAndStops -> Storage.getObject/2 | storage.getObject(Position.class, new Request(                         new Columns.All(),                         new Condition.And(                                 new Condition.Equals("deviceId", device.getId()),                                 new Condition.Equals("id", event.getPositionId()))))
+src/main/java/org/traccar/reports/CsvExportProvider.java:80 CsvExportProvider.generate -> Storage.getObject/2 | storage.getObject(Geofence.class, new Request(                 new Columns.All(), new Condition.And(                         new Condition.Equals("id", geofenceId),                         new Condition.Permission(User.class, userId, Geofence.class))))
+src/main/java/org/traccar/reports/DevicesReportProvider.java:61 DevicesReportProvider.getObjects -> Storage.getObjects/2 | storage.getObjects(Device.class, new Request(                 new Columns.All(),                 new Condition.Permission(User.class, userId, Device.class)))
+src/main/java/org/traccar/reports/EventsReportProvider.java:66 EventsReportProvider.getEvents -> Storage.getObjectsStream/2 | storage.getObjectsStream(Event.class, new Request(                 new Columns.All(),                 new Condition.And(                         new Condition.Equals("deviceId", deviceId),                         new Condition.Between("eventTime", from, to)),                 new Order("eventTime")))
+src/main/java/org/traccar/reports/EventsReportProvider.java:152 EventsReportProvider.getExcel -> Storage.getObject/2 | storage.getObject(Position.class, new Request(                             new Columns.All(),                             new Condition.And(                                     new Condition.Equals("deviceId", device.getId()),                                     new Condition.Equals("id", positionId))))
+src/main/java/org/traccar/reports/EventsReportProvider.java:164 EventsReportProvider.getExcel -> Storage.getObject/2 | storage.getObject(Group.class, new Request(                         new Columns.All(), new Condition.Equals("id", device.getGroupId())))
+src/main/java/org/traccar/reports/GeofenceReportProvider.java:50 GeofenceReportProvider.getEvents -> Storage.getObjectsStream/2 | storage.getObjectsStream(Event.class, new Request(                 new Columns.All(),                 new Condition.And(                         new Condition.Equals("deviceId", deviceId),                         new Condition.And(                                 new Condition.Between("eventTime", from, to),                                 new Condition.Or(                                         new Condition.Equals("type", Event.TYPE_GEOFENCE_ENTER),                                         new Condition.Equals("type", Event.TYPE_GEOFENCE_EXIT)))),                 new Order("eventTime")))
+src/main/java/org/traccar/reports/GpxExportProvider.java:56 GpxExportProvider.generate -> Storage.getObject/2 | storage.getObject(Device.class, new Request(                 new Columns.All(), new Condition.Equals("id", deviceId)))
+src/main/java/org/traccar/reports/GpxExportProvider.java:59 GpxExportProvider.generate -> Storage.getObject/2 | storage.getObject(Geofence.class, new Request(                 new Columns.All(), new Condition.And(                         new Condition.Equals("id", geofenceId),                         new Condition.Permission(User.class, userId, Geofence.class))))
+src/main/java/org/traccar/reports/KmlExportProvider.java:61 KmlExportProvider.generate -> Storage.getObject/2 | storage.getObject(Device.class, new Request(                 new Columns.All(), new Condition.Equals("id", deviceId)))
+src/main/java/org/traccar/reports/KmlExportProvider.java:64 KmlExportProvider.generate -> Storage.getObject/2 | storage.getObject(Geofence.class, new Request(                 new Columns.All(), new Condition.And(                         new Condition.Equals("id", geofenceId),                         new Condition.Permission(User.class, userId, Geofence.class))))
+src/main/java/org/traccar/reports/KmlExportProvider.java:124 KmlExportProvider.generatePoints -> Storage.getObjectsStream/2 | storage.getObjectsStream(Point.class, new Request(                 new Columns.All(), new Condition.Permission(User.class, userId, Point.class)))
+src/main/java/org/traccar/reports/RouteReportProvider.java:100 RouteReportProvider.getExcel -> Storage.getObject/2 | storage.getObject(Group.class, new Request(                         new Columns.All(), new Condition.Equals("id", device.getGroupId())))
+src/main/java/org/traccar/reports/StopsReportProvider.java:86 StopsReportProvider.getExcel -> Storage.getObject/2 | storage.getObject(Group.class, new Request(                         new Columns.All(), new Condition.Equals("id", device.getGroupId())))
+src/main/java/org/traccar/reports/TripsReportProvider.java:86 TripsReportProvider.getExcel -> Storage.getObject/2 | storage.getObject(Group.class, new Request(                         new Columns.All(), new Condition.Equals("id", device.getGroupId())))
+src/main/java/org/traccar/schedule/TaskDeleteTemporary.java:52 TaskDeleteTemporary.run -> Storage.removeObject/2 | storage.removeObject(User.class, new Request(                     new Condition.And(                             new Condition.Equals("temporary", true),                             new Condition.Compare("expirationTime", "<", new Date()))))
+src/main/java/org/traccar/schedule/TaskDeviceInactivityCheck.java:69 TaskDeviceInactivityCheck.run -> Storage.getObjects/2 | storage.getObjects(Group.class, new Request(new Columns.All()))
+src/main/java/org/traccar/schedule/TaskDeviceInactivityCheck.java:71 TaskDeviceInactivityCheck.run -> Storage.getObjects/2 | storage.getObjects(Device.class, new Request(new Columns.All()))
+src/main/java/org/traccar/schedule/TaskExpirations.java:80 TaskExpirations.sendDeviceExpiration -> Storage.getObjects/2 | storage.getObjects(User.class, new Request(                 new Columns.All(), new Condition.Permission(User.class, Device.class, device.getId())))
+src/main/java/org/traccar/schedule/TaskExpirations.java:96 TaskExpirations.run -> Storage.getObject/2 | storage.getObject(Server.class, new Request(new Columns.All()))
+src/main/java/org/traccar/schedule/TaskExpirations.java:100 TaskExpirations.run -> Storage.getObjects/2 | storage.getObjects(User.class, new Request(new Columns.All()))
+src/main/java/org/traccar/schedule/TaskExpirations.java:112 TaskExpirations.run -> Storage.getObjects/2 | storage.getObjects(Device.class, new Request(new Columns.All()))
+src/main/java/org/traccar/schedule/TaskReports.java:79 TaskReports.run -> Storage.getObjects/2 | storage.getObjects(Report.class, new Request(new Columns.All()))
+src/main/java/org/traccar/schedule/TaskReports.java:80 TaskReports.run -> Storage.getObject/2 | storage.getObject(Calendar.class, new Request(                         new Columns.All(), new Condition.Equals("id", report.getCalendarId())))
+src/main/java/org/traccar/schedule/TaskReports.java:102 TaskReports.executeReport -> Storage.getObjects/2 | storage.getObjects(Device.class, new Request(                 new Columns.Include("id"),                 new Condition.Permission(Device.class, Report.class, report.getId())))
+src/main/java/org/traccar/schedule/TaskReports.java:110 TaskReports.executeReport -> Storage.getObjects/2 | storage.getObjects(Group.class, new Request(                 new Columns.Include("id"),                 new Condition.Permission(Group.class, Report.class, report.getId())))
+src/main/java/org/traccar/schedule/TaskReports.java:118 TaskReports.executeReport -> Storage.getObjects/2 | storage.getObjects(User.class, new Request(                 new Columns.All(),                 new Condition.Permission(User.class, Report.class, report.getId())))
+src/main/java/org/traccar/schedule/TaskReports.java:139 TaskReports.executeReport -> LogAction.report/8 | actionLogger.report(null, user.getId(), true, report.getType(), from, to, deviceIds, groupIds)
+src/main/java/org/traccar/ServerManager.java:58 ServerManager.ServerManager -> Storage.getObjects/2 | storage.getObjects(                 ProtocolSettings.class, new Request(new Columns.Include("protocol")))
+src/main/java/org/traccar/ServerManager.java:72 ServerManager.ServerManager -> Storage.addObject/2 | storage.addObject(setting, new Request(new Columns.Exclude("id")))
+src/main/java/org/traccar/ServerManager.java:76 ServerManager.ServerManager -> Storage.removeObject/2 | storage.removeObject(ProtocolSettings.class, new Request(new Condition.Equals("protocol", protocol)))
+src/main/java/org/traccar/ServerManager.java:86 ServerManager.start -> Storage.getObjects/2 | storage.getObjects(ProtocolSettings.class, new Request(new Columns.All()))
+src/main/java/org/traccar/ServerManager.java:94 ServerManager.updateSettings -> Storage.updateObject/2 | storage.updateObject(settings, new Request(                 new Columns.Include("port", "transport"), new Condition.Equals("protocol", settings.getProtocol())))
+src/main/java/org/traccar/session/cache/CacheManager.java:102 CacheManager.CacheManager -> Storage.getObject/2 | storage.getObject(Server.class, new Request(new Columns.All()))
+src/main/java/org/traccar/session/cache/CacheManager.java:168 CacheManager.addDevice -> Storage.getObject/2 | storage.getObject(Device.class, new Request(                         new Columns.All(), new Condition.Equals("id", deviceId)))
+src/main/java/org/traccar/session/cache/CacheManager.java:191 CacheManager.loadPositions -> Storage.getObject/2 | storage.getObject(Position.class, new Request(                         duration != null ? new Columns.Include("fixTime") : new Columns.All(),                         Condition.merge(conditions)))
+src/main/java/org/traccar/session/cache/CacheManager.java:308 CacheManager.invalidateObject -> Storage.getObject/2 | storage.getObject(Server.class, new Request(new Columns.All()))
+src/main/java/org/traccar/session/cache/CacheManager.java:312 CacheManager.invalidateObject -> Storage.getObject/2 | storage.getObject(clazz, new Request(                     new Columns.All(), new Condition.Equals("id", id)))
+src/main/java/org/traccar/session/cache/CacheManager.java:405 CacheManager.initializeCache -> Storage.getPermissions/1 | storage.getPermissions(List.of(                     new Permission(User.class, object.getId(), Notification.class, 0)))
+src/main/java/org/traccar/session/cache/CacheManager.java:427 CacheManager.initializeCache -> Storage.getPermissions/1 | storage.getPermissions(filters)
+src/main/java/org/traccar/session/cache/CacheManager.java:445 CacheManager.createObjectSupplier -> Storage.getObject/2 | storage.getObject(clazz, new Request(                         new Columns.All(), new Condition.Equals("id", id)))
+src/main/java/org/traccar/session/ConnectionManager.java:212 ConnectionManager.addUnknownDevice -> Storage.addObject/2 | storage.addObject(device, new Request(new Columns.Exclude("id")))
+src/main/java/org/traccar/session/ConnectionManager.java:261 ConnectionManager.updateDevice -> Storage.getObject/2 | storage.getObject(Device.class, new Request(                         new Columns.All(), new Condition.Equals("id", deviceId)))
+src/main/java/org/traccar/session/ConnectionManager.java:392 ConnectionManager.invalidateObject -> Storage.getObject/2 | storage.getObject(User.class, new Request(                         new Columns.All(), new Condition.Equals("id", id)))
+src/main/java/org/traccar/session/ConnectionManager.java:421 ConnectionManager.updateUserDevices -> Storage.getObjects/2 | storage.getObjects(Device.class, new Request(                 new Columns.Include("id"), new Condition.Permission(User.class, userId, Device.class)))
+src/main/java/org/traccar/storage/DatabaseStorage.java:61 DatabaseStorage.DatabaseStorage -> DataSource.getConnection/0 | dataSource.getConnection()
+src/main/java/org/traccar/storage/DatabaseStorage.java:62 DatabaseStorage.DatabaseStorage -> UNRESOLVED.getDatabaseProductName/0 | connection.getMetaData().getDatabaseProductName()
+src/main/java/org/traccar/storage/DatabaseStorage.java:62 DatabaseStorage.DatabaseStorage -> UNRESOLVED.getMetaData/0 | connection.getMetaData()
+src/main/java/org/traccar/storage/DatabaseStorage.java:70 DatabaseStorage.getObjects -> DatabaseStorage.getObjectsStream/2 | getObjectsStream(clazz, request)
+src/main/java/org/traccar/storage/DatabaseStorage.java:71 DatabaseStorage.getObjects -> UNRESOLVED.toList/0 | objects.toList()
+src/main/java/org/traccar/storage/DatabaseStorage.java:78 DatabaseStorage.getObjectsStream -> Request.getColumns/0 | request.getColumns()
+src/main/java/org/traccar/storage/DatabaseStorage.java:79 DatabaseStorage.getObjectsStream -> UNRESOLVED.append/1 | query.append('*')
+src/main/java/org/traccar/storage/DatabaseStorage.java:81 DatabaseStorage.getObjectsStream -> UNRESOLVED.append/1 | query.append(formatColumns(request.getColumns().getColumns(clazz, "set"), c -> c))
+src/main/java/org/traccar/storage/DatabaseStorage.java:81 DatabaseStorage.getObjectsStream -> DatabaseStorage.formatColumns/2 | formatColumns(request.getColumns().getColumns(clazz, "set"), c -> c)
+src/main/java/org/traccar/storage/DatabaseStorage.java:81 DatabaseStorage.getObjectsStream -> UNRESOLVED.getColumns/2 | request.getColumns().getColumns(clazz, "set")
+src/main/java/org/traccar/storage/DatabaseStorage.java:81 DatabaseStorage.getObjectsStream -> Request.getColumns/0 | request.getColumns()
+src/main/java/org/traccar/storage/DatabaseStorage.java:83 DatabaseStorage.getObjectsStream -> UNRESOLVED.append/1 | query.append(" FROM ").append(getStorageName(clazz))
+src/main/java/org/traccar/storage/DatabaseStorage.java:83 DatabaseStorage.getObjectsStream -> UNRESOLVED.append/1 | query.append(" FROM ")
+src/main/java/org/traccar/storage/DatabaseStorage.java:83 DatabaseStorage.getObjectsStream -> DatabaseStorage.getStorageName/1 | getStorageName(clazz)
+src/main/java/org/traccar/storage/DatabaseStorage.java:84 DatabaseStorage.getObjectsStream -> UNRESOLVED.append/1 | query.append(formatCondition(request.getCondition()))
+src/main/java/org/traccar/storage/DatabaseStorage.java:84 DatabaseStorage.getObjectsStream -> DatabaseStorage.formatCondition/1 | formatCondition(request.getCondition())
+src/main/java/org/traccar/storage/DatabaseStorage.java:84 DatabaseStorage.getObjectsStream -> Request.getCondition/0 | request.getCondition()
+src/main/java/org/traccar/storage/DatabaseStorage.java:85 DatabaseStorage.getObjectsStream -> UNRESOLVED.append/1 | query.append(formatOrder(request.getOrder()))
+src/main/java/org/traccar/storage/DatabaseStorage.java:85 DatabaseStorage.getObjectsStream -> DatabaseStorage.formatOrder/1 | formatOrder(request.getOrder())
+src/main/java/org/traccar/storage/DatabaseStorage.java:85 DatabaseStorage.getObjectsStream -> Request.getOrder/0 | request.getOrder()
+src/main/java/org/traccar/storage/DatabaseStorage.java:88 DatabaseStorage.getObjectsStream -> QueryBuilder.create/6 | QueryBuilder.create(config, dataSource, objectMapper, typeCache, query.toString(), false)
+src/main/java/org/traccar/storage/DatabaseStorage.java:88 DatabaseStorage.getObjectsStream -> UNRESOLVED.toString/0 | query.toString()
+src/main/java/org/traccar/storage/DatabaseStorage.java:89 DatabaseStorage.getObjectsStream -> DatabaseStorage.getConditionVariables/1 | getConditionVariables(request.getCondition())
+src/main/java/org/traccar/storage/DatabaseStorage.java:89 DatabaseStorage.getObjectsStream -> Request.getCondition/0 | request.getCondition()
+src/main/java/org/traccar/storage/DatabaseStorage.java:90 DatabaseStorage.getObjectsStream -> UNRESOLVED.size/0 | values.size()
+src/main/java/org/traccar/storage/DatabaseStorage.java:91 DatabaseStorage.getObjectsStream -> QueryBuilder.setValue/2 | builder.setValue(index, values.get(index))
+src/main/java/org/traccar/storage/DatabaseStorage.java:91 DatabaseStorage.getObjectsStream -> UNRESOLVED.get/1 | values.get(index)
+src/main/java/org/traccar/storage/DatabaseStorage.java:93 DatabaseStorage.getObjectsStream -> QueryBuilder.executeQueryStreamed/2 | builder.executeQueryStreamed(clazz, databaseType)
+src/main/java/org/traccar/storage/DatabaseStorage.java:101 DatabaseStorage.getObjectsStream -> QueryBuilder.close/0 | builder.close()
+src/main/java/org/traccar/storage/DatabaseStorage.java:111 DatabaseStorage.addObject -> UNRESOLVED.getColumns/2 | request.getColumns().getColumns(entity.getClass(), "get")
+src/main/java/org/traccar/storage/DatabaseStorage.java:111 DatabaseStorage.addObject -> Request.getColumns/0 | request.getColumns()
+src/main/java/org/traccar/storage/DatabaseStorage.java:111 DatabaseStorage.addObject -> T.getClass/0 | entity.getClass()
+src/main/java/org/traccar/storage/DatabaseStorage.java:112 DatabaseStorage.addObject -> QueryBuilder.create/6 | QueryBuilder.create(                 config, dataSource, objectMapper, typeCache, formatInsert(entity.getClass(), columns), true)
+src/main/java/org/traccar/storage/DatabaseStorage.java:113 DatabaseStorage.addObject -> DatabaseStorage.formatInsert/2 | formatInsert(entity.getClass(), columns)
+src/main/java/org/traccar/storage/DatabaseStorage.java:113 DatabaseStorage.addObject -> T.getClass/0 | entity.getClass()
+src/main/java/org/traccar/storage/DatabaseStorage.java:114 DatabaseStorage.addObject -> QueryBuilder.setObject/2 | builder.setObject(entity, columns)
+src/main/java/org/traccar/storage/DatabaseStorage.java:115 DatabaseStorage.addObject -> QueryBuilder.executeUpdate/0 | builder.executeUpdate()
+src/main/java/org/traccar/storage/DatabaseStorage.java:123 DatabaseStorage.addObjects -> String.equals/1 | databaseType.equals("Microsoft SQL Server")
+src/main/java/org/traccar/storage/DatabaseStorage.java:124 DatabaseStorage.addObjects -> UNRESOLVED.addObjects/2 | super.addObjects(entities, request)
+src/main/java/org/traccar/storage/DatabaseStorage.java:126 DatabaseStorage.addObjects -> UNRESOLVED.getClass/0 | entities.getFirst().getClass()
+src/main/java/org/traccar/storage/DatabaseStorage.java:126 DatabaseStorage.addObjects -> List<T>.getFirst/0 | entities.getFirst()
+src/main/java/org/traccar/storage/DatabaseStorage.java:127 DatabaseStorage.addObjects -> UNRESOLVED.getColumns/2 | request.getColumns().getColumns(entityClass, "get")
+src/main/java/org/traccar/storage/DatabaseStorage.java:127 DatabaseStorage.addObjects -> Request.getColumns/0 | request.getColumns()
+src/main/java/org/traccar/storage/DatabaseStorage.java:128 DatabaseStorage.addObjects -> QueryBuilder.create/6 | QueryBuilder.create(                 config, dataSource, objectMapper, typeCache, formatInsert(entityClass, columns), true)
+src/main/java/org/traccar/storage/DatabaseStorage.java:129 DatabaseStorage.addObjects -> DatabaseStorage.formatInsert/2 | formatInsert(entityClass, columns)
+src/main/java/org/traccar/storage/DatabaseStorage.java:131 DatabaseStorage.addObjects -> QueryBuilder.setObject/2 | builder.setObject(entity, columns)
+src/main/java/org/traccar/storage/DatabaseStorage.java:132 DatabaseStorage.addObjects -> QueryBuilder.addBatch/0 | builder.addBatch()
+src/main/java/org/traccar/storage/DatabaseStorage.java:134 DatabaseStorage.addObjects -> QueryBuilder.executeBatch/0 | builder.executeBatch()
+src/main/java/org/traccar/storage/DatabaseStorage.java:135 DatabaseStorage.addObjects -> List<Long>.size/0 | ids.size()
+src/main/java/org/traccar/storage/DatabaseStorage.java:135 DatabaseStorage.addObjects -> List<T>.size/0 | entities.size()
+src/main/java/org/traccar/storage/DatabaseStorage.java:137 DatabaseStorage.addObjects -> List<Long>.size/0 | ids.size()
+src/main/java/org/traccar/storage/DatabaseStorage.java:137 DatabaseStorage.addObjects -> List<T>.size/0 | entities.size()
+src/main/java/org/traccar/storage/DatabaseStorage.java:147 DatabaseStorage.formatInsert -> UNRESOLVED.append/1 | query.append(getStorageName(entityClass))
+src/main/java/org/traccar/storage/DatabaseStorage.java:147 DatabaseStorage.formatInsert -> DatabaseStorage.getStorageName/1 | getStorageName(entityClass)
+src/main/java/org/traccar/storage/DatabaseStorage.java:148 DatabaseStorage.formatInsert -> UNRESOLVED.append/1 | query.append("(")
+src/main/java/org/traccar/storage/DatabaseStorage.java:149 DatabaseStorage.formatInsert -> UNRESOLVED.append/1 | query.append(formatColumns(columns, c -> c))
+src/main/java/org/traccar/storage/DatabaseStorage.java:149 DatabaseStorage.formatInsert -> DatabaseStorage.formatColumns/2 | formatColumns(columns, c -> c)
+src/main/java/org/traccar/storage/DatabaseStorage.java:150 DatabaseStorage.formatInsert -> UNRESOLVED.append/1 | query.append(") VALUES (")
+src/main/java/org/traccar/storage/DatabaseStorage.java:151 DatabaseStorage.formatInsert -> UNRESOLVED.append/1 | query.append(formatColumns(columns, c -> "?"))
+src/main/java/org/traccar/storage/DatabaseStorage.java:151 DatabaseStorage.formatInsert -> DatabaseStorage.formatColumns/2 | formatColumns(columns, c -> "?")
+src/main/java/org/traccar/storage/DatabaseStorage.java:152 DatabaseStorage.formatInsert -> UNRESOLVED.append/1 | query.append(")")
+src/main/java/org/traccar/storage/DatabaseStorage.java:153 DatabaseStorage.formatInsert -> UNRESOLVED.toString/0 | query.toString()
+src/main/java/org/traccar/storage/DatabaseStorage.java:158 DatabaseStorage.updateObject -> UNRESOLVED.getColumns/2 | request.getColumns().getColumns(entity.getClass(), "get")
+src/main/java/org/traccar/storage/DatabaseStorage.java:158 DatabaseStorage.updateObject -> Request.getColumns/0 | request.getColumns()
+src/main/java/org/traccar/storage/DatabaseStorage.java:158 DatabaseStorage.updateObject -> T.getClass/0 | entity.getClass()
+src/main/java/org/traccar/storage/DatabaseStorage.java:159 DatabaseStorage.updateObject -> DatabaseStorage.formatUpdate/2 | formatUpdate(entity.getClass(), columns)
+src/main/java/org/traccar/storage/DatabaseStorage.java:159 DatabaseStorage.updateObject -> T.getClass/0 | entity.getClass()
+src/main/java/org/traccar/storage/DatabaseStorage.java:159 DatabaseStorage.updateObject -> DatabaseStorage.formatCondition/1 | formatCondition(request.getCondition())
+src/main/java/org/traccar/storage/DatabaseStorage.java:159 DatabaseStorage.updateObject -> Request.getCondition/0 | request.getCondition()
+src/main/java/org/traccar/storage/DatabaseStorage.java:160 DatabaseStorage.updateObject -> QueryBuilder.create/6 | QueryBuilder.create(                 config, dataSource, objectMapper, typeCache, query, false)
+src/main/java/org/traccar/storage/DatabaseStorage.java:162 DatabaseStorage.updateObject -> QueryBuilder.setObject/2 | builder.setObject(entity, columns)
+src/main/java/org/traccar/storage/DatabaseStorage.java:163 DatabaseStorage.updateObject -> DatabaseStorage.getConditionVariables/1 | getConditionVariables(request.getCondition())
+src/main/java/org/traccar/storage/DatabaseStorage.java:163 DatabaseStorage.updateObject -> Request.getCondition/0 | request.getCondition()
+src/main/java/org/traccar/storage/DatabaseStorage.java:164 DatabaseStorage.updateObject -> UNRESOLVED.size/0 | values.size()
+src/main/java/org/traccar/storage/DatabaseStorage.java:165 DatabaseStorage.updateObject -> QueryBuilder.setValue/2 | builder.setValue(columns.size() + index, values.get(index))
+src/main/java/org/traccar/storage/DatabaseStorage.java:165 DatabaseStorage.updateObject -> UNRESOLVED.size/0 | columns.size()
+src/main/java/org/traccar/storage/DatabaseStorage.java:165 DatabaseStorage.updateObject -> UNRESOLVED.get/1 | values.get(index)
+src/main/java/org/traccar/storage/DatabaseStorage.java:167 DatabaseStorage.updateObject -> QueryBuilder.executeUpdate/0 | builder.executeUpdate()
+src/main/java/org/traccar/storage/DatabaseStorage.java:175 DatabaseStorage.updateObjects -> UNRESOLVED.getClass/0 | entities.getFirst().getClass()
+src/main/java/org/traccar/storage/DatabaseStorage.java:175 DatabaseStorage.updateObjects -> List<T>.getFirst/0 | entities.getFirst()
+src/main/java/org/traccar/storage/DatabaseStorage.java:176 DatabaseStorage.updateObjects -> UNRESOLVED.getColumns/2 | columns.getColumns(clazz, "get")
+src/main/java/org/traccar/storage/DatabaseStorage.java:177 DatabaseStorage.updateObjects -> DatabaseStorage.formatUpdate/2 | formatUpdate(clazz, names)
+src/main/java/org/traccar/storage/DatabaseStorage.java:178 DatabaseStorage.updateObjects -> QueryBuilder.create/6 | QueryBuilder.create(                 config, dataSource, objectMapper, typeCache, query, false)
+src/main/java/org/traccar/storage/DatabaseStorage.java:181 DatabaseStorage.updateObjects -> QueryBuilder.setObject/2 | builder.setObject(entity, names)
+src/main/java/org/traccar/storage/DatabaseStorage.java:182 DatabaseStorage.updateObjects -> QueryBuilder.setLong/2 | builder.setLong(names.size(), entity.getId())
+src/main/java/org/traccar/storage/DatabaseStorage.java:182 DatabaseStorage.updateObjects -> var.size/0 | names.size()
+src/main/java/org/traccar/storage/DatabaseStorage.java:182 DatabaseStorage.updateObjects -> T.getId/0 | entity.getId()
+src/main/java/org/traccar/storage/DatabaseStorage.java:183 DatabaseStorage.updateObjects -> QueryBuilder.addBatch/0 | builder.addBatch()
+src/main/java/org/traccar/storage/DatabaseStorage.java:185 DatabaseStorage.updateObjects -> QueryBuilder.executeUpdateBatch/0 | builder.executeUpdateBatch()
+src/main/java/org/traccar/storage/DatabaseStorage.java:192 DatabaseStorage.formatUpdate -> DatabaseStorage.getStorageName/1 | getStorageName(clazz)
+src/main/java/org/traccar/storage/DatabaseStorage.java:192 DatabaseStorage.formatUpdate -> DatabaseStorage.formatColumns/2 | formatColumns(columns, column -> column + " = ?")
+src/main/java/org/traccar/storage/DatabaseStorage.java:198 DatabaseStorage.removeObject -> UNRESOLVED.append/1 | query.append(getStorageName(clazz))
+src/main/java/org/traccar/storage/DatabaseStorage.java:198 DatabaseStorage.removeObject -> DatabaseStorage.getStorageName/1 | getStorageName(clazz)
+src/main/java/org/traccar/storage/DatabaseStorage.java:199 DatabaseStorage.removeObject -> UNRESOLVED.append/1 | query.append(formatCondition(request.getCondition()))
+src/main/java/org/traccar/storage/DatabaseStorage.java:199 DatabaseStorage.removeObject -> DatabaseStorage.formatCondition/1 | formatCondition(request.getCondition())
+src/main/java/org/traccar/storage/DatabaseStorage.java:199 DatabaseStorage.removeObject -> Request.getCondition/0 | request.getCondition()
+src/main/java/org/traccar/storage/DatabaseStorage.java:200 DatabaseStorage.removeObject -> QueryBuilder.create/6 | QueryBuilder.create(                 config, dataSource, objectMapper, typeCache, query.toString(), false)
+src/main/java/org/traccar/storage/DatabaseStorage.java:201 DatabaseStorage.removeObject -> UNRESOLVED.toString/0 | query.toString()
+src/main/java/org/traccar/storage/DatabaseStorage.java:202 DatabaseStorage.removeObject -> DatabaseStorage.getConditionVariables/1 | getConditionVariables(request.getCondition())
+src/main/java/org/traccar/storage/DatabaseStorage.java:202 DatabaseStorage.removeObject -> Request.getCondition/0 | request.getCondition()
+src/main/java/org/traccar/storage/DatabaseStorage.java:203 DatabaseStorage.removeObject -> UNRESOLVED.size/0 | values.size()
+src/main/java/org/traccar/storage/DatabaseStorage.java:204 DatabaseStorage.removeObject -> QueryBuilder.setValue/2 | builder.setValue(index, values.get(index))
+src/main/java/org/traccar/storage/DatabaseStorage.java:204 DatabaseStorage.removeObject -> UNRESOLVED.get/1 | values.get(index)
+src/main/java/org/traccar/storage/DatabaseStorage.java:206 DatabaseStorage.removeObject -> QueryBuilder.executeUpdate/0 | builder.executeUpdate()
+src/main/java/org/traccar/storage/DatabaseStorage.java:216 DatabaseStorage.getPermissions -> List<Permission>.size/0 | filters.size()
+src/main/java/org/traccar/storage/DatabaseStorage.java:217 DatabaseStorage.getPermissions -> List<Permission>.get/1 | filters.get(i)
+src/main/java/org/traccar/storage/DatabaseStorage.java:219 DatabaseStorage.getPermissions -> var.getOwnerId/0 | filter.getOwnerId()
+src/main/java/org/traccar/storage/DatabaseStorage.java:220 DatabaseStorage.getPermissions -> var.add/1 | conditions.add(new Condition.Equals(Permission.getKey(filter.getOwnerClass()), filter.getOwnerId()))
+src/main/java/org/traccar/storage/DatabaseStorage.java:220 DatabaseStorage.getPermissions -> UNRESOLVED.getKey/1 | Permission.getKey(filter.getOwnerClass())
+src/main/java/org/traccar/storage/DatabaseStorage.java:220 DatabaseStorage.getPermissions -> var.getOwnerClass/0 | filter.getOwnerClass()
+src/main/java/org/traccar/storage/DatabaseStorage.java:220 DatabaseStorage.getPermissions -> var.getOwnerId/0 | filter.getOwnerId()
+src/main/java/org/traccar/storage/DatabaseStorage.java:222 DatabaseStorage.getPermissions -> var.getPropertyId/0 | filter.getPropertyId()
+src/main/java/org/traccar/storage/DatabaseStorage.java:223 DatabaseStorage.getPermissions -> var.add/1 | conditions.add(new Condition.Equals(                         Permission.getKey(filter.getPropertyClass()), filter.getPropertyId()))
+src/main/java/org/traccar/storage/DatabaseStorage.java:224 DatabaseStorage.getPermissions -> UNRESOLVED.getKey/1 | Permission.getKey(filter.getPropertyClass())
+src/main/java/org/traccar/storage/DatabaseStorage.java:224 DatabaseStorage.getPermissions -> var.getPropertyClass/0 | filter.getPropertyClass()
+src/main/java/org/traccar/storage/DatabaseStorage.java:224 DatabaseStorage.getPermissions -> var.getPropertyId/0 | filter.getPropertyId()
+src/main/java/org/traccar/storage/DatabaseStorage.java:226 DatabaseStorage.getPermissions -> UNRESOLVED.merge/1 | Condition.merge(conditions)
+src/main/java/org/traccar/storage/DatabaseStorage.java:227 DatabaseStorage.getPermissions -> UNRESOLVED.add/1 | query.add("SELECT " + i + ", p.* FROM " + filter.getStorageName() + " p" + formatCondition(condition))
+src/main/java/org/traccar/storage/DatabaseStorage.java:227 DatabaseStorage.getPermissions -> var.getStorageName/0 | filter.getStorageName()
+src/main/java/org/traccar/storage/DatabaseStorage.java:227 DatabaseStorage.getPermissions -> DatabaseStorage.formatCondition/1 | formatCondition(condition)
+src/main/java/org/traccar/storage/DatabaseStorage.java:228 DatabaseStorage.getPermissions -> UNRESOLVED.addAll/1 | values.addAll(getConditionVariables(condition))
+src/main/java/org/traccar/storage/DatabaseStorage.java:228 DatabaseStorage.getPermissions -> DatabaseStorage.getConditionVariables/1 | getConditionVariables(condition)
+src/main/java/org/traccar/storage/DatabaseStorage.java:230 DatabaseStorage.getPermissions -> QueryBuilder.create/6 | QueryBuilder.create(                 config, dataSource, objectMapper, typeCache, query.toString(), false)
+src/main/java/org/traccar/storage/DatabaseStorage.java:231 DatabaseStorage.getPermissions -> UNRESOLVED.toString/0 | query.toString()
+src/main/java/org/traccar/storage/DatabaseStorage.java:232 DatabaseStorage.getPermissions -> UNRESOLVED.size/0 | values.size()
+src/main/java/org/traccar/storage/DatabaseStorage.java:233 DatabaseStorage.getPermissions -> QueryBuilder.setValue/2 | builder.setValue(index, values.get(index))
+src/main/java/org/traccar/storage/DatabaseStorage.java:233 DatabaseStorage.getPermissions -> UNRESOLVED.get/1 | values.get(index)
+src/main/java/org/traccar/storage/DatabaseStorage.java:235 DatabaseStorage.getPermissions -> QueryBuilder.executePermissionsQuery/1 | builder.executePermissionsQuery(filters)
+src/main/java/org/traccar/storage/DatabaseStorage.java:243 DatabaseStorage.addPermission -> UNRESOLVED.toList/0 | permission.get().entrySet().stream().toList()
+src/main/java/org/traccar/storage/DatabaseStorage.java:243 DatabaseStorage.addPermission -> UNRESOLVED.stream/0 | permission.get().entrySet().stream()
+src/main/java/org/traccar/storage/DatabaseStorage.java:243 DatabaseStorage.addPermission -> UNRESOLVED.entrySet/0 | permission.get().entrySet()
+src/main/java/org/traccar/storage/DatabaseStorage.java:243 DatabaseStorage.addPermission -> Permission.get/0 | permission.get()
+src/main/java/org/traccar/storage/DatabaseStorage.java:245 DatabaseStorage.addPermission -> UNRESOLVED.append/1 | query.append(permission.getStorageName())
+src/main/java/org/traccar/storage/DatabaseStorage.java:245 DatabaseStorage.addPermission -> Permission.getStorageName/0 | permission.getStorageName()
+src/main/java/org/traccar/storage/DatabaseStorage.java:246 DatabaseStorage.addPermission -> UNRESOLVED.append/1 | query.append(" VALUES (")
+src/main/java/org/traccar/storage/DatabaseStorage.java:247 DatabaseStorage.addPermission -> UNRESOLVED.append/1 | query.append(entries.stream().map(e -> "?").collect(Collectors.joining(", ")))
+src/main/java/org/traccar/storage/DatabaseStorage.java:247 DatabaseStorage.addPermission -> UNRESOLVED.collect/1 | entries.stream().map(e -> "?").collect(Collectors.joining(", "))
+src/main/java/org/traccar/storage/DatabaseStorage.java:247 DatabaseStorage.addPermission -> UNRESOLVED.map/1 | entries.stream().map(e -> "?")
+src/main/java/org/traccar/storage/DatabaseStorage.java:247 DatabaseStorage.addPermission -> var.stream/0 | entries.stream()
+src/main/java/org/traccar/storage/DatabaseStorage.java:247 DatabaseStorage.addPermission -> UNRESOLVED.joining/1 | Collectors.joining(", ")
+src/main/java/org/traccar/storage/DatabaseStorage.java:248 DatabaseStorage.addPermission -> UNRESOLVED.append/1 | query.append(")")
+src/main/java/org/traccar/storage/DatabaseStorage.java:249 DatabaseStorage.addPermission -> QueryBuilder.create/6 | QueryBuilder.create(                 config, dataSource, objectMapper, typeCache, query.toString(), true)
+src/main/java/org/traccar/storage/DatabaseStorage.java:250 DatabaseStorage.addPermission -> UNRESOLVED.toString/0 | query.toString()
+src/main/java/org/traccar/storage/DatabaseStorage.java:251 DatabaseStorage.addPermission -> var.size/0 | entries.size()
+src/main/java/org/traccar/storage/DatabaseStorage.java:252 DatabaseStorage.addPermission -> QueryBuilder.setLong/2 | builder.setLong(index, entries.get(index).getValue())
+src/main/java/org/traccar/storage/DatabaseStorage.java:252 DatabaseStorage.addPermission -> UNRESOLVED.getValue/0 | entries.get(index).getValue()
+src/main/java/org/traccar/storage/DatabaseStorage.java:252 DatabaseStorage.addPermission -> var.get/1 | entries.get(index)
+src/main/java/org/traccar/storage/DatabaseStorage.java:254 DatabaseStorage.addPermission -> QueryBuilder.executeUpdate/0 | builder.executeUpdate()
+src/main/java/org/traccar/storage/DatabaseStorage.java:263 DatabaseStorage.removePermission -> UNRESOLVED.append/1 | query.append(permission.getStorageName())
+src/main/java/org/traccar/storage/DatabaseStorage.java:263 DatabaseStorage.removePermission -> Permission.getStorageName/0 | permission.getStorageName()
+src/main/java/org/traccar/storage/DatabaseStorage.java:264 DatabaseStorage.removePermission -> UNRESOLVED.append/1 | query.append(" WHERE ")
+src/main/java/org/traccar/storage/DatabaseStorage.java:265 DatabaseStorage.removePermission -> UNRESOLVED.append/1 | query.append(Permission.getKey(permission.getOwnerClass())).append(" = ? AND ")
+src/main/java/org/traccar/storage/DatabaseStorage.java:265 DatabaseStorage.removePermission -> UNRESOLVED.append/1 | query.append(Permission.getKey(permission.getOwnerClass()))
+src/main/java/org/traccar/storage/DatabaseStorage.java:265 DatabaseStorage.removePermission -> UNRESOLVED.getKey/1 | Permission.getKey(permission.getOwnerClass())
+src/main/java/org/traccar/storage/DatabaseStorage.java:265 DatabaseStorage.removePermission -> Permission.getOwnerClass/0 | permission.getOwnerClass()
+src/main/java/org/traccar/storage/DatabaseStorage.java:266 DatabaseStorage.removePermission -> UNRESOLVED.append/1 | query.append(Permission.getKey(permission.getPropertyClass())).append(" = ?")
+src/main/java/org/traccar/storage/DatabaseStorage.java:266 DatabaseStorage.removePermission -> UNRESOLVED.append/1 | query.append(Permission.getKey(permission.getPropertyClass()))
+src/main/java/org/traccar/storage/DatabaseStorage.java:266 DatabaseStorage.removePermission -> UNRESOLVED.getKey/1 | Permission.getKey(permission.getPropertyClass())
+src/main/java/org/traccar/storage/DatabaseStorage.java:266 DatabaseStorage.removePermission -> Permission.getPropertyClass/0 | permission.getPropertyClass()
+src/main/java/org/traccar/storage/DatabaseStorage.java:267 DatabaseStorage.removePermission -> QueryBuilder.create/6 | QueryBuilder.create(                 config, dataSource, objectMapper, typeCache, query.toString(), true)
+src/main/java/org/traccar/storage/DatabaseStorage.java:268 DatabaseStorage.removePermission -> UNRESOLVED.toString/0 | query.toString()
+src/main/java/org/traccar/storage/DatabaseStorage.java:269 DatabaseStorage.removePermission -> QueryBuilder.setLong/2 | builder.setLong(0, permission.getOwnerId())
+src/main/java/org/traccar/storage/DatabaseStorage.java:269 DatabaseStorage.removePermission -> Permission.getOwnerId/0 | permission.getOwnerId()
+src/main/java/org/traccar/storage/DatabaseStorage.java:270 DatabaseStorage.removePermission -> QueryBuilder.setLong/2 | builder.setLong(1, permission.getPropertyId())
+src/main/java/org/traccar/storage/DatabaseStorage.java:270 DatabaseStorage.removePermission -> Permission.getPropertyId/0 | permission.getPropertyId()
+src/main/java/org/traccar/storage/DatabaseStorage.java:271 DatabaseStorage.removePermission -> QueryBuilder.executeUpdate/0 | builder.executeUpdate()
+src/main/java/org/traccar/storage/DatabaseStorage.java:278 DatabaseStorage.getStorageName -> UNRESOLVED.getAnnotation/1 | clazz.getAnnotation(StorageName.class)
+src/main/java/org/traccar/storage/DatabaseStorage.java:282 DatabaseStorage.getStorageName -> UNRESOLVED.value/0 | storageName.value()
+src/main/java/org/traccar/storage/DatabaseStorage.java:289 DatabaseStorage.getConditionVariables -> List<Object>.add/1 | results.add(condition.getValue())
+src/main/java/org/traccar/storage/DatabaseStorage.java:289 DatabaseStorage.getConditionVariables -> UNRESOLVED.getValue/0 | condition.getValue()
+src/main/java/org/traccar/storage/DatabaseStorage.java:291 DatabaseStorage.getConditionVariables -> List<Object>.add/1 | results.add(condition.getFromValue())
+src/main/java/org/traccar/storage/DatabaseStorage.java:291 DatabaseStorage.getConditionVariables -> UNRESOLVED.getFromValue/0 | condition.getFromValue()
+src/main/java/org/traccar/storage/DatabaseStorage.java:292 DatabaseStorage.getConditionVariables -> List<Object>.add/1 | results.add(condition.getToValue())
+src/main/java/org/traccar/storage/DatabaseStorage.java:292 DatabaseStorage.getConditionVariables -> UNRESOLVED.getToValue/0 | condition.getToValue()
+src/main/java/org/traccar/storage/DatabaseStorage.java:295 DatabaseStorage.getConditionVariables -> List<Object>.addAll/1 | results.addAll(getConditionVariables(condition.getFirst()))
+src/main/java/org/traccar/storage/DatabaseStorage.java:295 DatabaseStorage.getConditionVariables -> DatabaseStorage.getConditionVariables/1 | getConditionVariables(condition.getFirst())
+src/main/java/org/traccar/storage/DatabaseStorage.java:295 DatabaseStorage.getConditionVariables -> UNRESOLVED.getFirst/0 | condition.getFirst()
+src/main/java/org/traccar/storage/DatabaseStorage.java:296 DatabaseStorage.getConditionVariables -> List<Object>.addAll/1 | results.addAll(getConditionVariables(condition.getSecond()))
+src/main/java/org/traccar/storage/DatabaseStorage.java:296 DatabaseStorage.getConditionVariables -> DatabaseStorage.getConditionVariables/1 | getConditionVariables(condition.getSecond())
+src/main/java/org/traccar/storage/DatabaseStorage.java:296 DatabaseStorage.getConditionVariables -> UNRESOLVED.getSecond/0 | condition.getSecond()
+src/main/java/org/traccar/storage/DatabaseStorage.java:299 DatabaseStorage.getConditionVariables -> UNRESOLVED.toLowerCase/1 | condition.getValue().toLowerCase(Locale.ROOT)
+src/main/java/org/traccar/storage/DatabaseStorage.java:299 DatabaseStorage.getConditionVariables -> UNRESOLVED.getValue/0 | condition.getValue()
+src/main/java/org/traccar/storage/DatabaseStorage.java:300 DatabaseStorage.getConditionVariables -> List<Object>.addAll/1 | results.addAll(Collections.nCopies(condition.getColumns().size(), value))
+src/main/java/org/traccar/storage/DatabaseStorage.java:300 DatabaseStorage.getConditionVariables -> UNRESOLVED.nCopies/2 | Collections.nCopies(condition.getColumns().size(), value)
+src/main/java/org/traccar/storage/DatabaseStorage.java:300 DatabaseStorage.getConditionVariables -> UNRESOLVED.size/0 | condition.getColumns().size()
+src/main/java/org/traccar/storage/DatabaseStorage.java:300 DatabaseStorage.getConditionVariables -> UNRESOLVED.getColumns/0 | condition.getColumns()
+src/main/java/org/traccar/storage/DatabaseStorage.java:303 DatabaseStorage.getConditionVariables -> UNRESOLVED.getOwnerId/0 | condition.getOwnerId()
+src/main/java/org/traccar/storage/DatabaseStorage.java:303 DatabaseStorage.getConditionVariables -> UNRESOLVED.getOwnerId/0 | condition.getOwnerId()
+src/main/java/org/traccar/storage/DatabaseStorage.java:303 DatabaseStorage.getConditionVariables -> UNRESOLVED.getPropertyId/0 | condition.getPropertyId()
+src/main/java/org/traccar/storage/DatabaseStorage.java:304 DatabaseStorage.getConditionVariables -> List<Object>.add/1 | results.add(conditionId)
+src/main/java/org/traccar/storage/DatabaseStorage.java:305 DatabaseStorage.getConditionVariables -> UNRESOLVED.getIncludeGroups/0 | condition.getIncludeGroups()
+src/main/java/org/traccar/storage/DatabaseStorage.java:306 DatabaseStorage.getConditionVariables -> List<Object>.add/1 | results.add(conditionId)
+src/main/java/org/traccar/storage/DatabaseStorage.java:310 DatabaseStorage.getConditionVariables -> Config.getLong/1 | config.getLong(Keys.DATABASE_POSITION_PERIOD)
+src/main/java/org/traccar/storage/DatabaseStorage.java:312 DatabaseStorage.getConditionVariables -> List<Object>.add/1 | results.add(new Date(System.currentTimeMillis() - period * 1000))
+src/main/java/org/traccar/storage/DatabaseStorage.java:312 DatabaseStorage.getConditionVariables -> UNRESOLVED.currentTimeMillis/0 | System.currentTimeMillis()
+src/main/java/org/traccar/storage/DatabaseStorage.java:314 DatabaseStorage.getConditionVariables -> List<Object>.addAll/1 | results.addAll(getConditionVariables(condition.getCondition()))
+src/main/java/org/traccar/storage/DatabaseStorage.java:314 DatabaseStorage.getConditionVariables -> DatabaseStorage.getConditionVariables/1 | getConditionVariables(condition.getCondition())
+src/main/java/org/traccar/storage/DatabaseStorage.java:314 DatabaseStorage.getConditionVariables -> UNRESOLVED.getCondition/0 | condition.getCondition()
+src/main/java/org/traccar/storage/DatabaseStorage.java:322 DatabaseStorage.formatColumns -> UNRESOLVED.collect/1 | columns.stream().map(mapper).collect(Collectors.joining(", "))
+src/main/java/org/traccar/storage/DatabaseStorage.java:322 DatabaseStorage.formatColumns -> UNRESOLVED.map/1 | columns.stream().map(mapper)
+src/main/java/org/traccar/storage/DatabaseStorage.java:322 DatabaseStorage.formatColumns -> UNRESOLVED.stream/0 | columns.stream()
+src/main/java/org/traccar/storage/DatabaseStorage.java:322 DatabaseStorage.formatColumns -> UNRESOLVED.joining/1 | Collectors.joining(", ")
+src/main/java/org/traccar/storage/DatabaseStorage.java:326 DatabaseStorage.formatCondition -> DatabaseStorage.formatCondition/2 | formatCondition(genericCondition, true)
+src/main/java/org/traccar/storage/DatabaseStorage.java:333 DatabaseStorage.formatCondition -> StringBuilder.append/1 | result.append(" WHERE ")
+src/main/java/org/traccar/storage/DatabaseStorage.java:337 DatabaseStorage.formatCondition -> StringBuilder.append/1 | result.append(condition.getColumn())
+src/main/java/org/traccar/storage/DatabaseStorage.java:337 DatabaseStorage.formatCondition -> UNRESOLVED.getColumn/0 | condition.getColumn()
+src/main/java/org/traccar/storage/DatabaseStorage.java:338 DatabaseStorage.formatCondition -> StringBuilder.append/1 | result.append(" ")
+src/main/java/org/traccar/storage/DatabaseStorage.java:339 DatabaseStorage.formatCondition -> StringBuilder.append/1 | result.append(condition.getOperator())
+src/main/java/org/traccar/storage/DatabaseStorage.java:339 DatabaseStorage.formatCondition -> UNRESOLVED.getOperator/0 | condition.getOperator()
+src/main/java/org/traccar/storage/DatabaseStorage.java:340 DatabaseStorage.formatCondition -> StringBuilder.append/1 | result.append(" ?")
+src/main/java/org/traccar/storage/DatabaseStorage.java:344 DatabaseStorage.formatCondition -> StringBuilder.append/1 | result.append(condition.getColumn())
+src/main/java/org/traccar/storage/DatabaseStorage.java:344 DatabaseStorage.formatCondition -> UNRESOLVED.getColumn/0 | condition.getColumn()
+src/main/java/org/traccar/storage/DatabaseStorage.java:345 DatabaseStorage.formatCondition -> StringBuilder.append/1 | result.append(" BETWEEN ? AND ?")
+src/main/java/org/traccar/storage/DatabaseStorage.java:350 DatabaseStorage.formatCondition -> StringBuilder.append/1 | result.append('(')
+src/main/java/org/traccar/storage/DatabaseStorage.java:352 DatabaseStorage.formatCondition -> StringBuilder.append/1 | result.append(formatCondition(condition.getFirst(), false))
+src/main/java/org/traccar/storage/DatabaseStorage.java:352 DatabaseStorage.formatCondition -> DatabaseStorage.formatCondition/2 | formatCondition(condition.getFirst(), false)
+src/main/java/org/traccar/storage/DatabaseStorage.java:352 DatabaseStorage.formatCondition -> UNRESOLVED.getFirst/0 | condition.getFirst()
+src/main/java/org/traccar/storage/DatabaseStorage.java:353 DatabaseStorage.formatCondition -> StringBuilder.append/1 | result.append(" ")
+src/main/java/org/traccar/storage/DatabaseStorage.java:354 DatabaseStorage.formatCondition -> StringBuilder.append/1 | result.append(condition.getOperator())
+src/main/java/org/traccar/storage/DatabaseStorage.java:354 DatabaseStorage.formatCondition -> UNRESOLVED.getOperator/0 | condition.getOperator()
+src/main/java/org/traccar/storage/DatabaseStorage.java:355 DatabaseStorage.formatCondition -> StringBuilder.append/1 | result.append(" ")
+src/main/java/org/traccar/storage/DatabaseStorage.java:356 DatabaseStorage.formatCondition -> StringBuilder.append/1 | result.append(formatCondition(condition.getSecond(), false))
+src/main/java/org/traccar/storage/DatabaseStorage.java:356 DatabaseStorage.formatCondition -> DatabaseStorage.formatCondition/2 | formatCondition(condition.getSecond(), false)
+src/main/java/org/traccar/storage/DatabaseStorage.java:356 DatabaseStorage.formatCondition -> UNRESOLVED.getSecond/0 | condition.getSecond()
+src/main/java/org/traccar/storage/DatabaseStorage.java:358 DatabaseStorage.formatCondition -> StringBuilder.append/1 | result.append(')')
+src/main/java/org/traccar/storage/DatabaseStorage.java:363 DatabaseStorage.formatCondition -> StringBuilder.append/1 | result.append("id IN (")
+src/main/java/org/traccar/storage/DatabaseStorage.java:364 DatabaseStorage.formatCondition -> StringBuilder.append/1 | result.append(formatPermissionQuery(condition))
+src/main/java/org/traccar/storage/DatabaseStorage.java:364 DatabaseStorage.formatCondition -> DatabaseStorage.formatPermissionQuery/1 | formatPermissionQuery(condition)
+src/main/java/org/traccar/storage/DatabaseStorage.java:365 DatabaseStorage.formatCondition -> StringBuilder.append/1 | result.append(")")
+src/main/java/org/traccar/storage/DatabaseStorage.java:369 DatabaseStorage.formatCondition -> StringBuilder.append/1 | result.append('(')
+src/main/java/org/traccar/storage/DatabaseStorage.java:370 DatabaseStorage.formatCondition -> StringBuilder.append/1 | result.append(condition.getColumns().stream()                         .map(column -> "LOWER(" + column + ") LIKE ?")                         .collect(Collectors.joining(" OR ")))
+src/main/java/org/traccar/storage/DatabaseStorage.java:370 DatabaseStorage.formatCondition -> UNRESOLVED.collect/1 | condition.getColumns().stream()                         .map(column -> "LOWER(" + column + ") LIKE ?")                         .collect(Collectors.joining(" OR "))
+src/main/java/org/traccar/storage/DatabaseStorage.java:370 DatabaseStorage.formatCondition -> UNRESOLVED.map/1 | condition.getColumns().stream()                         .map(column -> "LOWER(" + column + ") LIKE ?")
+src/main/java/org/traccar/storage/DatabaseStorage.java:370 DatabaseStorage.formatCondition -> UNRESOLVED.stream/0 | condition.getColumns().stream()
+src/main/java/org/traccar/storage/DatabaseStorage.java:370 DatabaseStorage.formatCondition -> UNRESOLVED.getColumns/0 | condition.getColumns()
+src/main/java/org/traccar/storage/DatabaseStorage.java:372 DatabaseStorage.formatCondition -> UNRESOLVED.joining/1 | Collectors.joining(" OR ")
+src/main/java/org/traccar/storage/DatabaseStorage.java:373 DatabaseStorage.formatCondition -> StringBuilder.append/1 | result.append(')')
+src/main/java/org/traccar/storage/DatabaseStorage.java:377 DatabaseStorage.formatCondition -> Config.getLong/1 | config.getLong(Keys.DATABASE_POSITION_PERIOD)
+src/main/java/org/traccar/storage/DatabaseStorage.java:379 DatabaseStorage.formatCondition -> StringBuilder.append/1 | result.append("fixTime > ? AND ")
+src/main/java/org/traccar/storage/DatabaseStorage.java:381 DatabaseStorage.formatCondition -> StringBuilder.append/1 | result.append("id IN (")
+src/main/java/org/traccar/storage/DatabaseStorage.java:382 DatabaseStorage.formatCondition -> StringBuilder.append/1 | result.append("SELECT positionId FROM ")
+src/main/java/org/traccar/storage/DatabaseStorage.java:383 DatabaseStorage.formatCondition -> StringBuilder.append/1 | result.append(getStorageName(Device.class))
+src/main/java/org/traccar/storage/DatabaseStorage.java:383 DatabaseStorage.formatCondition -> DatabaseStorage.getStorageName/1 | getStorageName(Device.class)
+src/main/java/org/traccar/storage/DatabaseStorage.java:384 DatabaseStorage.formatCondition -> StringBuilder.append/1 | result.append(formatCondition(condition.getCondition()))
+src/main/java/org/traccar/storage/DatabaseStorage.java:384 DatabaseStorage.formatCondition -> DatabaseStorage.formatCondition/1 | formatCondition(condition.getCondition())
+src/main/java/org/traccar/storage/DatabaseStorage.java:384 DatabaseStorage.formatCondition -> UNRESOLVED.getCondition/0 | condition.getCondition()
+src/main/java/org/traccar/storage/DatabaseStorage.java:385 DatabaseStorage.formatCondition -> StringBuilder.append/1 | result.append(")")
+src/main/java/org/traccar/storage/DatabaseStorage.java:389 DatabaseStorage.formatCondition -> StringBuilder.toString/0 | result.toString()
+src/main/java/org/traccar/storage/DatabaseStorage.java:395 DatabaseStorage.formatOrder -> StringBuilder.append/1 | result.append(" ORDER BY ")
+src/main/java/org/traccar/storage/DatabaseStorage.java:396 DatabaseStorage.formatOrder -> StringBuilder.append/1 | result.append(order.getColumn())
+src/main/java/org/traccar/storage/DatabaseStorage.java:396 DatabaseStorage.formatOrder -> Order.getColumn/0 | order.getColumn()
+src/main/java/org/traccar/storage/DatabaseStorage.java:397 DatabaseStorage.formatOrder -> Order.getDescending/0 | order.getDescending()
+src/main/java/org/traccar/storage/DatabaseStorage.java:398 DatabaseStorage.formatOrder -> StringBuilder.append/1 | result.append(" DESC")
+src/main/java/org/traccar/storage/DatabaseStorage.java:400 DatabaseStorage.formatOrder -> Order.getLimit/0 | order.getLimit()
+src/main/java/org/traccar/storage/DatabaseStorage.java:401 DatabaseStorage.formatOrder -> String.equals/1 | databaseType.equals("Microsoft SQL Server")
+src/main/java/org/traccar/storage/DatabaseStorage.java:402 DatabaseStorage.formatOrder -> StringBuilder.append/1 | result.append(" OFFSET ")
+src/main/java/org/traccar/storage/DatabaseStorage.java:403 DatabaseStorage.formatOrder -> StringBuilder.append/1 | result.append(order.getOffset())
+src/main/java/org/traccar/storage/DatabaseStorage.java:403 DatabaseStorage.formatOrder -> Order.getOffset/0 | order.getOffset()
+src/main/java/org/traccar/storage/DatabaseStorage.java:404 DatabaseStorage.formatOrder -> StringBuilder.append/1 | result.append(" ROWS FETCH FIRST ")
+src/main/java/org/traccar/storage/DatabaseStorage.java:405 DatabaseStorage.formatOrder -> StringBuilder.append/1 | result.append(order.getLimit())
+src/main/java/org/traccar/storage/DatabaseStorage.java:405 DatabaseStorage.formatOrder -> Order.getLimit/0 | order.getLimit()
+src/main/java/org/traccar/storage/DatabaseStorage.java:406 DatabaseStorage.formatOrder -> StringBuilder.append/1 | result.append(" ROWS ONLY")
+src/main/java/org/traccar/storage/DatabaseStorage.java:408 DatabaseStorage.formatOrder -> StringBuilder.append/1 | result.append(" LIMIT ")
+src/main/java/org/traccar/storage/DatabaseStorage.java:409 DatabaseStorage.formatOrder -> StringBuilder.append/1 | result.append(order.getLimit())
+src/main/java/org/traccar/storage/DatabaseStorage.java:409 DatabaseStorage.formatOrder -> Order.getLimit/0 | order.getLimit()
+src/main/java/org/traccar/storage/DatabaseStorage.java:410 DatabaseStorage.formatOrder -> Order.getOffset/0 | order.getOffset()
+src/main/java/org/traccar/storage/DatabaseStorage.java:411 DatabaseStorage.formatOrder -> StringBuilder.append/1 | result.append(" OFFSET ")
+src/main/java/org/traccar/storage/DatabaseStorage.java:412 DatabaseStorage.formatOrder -> StringBuilder.append/1 | result.append(order.getOffset())
+src/main/java/org/traccar/storage/DatabaseStorage.java:412 DatabaseStorage.formatOrder -> Order.getOffset/0 | order.getOffset()
+src/main/java/org/traccar/storage/DatabaseStorage.java:417 DatabaseStorage.formatOrder -> StringBuilder.toString/0 | result.toString()
+src/main/java/org/traccar/storage/DatabaseStorage.java:425 DatabaseStorage.formatPermissionQuery -> UNRESOLVED.getOwnerId/0 | condition.getOwnerId()
+src/main/java/org/traccar/storage/DatabaseStorage.java:426 DatabaseStorage.formatPermissionQuery -> UNRESOLVED.getKey/1 | Permission.getKey(condition.getPropertyClass())
+src/main/java/org/traccar/storage/DatabaseStorage.java:426 DatabaseStorage.formatPermissionQuery -> UNRESOLVED.getPropertyClass/0 | condition.getPropertyClass()
+src/main/java/org/traccar/storage/DatabaseStorage.java:427 DatabaseStorage.formatPermissionQuery -> UNRESOLVED.getKey/1 | Permission.getKey(condition.getOwnerClass())
+src/main/java/org/traccar/storage/DatabaseStorage.java:427 DatabaseStorage.formatPermissionQuery -> UNRESOLVED.getOwnerClass/0 | condition.getOwnerClass()
+src/main/java/org/traccar/storage/DatabaseStorage.java:429 DatabaseStorage.formatPermissionQuery -> UNRESOLVED.getKey/1 | Permission.getKey(condition.getOwnerClass())
+src/main/java/org/traccar/storage/DatabaseStorage.java:429 DatabaseStorage.formatPermissionQuery -> UNRESOLVED.getOwnerClass/0 | condition.getOwnerClass()
+src/main/java/org/traccar/storage/DatabaseStorage.java:430 DatabaseStorage.formatPermissionQuery -> UNRESOLVED.getKey/1 | Permission.getKey(condition.getPropertyClass())
+src/main/java/org/traccar/storage/DatabaseStorage.java:430 DatabaseStorage.formatPermissionQuery -> UNRESOLVED.getPropertyClass/0 | condition.getPropertyClass()
+src/main/java/org/traccar/storage/DatabaseStorage.java:433 DatabaseStorage.formatPermissionQuery -> UNRESOLVED.getStorageName/2 | Permission.getStorageName(condition.getOwnerClass(), condition.getPropertyClass())
+src/main/java/org/traccar/storage/DatabaseStorage.java:433 DatabaseStorage.formatPermissionQuery -> UNRESOLVED.getOwnerClass/0 | condition.getOwnerClass()
+src/main/java/org/traccar/storage/DatabaseStorage.java:433 DatabaseStorage.formatPermissionQuery -> UNRESOLVED.getPropertyClass/0 | condition.getPropertyClass()
+src/main/java/org/traccar/storage/DatabaseStorage.java:434 DatabaseStorage.formatPermissionQuery -> StringBuilder.append/1 | result.append("SELECT ")
+src/main/java/org/traccar/storage/DatabaseStorage.java:435 DatabaseStorage.formatPermissionQuery -> UNRESOLVED.append/1 | result.append(storageName).append('.').append(outputKey)
+src/main/java/org/traccar/storage/DatabaseStorage.java:435 DatabaseStorage.formatPermissionQuery -> UNRESOLVED.append/1 | result.append(storageName).append('.')
+src/main/java/org/traccar/storage/DatabaseStorage.java:435 DatabaseStorage.formatPermissionQuery -> StringBuilder.append/1 | result.append(storageName)
+src/main/java/org/traccar/storage/DatabaseStorage.java:436 DatabaseStorage.formatPermissionQuery -> StringBuilder.append/1 | result.append(" FROM ")
+src/main/java/org/traccar/storage/DatabaseStorage.java:437 DatabaseStorage.formatPermissionQuery -> StringBuilder.append/1 | result.append(storageName)
+src/main/java/org/traccar/storage/DatabaseStorage.java:438 DatabaseStorage.formatPermissionQuery -> StringBuilder.append/1 | result.append(" WHERE ")
+src/main/java/org/traccar/storage/DatabaseStorage.java:439 DatabaseStorage.formatPermissionQuery -> StringBuilder.append/1 | result.append(conditionKey)
+src/main/java/org/traccar/storage/DatabaseStorage.java:440 DatabaseStorage.formatPermissionQuery -> StringBuilder.append/1 | result.append(" = ?")
+src/main/java/org/traccar/storage/DatabaseStorage.java:442 DatabaseStorage.formatPermissionQuery -> UNRESOLVED.getIncludeGroups/0 | condition.getIncludeGroups()
+src/main/java/org/traccar/storage/DatabaseStorage.java:446 DatabaseStorage.formatPermissionQuery -> UNRESOLVED.isAssignableFrom/1 | GroupedModel.class.isAssignableFrom(condition.getOwnerClass())
+src/main/java/org/traccar/storage/DatabaseStorage.java:446 DatabaseStorage.formatPermissionQuery -> UNRESOLVED.getOwnerClass/0 | condition.getOwnerClass()
+src/main/java/org/traccar/storage/DatabaseStorage.java:447 DatabaseStorage.formatPermissionQuery -> UNRESOLVED.isAssignableFrom/1 | Device.class.isAssignableFrom(condition.getOwnerClass())
+src/main/java/org/traccar/storage/DatabaseStorage.java:447 DatabaseStorage.formatPermissionQuery -> UNRESOLVED.getOwnerClass/0 | condition.getOwnerClass()
+src/main/java/org/traccar/storage/DatabaseStorage.java:448 DatabaseStorage.formatPermissionQuery -> UNRESOLVED.getStorageName/2 | Permission.getStorageName(Group.class, condition.getPropertyClass())
+src/main/java/org/traccar/storage/DatabaseStorage.java:448 DatabaseStorage.formatPermissionQuery -> UNRESOLVED.getPropertyClass/0 | condition.getPropertyClass()
+src/main/java/org/traccar/storage/DatabaseStorage.java:450 DatabaseStorage.formatPermissionQuery -> UNRESOLVED.isAssignableFrom/1 | Device.class.isAssignableFrom(condition.getPropertyClass())
+src/main/java/org/traccar/storage/DatabaseStorage.java:450 DatabaseStorage.formatPermissionQuery -> UNRESOLVED.getPropertyClass/0 | condition.getPropertyClass()
+src/main/java/org/traccar/storage/DatabaseStorage.java:451 DatabaseStorage.formatPermissionQuery -> UNRESOLVED.getStorageName/2 | Permission.getStorageName(condition.getOwnerClass(), Group.class)
+src/main/java/org/traccar/storage/DatabaseStorage.java:451 DatabaseStorage.formatPermissionQuery -> UNRESOLVED.getOwnerClass/0 | condition.getOwnerClass()
+src/main/java/org/traccar/storage/DatabaseStorage.java:454 DatabaseStorage.formatPermissionQuery -> StringBuilder.append/1 | result.append(" UNION ")
+src/main/java/org/traccar/storage/DatabaseStorage.java:456 DatabaseStorage.formatPermissionQuery -> StringBuilder.append/1 | result.append("SELECT DISTINCT ")
+src/main/java/org/traccar/storage/DatabaseStorage.java:458 DatabaseStorage.formatPermissionQuery -> String.equals/1 | outputKey.equals("groupId")
+src/main/java/org/traccar/storage/DatabaseStorage.java:459 DatabaseStorage.formatPermissionQuery -> StringBuilder.append/1 | result.append("all_groups.")
+src/main/java/org/traccar/storage/DatabaseStorage.java:461 DatabaseStorage.formatPermissionQuery -> UNRESOLVED.append/1 | result.append(groupStorageName).append('.')
+src/main/java/org/traccar/storage/DatabaseStorage.java:461 DatabaseStorage.formatPermissionQuery -> StringBuilder.append/1 | result.append(groupStorageName)
+src/main/java/org/traccar/storage/DatabaseStorage.java:464 DatabaseStorage.formatPermissionQuery -> StringBuilder.append/1 | result.append(outputKey)
+src/main/java/org/traccar/storage/DatabaseStorage.java:465 DatabaseStorage.formatPermissionQuery -> StringBuilder.append/1 | result.append(" FROM ")
+src/main/java/org/traccar/storage/DatabaseStorage.java:466 DatabaseStorage.formatPermissionQuery -> StringBuilder.append/1 | result.append(groupStorageName)
+src/main/java/org/traccar/storage/DatabaseStorage.java:468 DatabaseStorage.formatPermissionQuery -> StringBuilder.append/1 | result.append(" INNER JOIN (")
+src/main/java/org/traccar/storage/DatabaseStorage.java:469 DatabaseStorage.formatPermissionQuery -> StringBuilder.append/1 | result.append("SELECT id as parentId, id as groupId FROM ")
+src/main/java/org/traccar/storage/DatabaseStorage.java:470 DatabaseStorage.formatPermissionQuery -> StringBuilder.append/1 | result.append(getStorageName(Group.class))
+src/main/java/org/traccar/storage/DatabaseStorage.java:470 DatabaseStorage.formatPermissionQuery -> DatabaseStorage.getStorageName/1 | getStorageName(Group.class)
+src/main/java/org/traccar/storage/DatabaseStorage.java:471 DatabaseStorage.formatPermissionQuery -> StringBuilder.append/1 | result.append(" UNION ")
+src/main/java/org/traccar/storage/DatabaseStorage.java:472 DatabaseStorage.formatPermissionQuery -> StringBuilder.append/1 | result.append("SELECT groupId as parentId, id as groupId FROM ")
+src/main/java/org/traccar/storage/DatabaseStorage.java:473 DatabaseStorage.formatPermissionQuery -> StringBuilder.append/1 | result.append(getStorageName(Group.class))
+src/main/java/org/traccar/storage/DatabaseStorage.java:473 DatabaseStorage.formatPermissionQuery -> DatabaseStorage.getStorageName/1 | getStorageName(Group.class)
+src/main/java/org/traccar/storage/DatabaseStorage.java:474 DatabaseStorage.formatPermissionQuery -> StringBuilder.append/1 | result.append(" WHERE groupId IS NOT NULL")
+src/main/java/org/traccar/storage/DatabaseStorage.java:475 DatabaseStorage.formatPermissionQuery -> StringBuilder.append/1 | result.append(" UNION ")
+src/main/java/org/traccar/storage/DatabaseStorage.java:476 DatabaseStorage.formatPermissionQuery -> StringBuilder.append/1 | result.append("SELECT g2.groupId as parentId, g1.id as groupId FROM ")
+src/main/java/org/traccar/storage/DatabaseStorage.java:477 DatabaseStorage.formatPermissionQuery -> StringBuilder.append/1 | result.append(getStorageName(Group.class))
+src/main/java/org/traccar/storage/DatabaseStorage.java:477 DatabaseStorage.formatPermissionQuery -> DatabaseStorage.getStorageName/1 | getStorageName(Group.class)
+src/main/java/org/traccar/storage/DatabaseStorage.java:478 DatabaseStorage.formatPermissionQuery -> StringBuilder.append/1 | result.append(" AS g2")
+src/main/java/org/traccar/storage/DatabaseStorage.java:479 DatabaseStorage.formatPermissionQuery -> StringBuilder.append/1 | result.append(" INNER JOIN ")
+src/main/java/org/traccar/storage/DatabaseStorage.java:480 DatabaseStorage.formatPermissionQuery -> StringBuilder.append/1 | result.append(getStorageName(Group.class))
+src/main/java/org/traccar/storage/DatabaseStorage.java:480 DatabaseStorage.formatPermissionQuery -> DatabaseStorage.getStorageName/1 | getStorageName(Group.class)
+src/main/java/org/traccar/storage/DatabaseStorage.java:481 DatabaseStorage.formatPermissionQuery -> StringBuilder.append/1 | result.append(" AS g1 ON g2.id = g1.groupId")
+src/main/java/org/traccar/storage/DatabaseStorage.java:482 DatabaseStorage.formatPermissionQuery -> StringBuilder.append/1 | result.append(" WHERE g2.groupId IS NOT NULL")
+src/main/java/org/traccar/storage/DatabaseStorage.java:483 DatabaseStorage.formatPermissionQuery -> StringBuilder.append/1 | result.append(") AS all_groups ON ")
+src/main/java/org/traccar/storage/DatabaseStorage.java:484 DatabaseStorage.formatPermissionQuery -> StringBuilder.append/1 | result.append(groupStorageName)
+src/main/java/org/traccar/storage/DatabaseStorage.java:485 DatabaseStorage.formatPermissionQuery -> StringBuilder.append/1 | result.append(".groupId = all_groups.parentId")
+src/main/java/org/traccar/storage/DatabaseStorage.java:488 DatabaseStorage.formatPermissionQuery -> StringBuilder.append/1 | result.append(" INNER JOIN (")
+src/main/java/org/traccar/storage/DatabaseStorage.java:489 DatabaseStorage.formatPermissionQuery -> StringBuilder.append/1 | result.append("SELECT groupId as parentId, id as deviceId FROM ")
+src/main/java/org/traccar/storage/DatabaseStorage.java:490 DatabaseStorage.formatPermissionQuery -> StringBuilder.append/1 | result.append(getStorageName(Device.class))
+src/main/java/org/traccar/storage/DatabaseStorage.java:490 DatabaseStorage.formatPermissionQuery -> DatabaseStorage.getStorageName/1 | getStorageName(Device.class)
+src/main/java/org/traccar/storage/DatabaseStorage.java:491 DatabaseStorage.formatPermissionQuery -> StringBuilder.append/1 | result.append(" WHERE groupId IS NOT NULL")
+src/main/java/org/traccar/storage/DatabaseStorage.java:492 DatabaseStorage.formatPermissionQuery -> StringBuilder.append/1 | result.append(") AS devices ON all_groups.groupId = devices.parentId")
+src/main/java/org/traccar/storage/DatabaseStorage.java:495 DatabaseStorage.formatPermissionQuery -> StringBuilder.append/1 | result.append(" WHERE ")
+src/main/java/org/traccar/storage/DatabaseStorage.java:496 DatabaseStorage.formatPermissionQuery -> StringBuilder.append/1 | result.append(conditionKey)
+src/main/java/org/traccar/storage/DatabaseStorage.java:497 DatabaseStorage.formatPermissionQuery -> StringBuilder.append/1 | result.append(" = ?")
+src/main/java/org/traccar/storage/DatabaseStorage.java:502 DatabaseStorage.formatPermissionQuery -> StringBuilder.toString/0 | result.toString()
+src/main/java/org/traccar/storage/QueryBuilder.java:72 QueryBuilder.QueryBuilder -> DataSource.getConnection/0 | dataSource.getConnection()
+src/main/java/org/traccar/storage/QueryBuilder.java:75 QueryBuilder.QueryBuilder -> Connection.prepareStatement/2 | connection.prepareStatement(query, Statement.RETURN_GENERATED_KEYS)
+src/main/java/org/traccar/storage/QueryBuilder.java:77 QueryBuilder.QueryBuilder -> Connection.prepareStatement/1 | connection.prepareStatement(query)
+src/main/java/org/traccar/storage/QueryBuilder.java:82 QueryBuilder.QueryBuilder -> Cache<String, int[]>.getIfPresent/1 | typeCache.getIfPresent(query)
+src/main/java/org/traccar/storage/QueryBuilder.java:85 QueryBuilder.QueryBuilder -> PreparedStatement.getParameterMetaData/0 | statement.getParameterMetaData()
+src/main/java/org/traccar/storage/QueryBuilder.java:86 QueryBuilder.QueryBuilder -> var.getParameterCount/0 | metadata.getParameterCount()
+src/main/java/org/traccar/storage/QueryBuilder.java:88 QueryBuilder.QueryBuilder -> var.getParameterType/1 | metadata.getParameterType(index + 1)
+src/main/java/org/traccar/storage/QueryBuilder.java:93 QueryBuilder.QueryBuilder -> Cache<String, int[]>.put/2 | typeCache.put(query, types)
+src/main/java/org/traccar/storage/QueryBuilder.java:98 QueryBuilder.QueryBuilder -> Connection.close/0 | connection.close()
+src/main/java/org/traccar/storage/QueryBuilder.java:110 QueryBuilder.setBoolean -> PreparedStatement.setBoolean/2 | statement.setBoolean(index + 1, value)
+src/main/java/org/traccar/storage/QueryBuilder.java:114 QueryBuilder.setInteger -> PreparedStatement.setInt/2 | statement.setInt(index + 1, value)
+src/main/java/org/traccar/storage/QueryBuilder.java:118 QueryBuilder.setLong -> QueryBuilder.setLong/3 | setLong(index, value, false)
+src/main/java/org/traccar/storage/QueryBuilder.java:124 QueryBuilder.setLong -> PreparedStatement.setNull/2 | statement.setNull(index + 1, type)
+src/main/java/org/traccar/storage/QueryBuilder.java:126 QueryBuilder.setLong -> PreparedStatement.setInt/2 | statement.setInt(index + 1, Math.toIntExact(value))
+src/main/java/org/traccar/storage/QueryBuilder.java:126 QueryBuilder.setLong -> UNRESOLVED.toIntExact/1 | Math.toIntExact(value)
+src/main/java/org/traccar/storage/QueryBuilder.java:128 QueryBuilder.setLong -> PreparedStatement.setLong/2 | statement.setLong(index + 1, value)
+src/main/java/org/traccar/storage/QueryBuilder.java:133 QueryBuilder.setDouble -> PreparedStatement.setDouble/2 | statement.setDouble(index + 1, value)
+src/main/java/org/traccar/storage/QueryBuilder.java:138 QueryBuilder.setString -> PreparedStatement.setNull/2 | statement.setNull(index + 1, Types.VARCHAR)
+src/main/java/org/traccar/storage/QueryBuilder.java:140 QueryBuilder.setString -> PreparedStatement.setString/2 | statement.setString(index + 1, value)
+src/main/java/org/traccar/storage/QueryBuilder.java:146 QueryBuilder.setDate -> PreparedStatement.setNull/2 | statement.setNull(index + 1, Types.TIMESTAMP)
+src/main/java/org/traccar/storage/QueryBuilder.java:148 QueryBuilder.setDate -> PreparedStatement.setTimestamp/2 | statement.setTimestamp(index + 1, new Timestamp(value.getTime()))
+src/main/java/org/traccar/storage/QueryBuilder.java:148 QueryBuilder.setDate -> UNRESOLVED.getTime/0 | value.getTime()
+src/main/java/org/traccar/storage/QueryBuilder.java:154 QueryBuilder.setBlob -> PreparedStatement.setNull/2 | statement.setNull(index + 1, Types.BLOB)
+src/main/java/org/traccar/storage/QueryBuilder.java:156 QueryBuilder.setBlob -> PreparedStatement.setBytes/2 | statement.setBytes(index + 1, value)
+src/main/java/org/traccar/storage/QueryBuilder.java:162 QueryBuilder.setValue -> QueryBuilder.setBoolean/2 | setBoolean(index, booleanValue)
+src/main/java/org/traccar/storage/QueryBuilder.java:163 QueryBuilder.setValue -> QueryBuilder.setInteger/2 | setInteger(index, integerValue)
+src/main/java/org/traccar/storage/QueryBuilder.java:164 QueryBuilder.setValue -> QueryBuilder.setLong/2 | setLong(index, longValue)
+src/main/java/org/traccar/storage/QueryBuilder.java:165 QueryBuilder.setValue -> QueryBuilder.setDouble/2 | setDouble(index, doubleValue)
+src/main/java/org/traccar/storage/QueryBuilder.java:166 QueryBuilder.setValue -> QueryBuilder.setString/2 | setString(index, stringValue)
+src/main/java/org/traccar/storage/QueryBuilder.java:167 QueryBuilder.setValue -> QueryBuilder.setDate/2 | setDate(index, dateValue)
+src/main/java/org/traccar/storage/QueryBuilder.java:174 QueryBuilder.setObject -> List<String>.size/0 | columns.size()
+src/main/java/org/traccar/storage/QueryBuilder.java:175 QueryBuilder.setObject -> List<String>.get/1 | columns.get(index)
+src/main/java/org/traccar/storage/QueryBuilder.java:176 QueryBuilder.setObject -> UNRESOLVED.get/1 | ReflectionCache.getProperties(object.getClass(), "get").get(column)
+src/main/java/org/traccar/storage/QueryBuilder.java:176 QueryBuilder.setObject -> UNRESOLVED.getProperties/2 | ReflectionCache.getProperties(object.getClass(), "get")
+src/main/java/org/traccar/storage/QueryBuilder.java:176 QueryBuilder.setObject -> UNRESOLVED.getClass/0 | object.getClass()
+src/main/java/org/traccar/storage/QueryBuilder.java:177 QueryBuilder.setObject -> var.type/0 | property.type()
+src/main/java/org/traccar/storage/QueryBuilder.java:178 QueryBuilder.setObject -> UNRESOLVED.invokeExact/1 | property.handle().invokeExact(object)
+src/main/java/org/traccar/storage/QueryBuilder.java:178 QueryBuilder.setObject -> var.handle/0 | property.handle()
+src/main/java/org/traccar/storage/QueryBuilder.java:179 QueryBuilder.setObject -> Class<?>.equals/1 | returnType.equals(boolean.class)
+src/main/java/org/traccar/storage/QueryBuilder.java:180 QueryBuilder.setObject -> QueryBuilder.setBoolean/2 | setBoolean(index, (Boolean) value)
+src/main/java/org/traccar/storage/QueryBuilder.java:181 QueryBuilder.setObject -> Class<?>.equals/1 | returnType.equals(int.class)
+src/main/java/org/traccar/storage/QueryBuilder.java:182 QueryBuilder.setObject -> QueryBuilder.setInteger/2 | setInteger(index, (Integer) value)
+src/main/java/org/traccar/storage/QueryBuilder.java:183 QueryBuilder.setObject -> Class<?>.equals/1 | returnType.equals(long.class)
+src/main/java/org/traccar/storage/QueryBuilder.java:184 QueryBuilder.setObject -> QueryBuilder.setLong/3 | setLong(index, (Long) value, column.endsWith("Id"))
+src/main/java/org/traccar/storage/QueryBuilder.java:184 QueryBuilder.setObject -> String.endsWith/1 | column.endsWith("Id")
+src/main/java/org/traccar/storage/QueryBuilder.java:185 QueryBuilder.setObject -> Class<?>.equals/1 | returnType.equals(double.class)
+src/main/java/org/traccar/storage/QueryBuilder.java:186 QueryBuilder.setObject -> QueryBuilder.setDouble/2 | setDouble(index, (Double) value)
+src/main/java/org/traccar/storage/QueryBuilder.java:187 QueryBuilder.setObject -> Class<?>.equals/1 | returnType.equals(String.class)
+src/main/java/org/traccar/storage/QueryBuilder.java:188 QueryBuilder.setObject -> QueryBuilder.setString/2 | setString(index, (String) value)
+src/main/java/org/traccar/storage/QueryBuilder.java:189 QueryBuilder.setObject -> Class<?>.isEnum/0 | returnType.isEnum()
+src/main/java/org/traccar/storage/QueryBuilder.java:190 QueryBuilder.setObject -> QueryBuilder.setString/2 | setString(index, value != null ? ((Enum<?>) value).name() : null)
+src/main/java/org/traccar/storage/QueryBuilder.java:190 QueryBuilder.setObject -> UNRESOLVED.name/0 | ((Enum<?>) value).name()
+src/main/java/org/traccar/storage/QueryBuilder.java:191 QueryBuilder.setObject -> Class<?>.equals/1 | returnType.equals(Date.class)
+src/main/java/org/traccar/storage/QueryBuilder.java:192 QueryBuilder.setObject -> QueryBuilder.setDate/2 | setDate(index, (Date) value)
+src/main/java/org/traccar/storage/QueryBuilder.java:193 QueryBuilder.setObject -> Class<?>.equals/1 | returnType.equals(byte[].class)
+src/main/java/org/traccar/storage/QueryBuilder.java:194 QueryBuilder.setObject -> QueryBuilder.setBlob/2 | setBlob(index, (byte[]) value)
+src/main/java/org/traccar/storage/QueryBuilder.java:196 QueryBuilder.setObject -> QueryBuilder.setString/2 | setString(index, objectMapper.writeValueAsString(value))
+src/main/java/org/traccar/storage/QueryBuilder.java:196 QueryBuilder.setObject -> ObjectMapper.writeValueAsString/1 | objectMapper.writeValueAsString(value)
+src/main/java/org/traccar/storage/QueryBuilder.java:200 QueryBuilder.setObject -> UNRESOLVED.getSimpleName/0 | object.getClass().getSimpleName()
+src/main/java/org/traccar/storage/QueryBuilder.java:200 QueryBuilder.setObject -> UNRESOLVED.getClass/0 | object.getClass()
+src/main/java/org/traccar/storage/QueryBuilder.java:211 QueryBuilder.addProcessors -> Class<?>.equals/1 | parameterType.equals(boolean.class)
+src/main/java/org/traccar/storage/QueryBuilder.java:212 QueryBuilder.addProcessors -> List<ResultSetProcessor<T>>.add/1 | processors.add((object, resultSet) -> {                 handle.invokeExact(object, (Object) resultSet.getBoolean(columnIndex));             })
+src/main/java/org/traccar/storage/QueryBuilder.java:213 QueryBuilder.addProcessors -> MethodHandle.invokeExact/2 | handle.invokeExact(object, (Object) resultSet.getBoolean(columnIndex))
+src/main/java/org/traccar/storage/QueryBuilder.java:213 QueryBuilder.addProcessors -> ResultSet.getBoolean/1 | resultSet.getBoolean(columnIndex)
+src/main/java/org/traccar/storage/QueryBuilder.java:215 QueryBuilder.addProcessors -> Class<?>.equals/1 | parameterType.equals(int.class)
+src/main/java/org/traccar/storage/QueryBuilder.java:216 QueryBuilder.addProcessors -> List<ResultSetProcessor<T>>.add/1 | processors.add((object, resultSet) -> {                 handle.invokeExact(object, (Object) resultSet.getInt(columnIndex));             })
+src/main/java/org/traccar/storage/QueryBuilder.java:217 QueryBuilder.addProcessors -> MethodHandle.invokeExact/2 | handle.invokeExact(object, (Object) resultSet.getInt(columnIndex))
+src/main/java/org/traccar/storage/QueryBuilder.java:217 QueryBuilder.addProcessors -> ResultSet.getInt/1 | resultSet.getInt(columnIndex)
+src/main/java/org/traccar/storage/QueryBuilder.java:219 QueryBuilder.addProcessors -> Class<?>.equals/1 | parameterType.equals(long.class)
+src/main/java/org/traccar/storage/QueryBuilder.java:220 QueryBuilder.addProcessors -> List<ResultSetProcessor<T>>.add/1 | processors.add((object, resultSet) -> {                 handle.invokeExact(object, (Object) resultSet.getLong(columnIndex));             })
+src/main/java/org/traccar/storage/QueryBuilder.java:221 QueryBuilder.addProcessors -> MethodHandle.invokeExact/2 | handle.invokeExact(object, (Object) resultSet.getLong(columnIndex))
+src/main/java/org/traccar/storage/QueryBuilder.java:221 QueryBuilder.addProcessors -> ResultSet.getLong/1 | resultSet.getLong(columnIndex)
+src/main/java/org/traccar/storage/QueryBuilder.java:223 QueryBuilder.addProcessors -> Class<?>.equals/1 | parameterType.equals(double.class)
+src/main/java/org/traccar/storage/QueryBuilder.java:224 QueryBuilder.addProcessors -> List<ResultSetProcessor<T>>.add/1 | processors.add((object, resultSet) -> {                 handle.invokeExact(object, (Object) resultSet.getDouble(columnIndex));             })
+src/main/java/org/traccar/storage/QueryBuilder.java:225 QueryBuilder.addProcessors -> MethodHandle.invokeExact/2 | handle.invokeExact(object, (Object) resultSet.getDouble(columnIndex))
+src/main/java/org/traccar/storage/QueryBuilder.java:225 QueryBuilder.addProcessors -> ResultSet.getDouble/1 | resultSet.getDouble(columnIndex)
+src/main/java/org/traccar/storage/QueryBuilder.java:227 QueryBuilder.addProcessors -> Class<?>.equals/1 | parameterType.equals(String.class)
+src/main/java/org/traccar/storage/QueryBuilder.java:228 QueryBuilder.addProcessors -> List<ResultSetProcessor<T>>.add/1 | processors.add((object, resultSet) -> {                 handle.invokeExact(object, (Object) resultSet.getString(columnIndex));             })
+src/main/java/org/traccar/storage/QueryBuilder.java:229 QueryBuilder.addProcessors -> MethodHandle.invokeExact/2 | handle.invokeExact(object, (Object) resultSet.getString(columnIndex))
+src/main/java/org/traccar/storage/QueryBuilder.java:229 QueryBuilder.addProcessors -> ResultSet.getString/1 | resultSet.getString(columnIndex)
+src/main/java/org/traccar/storage/QueryBuilder.java:231 QueryBuilder.addProcessors -> Class<?>.isEnum/0 | parameterType.isEnum()
+src/main/java/org/traccar/storage/QueryBuilder.java:232 QueryBuilder.addProcessors -> List<ResultSetProcessor<T>>.add/1 | processors.add((object, resultSet) -> {                 handle.invokeExact(object, objectMapper.convertValue(resultSet.getString(columnIndex), parameterType));             })
+src/main/java/org/traccar/storage/QueryBuilder.java:233 QueryBuilder.addProcessors -> MethodHandle.invokeExact/2 | handle.invokeExact(object, objectMapper.convertValue(resultSet.getString(columnIndex), parameterType))
+src/main/java/org/traccar/storage/QueryBuilder.java:233 QueryBuilder.addProcessors -> ObjectMapper.convertValue/2 | objectMapper.convertValue(resultSet.getString(columnIndex), parameterType)
+src/main/java/org/traccar/storage/QueryBuilder.java:233 QueryBuilder.addProcessors -> ResultSet.getString/1 | resultSet.getString(columnIndex)
+src/main/java/org/traccar/storage/QueryBuilder.java:235 QueryBuilder.addProcessors -> Class<?>.equals/1 | parameterType.equals(Date.class)
+src/main/java/org/traccar/storage/QueryBuilder.java:236 QueryBuilder.addProcessors -> List<ResultSetProcessor<T>>.add/1 | processors.add((object, resultSet) -> {                 Timestamp timestamp = resultSet.getTimestamp(columnIndex);                 if (timestamp != null) {                     handle.invokeExact(object, (Object) new Date(timestamp.getTime()));                 }             })
+src/main/java/org/traccar/storage/QueryBuilder.java:237 QueryBuilder.addProcessors -> ResultSet.getTimestamp/1 | resultSet.getTimestamp(columnIndex)
+src/main/java/org/traccar/storage/QueryBuilder.java:239 QueryBuilder.addProcessors -> MethodHandle.invokeExact/2 | handle.invokeExact(object, (Object) new Date(timestamp.getTime()))
+src/main/java/org/traccar/storage/QueryBuilder.java:239 QueryBuilder.addProcessors -> Timestamp.getTime/0 | timestamp.getTime()
+src/main/java/org/traccar/storage/QueryBuilder.java:242 QueryBuilder.addProcessors -> Class<?>.equals/1 | parameterType.equals(byte[].class)
+src/main/java/org/traccar/storage/QueryBuilder.java:243 QueryBuilder.addProcessors -> List<ResultSetProcessor<T>>.add/1 | processors.add((object, resultSet) -> {                 handle.invokeExact(object, (Object) resultSet.getBytes(columnIndex));             })
+src/main/java/org/traccar/storage/QueryBuilder.java:244 QueryBuilder.addProcessors -> MethodHandle.invokeExact/2 | handle.invokeExact(object, (Object) resultSet.getBytes(columnIndex))
+src/main/java/org/traccar/storage/QueryBuilder.java:244 QueryBuilder.addProcessors -> ResultSet.getBytes/1 | resultSet.getBytes(columnIndex)
+src/main/java/org/traccar/storage/QueryBuilder.java:247 QueryBuilder.addProcessors -> List<ResultSetProcessor<T>>.add/1 | processors.add((object, resultSet) -> {                 String value = resultSet.getString(columnIndex);                 if (value != null && !value.isEmpty()) {                     handle.invokeExact(object, (Object) objectMapper.readValue(value, parameterType));                 }             })
+src/main/java/org/traccar/storage/QueryBuilder.java:248 QueryBuilder.addProcessors -> ResultSet.getString/1 | resultSet.getString(columnIndex)
+src/main/java/org/traccar/storage/QueryBuilder.java:249 QueryBuilder.addProcessors -> UNRESOLVED.isEmpty/0 | value.isEmpty()
+src/main/java/org/traccar/storage/QueryBuilder.java:250 QueryBuilder.addProcessors -> MethodHandle.invokeExact/2 | handle.invokeExact(object, (Object) objectMapper.readValue(value, parameterType))
+src/main/java/org/traccar/storage/QueryBuilder.java:250 QueryBuilder.addProcessors -> ObjectMapper.readValue/2 | objectMapper.readValue(value, parameterType)
+src/main/java/org/traccar/storage/QueryBuilder.java:257 QueryBuilder.logQuery -> Config.getBoolean/1 | config.getBoolean(Keys.LOGGER_QUERIES)
+src/main/java/org/traccar/storage/QueryBuilder.java:258 QueryBuilder.logQuery -> Logger.info/1 | LOGGER.info(query)
+src/main/java/org/traccar/storage/QueryBuilder.java:265 QueryBuilder.executeQueryStreamed -> QueryBuilder.logQuery/0 | logQuery()
+src/main/java/org/traccar/storage/QueryBuilder.java:267 QueryBuilder.executeQueryStreamed -> String.equals/1 | databaseType.equals("MySQL")
+src/main/java/org/traccar/storage/QueryBuilder.java:268 QueryBuilder.executeQueryStreamed -> PreparedStatement.setFetchSize/1 | statement.setFetchSize(Integer.MIN_VALUE)
+src/main/java/org/traccar/storage/QueryBuilder.java:270 QueryBuilder.executeQueryStreamed -> Connection.setAutoCommit/1 | connection.setAutoCommit(false)
+src/main/java/org/traccar/storage/QueryBuilder.java:272 QueryBuilder.executeQueryStreamed -> PreparedStatement.setFetchSize/1 | statement.setFetchSize(config.getInteger(Keys.DATABASE_STREAM_FETCH_SIZE))
+src/main/java/org/traccar/storage/QueryBuilder.java:272 QueryBuilder.executeQueryStreamed -> Config.getInteger/1 | config.getInteger(Keys.DATABASE_STREAM_FETCH_SIZE)
+src/main/java/org/traccar/storage/QueryBuilder.java:275 QueryBuilder.executeQueryStreamed -> PreparedStatement.executeQuery/0 | statement.executeQuery()
+src/main/java/org/traccar/storage/QueryBuilder.java:276 QueryBuilder.executeQueryStreamed -> ResultSet.getMetaData/0 | resultSet.getMetaData()
+src/main/java/org/traccar/storage/QueryBuilder.java:279 QueryBuilder.executeQueryStreamed -> ResultSetMetaData.getColumnCount/0 | resultMetaData.getColumnCount()
+src/main/java/org/traccar/storage/QueryBuilder.java:280 QueryBuilder.executeQueryStreamed -> Map<String, Integer>.put/2 | columnIndexes.put(resultMetaData.getColumnLabel(i).toLowerCase(Locale.ROOT), i)
+src/main/java/org/traccar/storage/QueryBuilder.java:280 QueryBuilder.executeQueryStreamed -> UNRESOLVED.toLowerCase/1 | resultMetaData.getColumnLabel(i).toLowerCase(Locale.ROOT)
+src/main/java/org/traccar/storage/QueryBuilder.java:280 QueryBuilder.executeQueryStreamed -> ResultSetMetaData.getColumnLabel/1 | resultMetaData.getColumnLabel(i)
+src/main/java/org/traccar/storage/QueryBuilder.java:284 QueryBuilder.executeQueryStreamed -> UNRESOLVED.values/0 | ReflectionCache.getProperties(clazz, "set").values()
+src/main/java/org/traccar/storage/QueryBuilder.java:284 QueryBuilder.executeQueryStreamed -> UNRESOLVED.getProperties/2 | ReflectionCache.getProperties(clazz, "set")
+src/main/java/org/traccar/storage/QueryBuilder.java:285 QueryBuilder.executeQueryStreamed -> Map<String, Integer>.get/1 | columnIndexes.get(property.lowerCaseName())
+src/main/java/org/traccar/storage/QueryBuilder.java:285 QueryBuilder.executeQueryStreamed -> var.lowerCaseName/0 | property.lowerCaseName()
+src/main/java/org/traccar/storage/QueryBuilder.java:287 QueryBuilder.executeQueryStreamed -> QueryBuilder.addProcessors/4 | addProcessors(processors, property.type(), property.handle(), columnIndex)
+src/main/java/org/traccar/storage/QueryBuilder.java:287 QueryBuilder.executeQueryStreamed -> var.type/0 | property.type()
+src/main/java/org/traccar/storage/QueryBuilder.java:287 QueryBuilder.executeQueryStreamed -> var.handle/0 | property.handle()
+src/main/java/org/traccar/storage/QueryBuilder.java:291 QueryBuilder.executeQueryStreamed -> UNRESOLVED.getConstructor/1 | ReflectionCache.getConstructor(clazz)
+src/main/java/org/traccar/storage/QueryBuilder.java:294 QueryBuilder.executeQueryStreamed -> UNRESOLVED.onClose/1 | StreamSupport.stream(                     new Spliterators.AbstractSpliterator<T>(Long.MAX_VALUE, Spliterator.ORDERED) {                         @Override                         public boolean tryAdvance(Consumer<? super T> action) {                             try {                                 if (retainedResultSet.next()) {                                     T object = constructor.newInstance();                                     for (ResultSetProcessor<T> processor : processors) {                                         try {                                             processor.process(object, retainedResultSet);                                         } catch (Throwable error) {                                             LOGGER.warn("Set property error", error);                                         }                                     }                                     action.accept(object);                                     return true;                                 } else {                                     return false;                                 }                             } catch (SQLException | ReflectiveOperationException e) {                                 throw new RuntimeException(e);                             }                         }                     }, false)                     .onClose(() -> {                         try {                             try {                                 retainedResultSet.close();                             } finally {                                 close();                             }                         } catch (SQLException e) {                             throw new RuntimeException(e);                         }                     })
+src/main/java/org/traccar/storage/QueryBuilder.java:294 QueryBuilder.executeQueryStreamed -> UNRESOLVED.stream/2 | StreamSupport.stream(                     new Spliterators.AbstractSpliterator<T>(Long.MAX_VALUE, Spliterator.ORDERED) {                         @Override                         public boolean tryAdvance(Consumer<? super T> action) {                             try {                                 if (retainedResultSet.next()) {                                     T object = constructor.newInstance();                                     for (ResultSetProcessor<T> processor : processors) {                                         try {                                             processor.process(object, retainedResultSet);                                         } catch (Throwable error) {                                             LOGGER.warn("Set property error", error);                                         }                                     }                                     action.accept(object);                                     return true;                                 } else {                                     return false;                                 }                             } catch (SQLException | ReflectiveOperationException e) {                                 throw new RuntimeException(e);                             }                         }                     }, false)
+src/main/java/org/traccar/storage/QueryBuilder.java:299 QueryBuilder.tryAdvance -> ResultSet.next/0 | retainedResultSet.next()
+src/main/java/org/traccar/storage/QueryBuilder.java:300 QueryBuilder.tryAdvance -> Constructor<T>.newInstance/0 | constructor.newInstance()
+src/main/java/org/traccar/storage/QueryBuilder.java:303 QueryBuilder.tryAdvance -> UNRESOLVED.process/2 | processor.process(object, retainedResultSet)
+src/main/java/org/traccar/storage/QueryBuilder.java:305 QueryBuilder.tryAdvance -> Logger.warn/2 | LOGGER.warn("Set property error", error)
+src/main/java/org/traccar/storage/QueryBuilder.java:308 QueryBuilder.tryAdvance -> Consumer<? super T>.accept/1 | action.accept(object)
+src/main/java/org/traccar/storage/QueryBuilder.java:321 QueryBuilder.executeQueryStreamed -> ResultSet.close/0 | retainedResultSet.close()
+src/main/java/org/traccar/storage/QueryBuilder.java:323 QueryBuilder.executeQueryStreamed -> QueryBuilder.close/0 | close()
+src/main/java/org/traccar/storage/QueryBuilder.java:332 QueryBuilder.executeQueryStreamed -> ResultSet.close/0 | resultSet.close()
+src/main/java/org/traccar/storage/QueryBuilder.java:336 QueryBuilder.executeQueryStreamed -> QueryBuilder.close/0 | close()
+src/main/java/org/traccar/storage/QueryBuilder.java:345 QueryBuilder.close -> PreparedStatement.close/0 | statement.close()
+src/main/java/org/traccar/storage/QueryBuilder.java:350 QueryBuilder.close -> Connection.rollback/0 | connection.rollback()
+src/main/java/org/traccar/storage/QueryBuilder.java:351 QueryBuilder.close -> Connection.setAutoCommit/1 | connection.setAutoCommit(true)
+src/main/java/org/traccar/storage/QueryBuilder.java:354 QueryBuilder.close -> Connection.close/0 | connection.close()
+src/main/java/org/traccar/storage/QueryBuilder.java:360 QueryBuilder.executeUpdate -> QueryBuilder.logQuery/0 | logQuery()
+src/main/java/org/traccar/storage/QueryBuilder.java:361 QueryBuilder.executeUpdate -> PreparedStatement.execute/0 | statement.execute()
+src/main/java/org/traccar/storage/QueryBuilder.java:363 QueryBuilder.executeUpdate -> PreparedStatement.getGeneratedKeys/0 | statement.getGeneratedKeys()
+src/main/java/org/traccar/storage/QueryBuilder.java:364 QueryBuilder.executeUpdate -> ResultSet.next/0 | resultSet.next()
+src/main/java/org/traccar/storage/QueryBuilder.java:365 QueryBuilder.executeUpdate -> ResultSet.getLong/1 | resultSet.getLong(1)
+src/main/java/org/traccar/storage/QueryBuilder.java:373 QueryBuilder.addBatch -> PreparedStatement.addBatch/0 | statement.addBatch()
+src/main/java/org/traccar/storage/QueryBuilder.java:377 QueryBuilder.executeUpdateBatch -> Connection.setAutoCommit/1 | connection.setAutoCommit(false)
+src/main/java/org/traccar/storage/QueryBuilder.java:379 QueryBuilder.executeUpdateBatch -> QueryBuilder.logQuery/0 | logQuery()
+src/main/java/org/traccar/storage/QueryBuilder.java:380 QueryBuilder.executeUpdateBatch -> PreparedStatement.executeBatch/0 | statement.executeBatch()
+src/main/java/org/traccar/storage/QueryBuilder.java:381 QueryBuilder.executeUpdateBatch -> Connection.commit/0 | connection.commit()
+src/main/java/org/traccar/storage/QueryBuilder.java:383 QueryBuilder.executeUpdateBatch -> Connection.rollback/0 | connection.rollback()
+src/main/java/org/traccar/storage/QueryBuilder.java:389 QueryBuilder.executeBatch -> QueryBuilder.logQuery/0 | logQuery()
+src/main/java/org/traccar/storage/QueryBuilder.java:390 QueryBuilder.executeBatch -> PreparedStatement.executeBatch/0 | statement.executeBatch()
+src/main/java/org/traccar/storage/QueryBuilder.java:393 QueryBuilder.executeBatch -> PreparedStatement.getGeneratedKeys/0 | statement.getGeneratedKeys()
+src/main/java/org/traccar/storage/QueryBuilder.java:394 QueryBuilder.executeBatch -> ResultSet.next/0 | resultSet.next()
+src/main/java/org/traccar/storage/QueryBuilder.java:395 QueryBuilder.executeBatch -> List<Long>.add/1 | ids.add(resultSet.getLong(1))
+src/main/java/org/traccar/storage/QueryBuilder.java:395 QueryBuilder.executeBatch -> ResultSet.getLong/1 | resultSet.getLong(1)
+src/main/java/org/traccar/storage/QueryBuilder.java:404 QueryBuilder.executePermissionsQuery -> QueryBuilder.logQuery/0 | logQuery()
+src/main/java/org/traccar/storage/QueryBuilder.java:405 QueryBuilder.executePermissionsQuery -> PreparedStatement.executeQuery/0 | statement.executeQuery()
+src/main/java/org/traccar/storage/QueryBuilder.java:406 QueryBuilder.executePermissionsQuery -> ResultSet.next/0 | resultSet.next()
+src/main/java/org/traccar/storage/QueryBuilder.java:407 QueryBuilder.executePermissionsQuery -> List<Permission>.get/1 | filters.get(resultSet.getInt(1))
+src/main/java/org/traccar/storage/QueryBuilder.java:407 QueryBuilder.executePermissionsQuery -> ResultSet.getInt/1 | resultSet.getInt(1)
+src/main/java/org/traccar/storage/QueryBuilder.java:408 QueryBuilder.executePermissionsQuery -> List<Permission>.add/1 | result.add(new Permission(                         filter.getOwnerClass(), resultSet.getLong(2), filter.getPropertyClass(), resultSet.getLong(3)))
+src/main/java/org/traccar/storage/QueryBuilder.java:409 QueryBuilder.executePermissionsQuery -> var.getOwnerClass/0 | filter.getOwnerClass()
+src/main/java/org/traccar/storage/QueryBuilder.java:409 QueryBuilder.executePermissionsQuery -> ResultSet.getLong/1 | resultSet.getLong(2)
+src/main/java/org/traccar/storage/QueryBuilder.java:409 QueryBuilder.executePermissionsQuery -> var.getPropertyClass/0 | filter.getPropertyClass()
+src/main/java/org/traccar/storage/QueryBuilder.java:409 QueryBuilder.executePermissionsQuery -> ResultSet.getLong/1 | resultSet.getLong(3)
+src/main/java/org/traccar/storage/Storage.java:39 Storage.addObjects -> List<T>.size/0 | entities.size()
+src/main/java/org/traccar/storage/Storage.java:41 Storage.addObjects -> List<Long>.add/1 | ids.add(addObject(entity, request))
+src/main/java/org/traccar/storage/Storage.java:41 Storage.addObjects -> Storage.addObject/2 | addObject(entity, request)
+src/main/java/org/traccar/storage/Storage.java:50 Storage.updateObjects -> Storage.updateObject/2 | updateObject(entity, new Request(columns, new Condition.Equals("id", entity.getId())))
+src/main/java/org/traccar/storage/Storage.java:50 Storage.updateObjects -> T.getId/0 | entity.getId()
+src/main/java/org/traccar/storage/Storage.java:63 Storage.getObject -> Storage.getObjectsStream/2 | getObjectsStream(clazz, request)
+src/main/java/org/traccar/storage/Storage.java:64 Storage.getObject -> UNRESOLVED.orElse/1 | objects.findFirst().orElse(null)
+src/main/java/org/traccar/storage/Storage.java:64 Storage.getObject -> UNRESOLVED.findFirst/0 | objects.findFirst()
+src/main/java/org/traccar/web/McpAuthFilter.java:60 McpAuthFilter.doFilter -> LoginService.login/1 | loginService.login(parts[1].trim())
+
+AST TYPE/IDENTIFIER REFERENCES TO SIS (includes declarations, not only usages)
+LogAction src/main/java/org/traccar/api/BaseObjectResource.java:21 identifier
+LogAction src/main/java/org/traccar/api/BaseObjectResource.java:57 type_identifier
+LogAction src/main/java/org/traccar/api/resource/CommandResource.java:28 identifier
+LogAction src/main/java/org/traccar/api/resource/CommandResource.java:76 type_identifier
+LogAction src/main/java/org/traccar/api/resource/DeviceResource.java:21 identifier
+LogAction src/main/java/org/traccar/api/resource/DeviceResource.java:81 type_identifier
+LogAction src/main/java/org/traccar/api/resource/PermissionsResource.java:21 identifier
+LogAction src/main/java/org/traccar/api/resource/PermissionsResource.java:58 type_identifier
+LogAction src/main/java/org/traccar/api/resource/ProtocolResource.java:20 identifier
+LogAction src/main/java/org/traccar/api/resource/ProtocolResource.java:50 type_identifier
+LogAction src/main/java/org/traccar/api/resource/ReportResource.java:22 identifier
+LogAction src/main/java/org/traccar/api/resource/ReportResource.java:101 type_identifier
+LogAction src/main/java/org/traccar/api/resource/ServerResource.java:24 identifier
+LogAction src/main/java/org/traccar/api/resource/ServerResource.java:91 type_identifier
+LogAction src/main/java/org/traccar/api/resource/SessionResource.java:28 identifier
+SessionResource src/main/java/org/traccar/api/resource/SessionResource.java:63 identifier
+LogAction src/main/java/org/traccar/api/resource/SessionResource.java:79 type_identifier
+LogAction src/main/java/org/traccar/api/resource/UnsubscribeResource.java:21 identifier
+LogAction src/main/java/org/traccar/api/resource/UnsubscribeResource.java:55 type_identifier
+LogAction src/main/java/org/traccar/api/resource/UserResource.java:22 identifier
+LogAction src/main/java/org/traccar/api/resource/UserResource.java:62 type_identifier
+LogAction src/main/java/org/traccar/database/OpenIdProvider.java:49 identifier
+LogAction src/main/java/org/traccar/database/OpenIdProvider.java:79 type_identifier
+LogAction src/main/java/org/traccar/database/OpenIdProvider.java:83 type_identifier
+LogAction src/main/java/org/traccar/helper/LogAction.java:39 identifier
+LogAction src/main/java/org/traccar/helper/LogAction.java:41 type_identifier
+LogAction src/main/java/org/traccar/helper/LogAction.java:49 identifier
+LogAction src/main/java/org/traccar/helper/SessionHelper.java:37 type_identifier
+LogAction src/main/java/org/traccar/MainModule.java:92 identifier
+LogAction src/main/java/org/traccar/MainModule.java:211 type_identifier
+LogAction src/main/java/org/traccar/schedule/TaskReports.java:25 identifier
+LogAction src/main/java/org/traccar/schedule/TaskReports.java:57 type_identifier
+LogAction src/main/java/org/traccar/schedule/TaskReports.java:62 type_identifier

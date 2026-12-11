@@ -1,0 +1,451 @@
+USER-SUPPLIED TASK PROMPT (verbatim attachment)
+
+You are an experienced Java software maintenance engineer and GitHub repository analyst.
+
+I need your help completing my WIF3005 Software Maintenance and Evolution Individual Assignment (Impact Analysis, 10%).
+
+I have attached the official assignment PDF. Read the entire PDF carefully and follow ALL requirements, especially Part A (A1–A4), Part B (B1–B5), and the GitHub submission instructions.
+
+## 1. Project Information
+
+**Course:** WIF3005 — Software Maintenance and Evolution
+
+**Student:** Haomai Chen
+
+**Matric Number:** 23052808
+
+**Group Repository:** https://github.com/ngyuheng2003/traccar
+
+**Required Branch:** `assignment_chen_haomai`
+
+**Required Evidence Directory:** `docs/impact-analysis/23052808/`
+
+This is an INDIVIDUAL assignment. Every group member must analyse a different Change Request (CR).
+
+My assigned CR is:
+
+**Security Audit & Alerting**
+
+Description:
+
+"Record structured failed-login/lockout events in LogAction and trigger security alerts/warnings."
+
+Other team members are responsible for account lockout, IP rate limiting, password complexity, HTTP security headers, session cookie hardening, token invalidation, and standardised authentication error responses.
+
+Do NOT implement those other CRs as part of my assignment.
+
+## 2. Important Existing Code
+
+I have identified the following relevant files as starting points:
+
+- `src/main/java/org/traccar/helper/LogAction.java`
+- `src/main/java/org/traccar/api/resource/SessionResource.java`
+- `src/main/java/org/traccar/api/security/LoginService.java`
+- `src/main/java/org/traccar/api/security/SecurityRequestFilter.java`
+- `src/main/java/org/traccar/api/resource/AuditResource.java`
+- `src/main/java/org/traccar/model/Action.java`
+
+IMPORTANT:
+
+The existing `LogAction.java` already contains a `failedLogin()` method that records denied login events.
+
+Therefore, my CR must introduce a meaningful new observable behaviour, not simply duplicate existing failed-login logging.
+
+A possible refined CR is:
+
+"Enhance Traccar's existing failed-login audit mechanism by recording structured authentication-failure information and producing security warnings when repeated suspicious login failures are detected."
+
+The scope may also cover audit records for account-lockout events produced by the separate account-lockout feature, but must not implement account locking itself.
+
+Inspect the actual source code first and refine the CR based on what is feasible. Avoid inventing functionality that already exists.
+
+The changes should affect more than one class or module without requiring a complete redesign.
+
+## 3. Assignment Scope — Analysis Before Implementation
+
+The official PDF explicitly states that this individual assignment requires impact analysis BEFORE any code is changed.
+
+Therefore:
+
+- Do NOT implement the CR.
+- Do NOT modify production Java source code.
+- Do NOT introduce new business logic.
+- Do NOT implement authentication or security changes.
+- Do NOT merge the Pull Request.
+
+Your job is to examine the repository, analyse the impact of the proposed change, produce evidence, and prepare a complete PR description containing the report.
+
+You may create the required assignment branch and commit documentation, graphs and analysis evidence only.
+
+## 4. Part A — Impact Analysis in the Maintenance Process (4 Marks)
+
+Complete all four tasks in formal but understandable academic English.
+
+### A1. Describe and Classify the CR (1 Mark)
+
+Write:
+
+1. A clear CR title.
+2. A 1–2 sentence description of the desired observable behavioural change.
+3. Its maintenance classification: Corrective, Adaptive, Perfective, or Preventive.
+4. A 2–3 sentence justification.
+
+Use the classification taught in ISO/IEC 14764.
+
+Explain why improving security audit visibility is primarily Perfective Maintenance if supported by the proposed change. If another classification is more appropriate, justify it accurately.
+
+### A2. Position Impact Analysis in the Maintenance Process (1 Mark)
+
+Choose either:
+
+- IEEE/EIA 1219 Maintenance Process, or
+- ISO/IEC 14764 Maintenance Process.
+
+Identify the phase where impact analysis occurs.
+
+Explain:
+
+- What information enters that phase.
+- What analysis activities are performed.
+- What decision the analysis supports for this CR.
+
+Relate the explanation specifically to Traccar and Security Audit & Alerting.
+
+### A3. Define the Five Impact Sets (1 Mark)
+
+Explain each in your own words:
+
+- SIS — Starting Impact Set
+- CIS — Candidate Impact Set
+- AIS — Actual Impact Set
+- FPIS — False Positive Impact Set
+- DIS — Discovered Impact Set
+
+For each, give one specific example related to my CR.
+
+IMPORTANT:
+
+Since this assignment is performed before implementation, distinguish confirmed findings from estimates.
+
+Do not pretend an actual implementation has already established the AIS.
+
+### A4. Traceability versus Dependency Analysis (1 Mark)
+
+Explain the difference between:
+
+- Traceability Analysis
+- Dependency Analysis
+
+Evaluate which technique is more appropriate for this Traccar CR.
+
+Consider:
+
+- Available documentation
+- Java source-code structure
+- Method call relationships
+- Data dependencies
+- Existing authentication and audit architecture
+
+Explain why the chosen approach is suitable.
+
+## 5. Part B — Performing Impact Analysis (6 Marks)
+
+This is the most important part of the assignment.
+
+Every finding must be supported by real repository evidence.
+
+### B1. Identify the Starting Impact Set (1 Mark)
+
+Inspect the actual source code.
+
+Identify which classes, methods or files would require DIRECT modification to implement my CR.
+
+Potential candidates include:
+
+- `LogAction.failedLogin()`
+- `SessionResource.add()`
+
+However, confirm them by inspecting the code.
+
+For every SIS component, provide:
+
+- Component name
+- File path
+- Relevant method
+- Reason for direct modification
+- How it was identified
+- GitHub source link with line numbers
+
+Do not classify every authentication-related file as SIS.
+
+Distinguish direct changes from indirect dependencies.
+
+### B2. Dependency Analysis Using Tools (2 Marks)
+
+Use at least TWO different analysis techniques or tools.
+
+At least ONE must be a STATIC ANALYSIS TOOL.
+
+Preferred tools:
+
+**Tool 1: Java Static Dependency Analysis**
+
+Use an available IDE such as IntelliJ IDEA, VS Code with Java language support, or another suitable static analysis tool.
+
+Perform:
+
+- Find All References
+- Call Hierarchy where supported
+- Find Usages
+- Relevant method and class dependency tracing
+
+Analyse the relationship between:
+
+- SessionResource
+- LoginService
+- LogAction
+- Action
+- AuditResource
+- SecurityRequestFilter
+- Any other directly relevant component actually discovered
+
+**Tool 2: Git Version History Analysis**
+
+Use real Git commands such as:
+
+`git log --oneline -- <file>`
+
+`git blame <file>`
+
+`git show --stat <commit>`
+
+Identify relevant historical changes and possible co-change relationships.
+
+Do not claim that two files historically changed together unless the Git history confirms it.
+
+For BOTH tools:
+
+1. Execute real commands or analyses.
+2. Save genuine screenshots or tool outputs as evidence.
+3. Explain what each result demonstrates.
+4. Identify strengths and limitations.
+
+If graphical screenshots cannot be captured in the current Codex environment, clearly report that limitation and generate reproducible command outputs or diagrams instead.
+
+Never fabricate screenshots, IDE results, call graphs, Git history or tool execution.
+
+AI-assisted analysis is permitted, but it cannot be the only analysis method.
+
+Include the AI prompt used and identify any AI-suggested components in the CIS table.
+
+### B3. Construct the CIS and Ripple Effect Graph (1 Mark)
+
+Produce a Candidate Impact Set table containing the exact required columns:
+
+| Component | Dependency Type | Ripple Level | How Found | Action |
+
+Dependency Type must use appropriate categories:
+
+- Call
+- Data
+- Inheritance
+- Configuration
+- Co-change
+
+Ripple Levels:
+
+- Level 0: Starting Impact Set (SIS)
+- Level 1: Directly dependent on the SIS
+- Level 2: Depends on a Level-1 component
+- Level 3+: Further indirect effects
+
+Actions:
+
+- Modify
+- Retest Only
+
+Do not invent dependencies.
+
+For each item:
+
+- Explain its relationship to the SIS.
+- Identify the real source-code evidence.
+- Distinguish confirmed tool results from AI-suggested candidates.
+- Ensure the ripple level follows the actual dependency direction.
+
+Generate a clearly labelled Ripple Effect Graph using Mermaid, Graphviz or another available tool.
+
+The graph must show actual dependencies rather than merely listing components that belong to the same authentication subsystem.
+
+Save the final diagram in the required evidence folder.
+
+### B4. Verify the Estimate (1 Mark)
+
+Manually inspect and trace at least ONE complete dependency path:
+
+SIS → Level 1 → Level 2
+
+For each step:
+
+- Identify the method or component.
+- Explain why the dependency exists.
+- Provide the code location.
+- State whether modification or regression testing is expected.
+
+Identify:
+
+1. At least one likely False Positive Impact Set (FPIS) item.
+2. At least one possible Discovered Impact Set (DIS) item.
+
+Possible hidden dependencies may involve:
+
+- Configuration files
+- Database queries
+- Audit record storage
+- Dynamically registered resources
+- Dependency injection
+- Logging configuration
+- Templates or notification mechanisms
+
+Verify actual paths wherever possible.
+
+Do not invent a Level-2 dependency path just to satisfy the requirement. If none is confirmed, explicitly explain what additional analysis would be required.
+
+### B5. Effort, Risk and Tool Reflection (1 Mark)
+
+Estimate:
+
+- Number of components requiring modification
+- Number of components requiring regression testing
+- Expected implementation effort
+- Risk level: Low, Medium or High
+- Reasons for the risk classification
+
+Explain one strength and one limitation of each actual analysis tool used.
+
+Consider security-related risks such as:
+
+- Missing audit events
+- Incorrect warning thresholds
+- Duplicate events
+- Sensitive information leakage in logs
+- Performance overhead
+- Compatibility with existing audit records
+- Interaction with other team members' account lockout or rate-limiting features
+
+Do not present estimates as measured implementation results.
+
+## 6. Evidence Requirements
+
+Create the following directory in my assignment branch:
+
+`docs/impact-analysis/23052808/`
+
+Place relevant files there.
+
+Suggested evidence names:
+
+- `01_existing_failed_login.png`
+- `02_static_analysis.png`
+- `03_git_history.png`
+- `04_ripple_effect_graph.png`
+- `05_manual_dependency_trace.png`
+- `06_analysis_tool_outputs.txt`
+
+Only create screenshots when a real screenshot can be obtained.
+
+For diagrams, generate readable images if the available environment supports them.
+
+If screenshots are not possible, explain exactly which steps I must perform manually in VS Code or IntelliJ to obtain them.
+
+The assignment must not contain fabricated evidence.
+
+## 7. Git and GitHub Workflow
+
+Use the group's FORKED repository:
+
+https://github.com/ngyuheng2003/traccar
+
+Create or switch to:
+
+`assignment_chen_haomai`
+
+Do not change the original upstream repository.
+
+Do not modify unrelated files.
+
+Commit only the assignment evidence and supporting documentation.
+
+Prepare a Pull Request with:
+
+**Base:** the default branch of the group fork
+
+**Compare:** `assignment_chen_haomai`
+
+Suggested PR title:
+
+`[WIF3005] Impact Analysis – Security Audit & Alerting – Haomai Chen`
+
+The PR description must include the complete analysis report.
+
+Use the exact headings:
+
+- A1. Describe and Classify the CR
+- A2. Impact Analysis in the Maintenance Process
+- A3. Impact Sets
+- A4. Traceability vs Dependency Analysis
+- B1. Starting Impact Set
+- B2. Dependency Analysis Tools
+- B3. Candidate Impact Set and Ripple Effect Graph
+- B4. Manual Verification, FPIS and DIS
+- B5. Effort, Risk and Tool Reflection
+
+Insert evidence images and reference relevant code locations.
+
+Add `@suhadaudd11` as reviewer or assignee if repository permissions allow.
+
+Do NOT merge the PR.
+
+If GitHub authentication or reviewer permissions prevent a required action, report the exact blocker and provide instructions for me to complete it manually. Do not claim submission succeeded unless it actually did.
+
+## 8. Final Quality Control
+
+Before finishing, confirm:
+
+- The CR changes observable system behaviour.
+- The CR is distinct from other group members' work.
+- No production Java code was modified.
+- SIS components are supported by real source evidence.
+- At least two analysis techniques were actually used.
+- At least one technique is static analysis.
+- Real evidence exists for each tool.
+- CIS includes the required five columns.
+- Ripple levels reflect actual dependencies.
+- A real Level-2 path was manually verified, or the limitation is explicitly disclosed.
+- At least one FPIS and one possible DIS are discussed.
+- Effort and risk are justified.
+- AI-suggested candidates are labelled.
+- The AI prompt is disclosed.
+- All A1–A4 and B1–B5 answers are included.
+- The PR is created but not merged.
+- The lecturer has been added as reviewer or assignee if permitted.
+
+## 9. Working Instructions
+
+Work systematically:
+
+1. Inspect the assignment PDF.
+2. Inspect the actual Traccar codebase and identify existing behaviour.
+3. Finalise the precise CR scope.
+4. Determine the SIS.
+5. Run the required analysis tools.
+6. Build and verify the CIS and ripple graph.
+7. Perform manual verification.
+8. Write the complete report in academic English.
+9. Save genuine evidence in the required directory.
+10. Create the PR if the environment allows.
+11. Provide a clear completion report identifying any remaining manual steps.
+
+Do not fabricate findings. Clearly distinguish verified repository evidence, reasonable predictions and unresolved uncertainties.
+
+Prioritise accurate, reproducible analysis over a polished but unsupported report.

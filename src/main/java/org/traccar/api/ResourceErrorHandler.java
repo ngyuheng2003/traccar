@@ -20,6 +20,7 @@ import org.traccar.config.Keys;
 
 import jakarta.inject.Inject;
 import jakarta.ws.rs.WebApplicationException;
+import jakarta.ws.rs.core.MediaType;
 import jakarta.ws.rs.core.Response;
 import jakarta.ws.rs.ext.ExceptionMapper;
 import java.io.PrintWriter;
@@ -45,6 +46,13 @@ public class ResourceErrorHandler implements ExceptionMapper<Exception> {
         Throwable throwable = exception;
         while (isConcurrencyWrapper(throwable) && throwable.getCause() != null) {
             throwable = throwable.getCause();
+        }
+
+        if (throwable instanceof AuthErrorException authException) {
+            return Response.fromResponse(authException.getResponse())
+                    .type(MediaType.APPLICATION_JSON_TYPE)
+                    .entity(authException.getError())
+                    .build();
         }
 
         String message;

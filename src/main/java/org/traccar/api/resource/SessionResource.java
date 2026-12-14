@@ -16,6 +16,7 @@
 package org.traccar.api.resource;
 
 import com.nimbusds.oauth2.sdk.ParseException;
+import org.traccar.api.AuthErrorException;
 import org.traccar.api.BaseResource;
 import org.traccar.api.security.CodeRequiredException;
 import org.traccar.api.security.LoginResult;
@@ -145,7 +146,7 @@ public class SessionResource extends BaseResource {
             return user;
         } else {
             actionLogger.failedLogin(request);
-            throw new WebApplicationException(Response.status(Response.Status.UNAUTHORIZED).build());
+            throw AuthErrorException.invalidCredentials();
         }
     }
 

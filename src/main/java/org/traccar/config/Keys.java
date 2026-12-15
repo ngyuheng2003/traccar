@@ -2282,6 +2282,15 @@ public final class Keys {
             List.of(KeyType.CONFIG));
 
     /**
+     * Invalidate all existing tokens and sessions of a user when the user's password changes.
+     * Enabled by default. Set to false to keep previously issued tokens and sessions valid.
+     */
+    public static final ConfigKey<Boolean> WEB_INVALIDATE_TOKENS_ON_PASSWORD_CHANGE = new BooleanConfigKey(
+            "web.invalidateTokensOnPasswordChange",
+            List.of(KeyType.CONFIG),
+            true);
+
+    /**
      * Public URL for the web app. Used for notifications, report links, and OpenID Connect.
      * Its path also sets the HTML base path when hosted behind a reverse proxy.
      * If not provided, Traccar will attempt to get a URL from the server IP address, but it might be a local address.

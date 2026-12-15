@@ -303,12 +303,26 @@ public class User extends ExtendedModel implements UserRestrictions, Disableable
         this.salt = salt;
     }
 
+    private Date passwordChanged;
+
+    @JsonIgnore
+    @QueryIgnore
+    public Date getPasswordChanged() {
+        return passwordChanged;
+    }
+
+    @QueryIgnore
+    public void setPasswordChanged(Date passwordChanged) {
+        this.passwordChanged = passwordChanged;
+    }
+
     public boolean isPasswordValid(String password) {
         return Hashing.validatePassword(password, hashedPassword, salt);
     }
 
     public boolean compare(User other, String... exclusions) {
-        if (!EqualsBuilder.reflectionEquals(this, other, "attributes", "hashedPassword", "salt")) {
+        if (!EqualsBuilder.reflectionEquals(
+                this, other, "attributes", "hashedPassword", "salt", "passwordChanged")) {
             return false;
         }
         var thisAttributes = new HashMap<>(getAttributes());

@@ -78,4 +78,22 @@ public final class UserUtil {
             user.setExpirationTime(new Date(System.currentTimeMillis() + expirationDays * 86400000L));
         }
     }
+
+    /**
+     * Records the current time as the user's password change time. The value is truncated to whole
+     * seconds so that it is stored identically by databases without fractional second precision.
+     */
+    public static void markPasswordChanged(User user) {
+        long now = System.currentTimeMillis();
+        user.setPasswordChanged(new Date(now - now % 1000));
+    }
+
+    /**
+     * Checks whether a token or session issued at the given time was invalidated by a later password change.
+     * A missing issue time (legacy token or session) is treated as issued before any password change.
+     */
+    public static boolean isInvalidatedByPasswordChange(User user, Date issued) {
+        Date passwordChanged = user.getPasswordChanged();
+        return passwordChanged != null && (issued == null || issued.before(passwordChanged));
+    }
 }

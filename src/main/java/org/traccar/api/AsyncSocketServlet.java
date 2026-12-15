@@ -67,7 +67,8 @@ public class AsyncSocketServlet extends JettyWebSocketServlet {
                     return new AsyncSocket(
                             objectMapper, connectionManager, storage, loginResult.getUser().getId(),
                             DateUtil.min(loginResult.getExpiration(), loginResult.getUser().getExpirationTime()),
-                            loginResult.getTokenId());
+                            loginResult.getTokenId(),
+                            config.getBoolean(Keys.WEB_INVALIDATE_TOKENS_ON_PASSWORD_CHANGE));
                 }
             } catch (SecurityException e) {
                 return null;

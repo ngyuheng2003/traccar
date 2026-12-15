@@ -105,7 +105,10 @@ public class SessionResource extends BaseResource {
         if (userId != null && SessionHelper.isSessionOriginValid(request)) {
             User user = permissionsService.getUser(userId);
             if (user != null) {
-                return user;
+                if (!loginService.isSessionInvalidated(user, session)) {
+                    return user;
+                }
+                session.invalidate();
             }
         }
 

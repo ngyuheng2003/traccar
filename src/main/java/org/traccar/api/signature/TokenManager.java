@@ -18,7 +18,11 @@ package org.traccar.api.signature;
 import com.fasterxml.jackson.annotation.JsonProperty;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import org.apache.commons.codec.binary.Base64;
+import org.traccar.config.Config;
+import org.traccar.config.Keys;
+import org.traccar.helper.model.UserUtil;
 import org.traccar.model.RevokedToken;
+import org.traccar.model.User;
 import org.traccar.storage.Storage;
 import org.traccar.storage.StorageException;
 import org.traccar.storage.query.Columns;
@@ -41,6 +45,7 @@ public class TokenManager {
     private final ObjectMapper objectMapper;
     private final CryptoManager cryptoManager;
     private final Storage storage;
+    private final boolean invalidateOnPasswordChange;
 
     private final SecureRandom random = new SecureRandom();
 
@@ -53,6 +58,8 @@ public class TokenManager {
         private Date expiration;
         @JsonProperty("p")
         private TokenPurpose purpose;
+        @JsonProperty("t")
+        private Date issued;
 
         public long getId() {
             return id;
@@ -69,13 +76,18 @@ public class TokenManager {
         public TokenPurpose getPurpose() {
             return purpose != null ? purpose : TokenPurpose.ACCESS;
         }
+
+        public Date getIssued() {
+            return issued;
+        }
     }
 
     @Inject
-    public TokenManager(ObjectMapper objectMapper, CryptoManager cryptoManager, Storage storage) {
+    public TokenManager(Config config, ObjectMapper objectMapper, CryptoManager cryptoManager, Storage storage) {
         this.objectMapper = objectMapper;
         this.cryptoManager = cryptoManager;
         this.storage = storage;
+        invalidateOnPasswordChange = config.getBoolean(Keys.WEB_INVALIDATE_TOKENS_ON_PASSWORD_CHANGE);
     }
 
     public String generateToken(long userId, Date expiration, TokenPurpose purpose)
@@ -84,6 +96,7 @@ public class TokenManager {
         data.userId = userId;
         data.purpose = purpose;
         data.id = random.nextLong() & Long.MAX_VALUE;
+        data.issued = new Date();
         if (expiration != null) {
             data.expiration = expiration;
         } else {
@@ -103,6 +116,7 @@ public class TokenManager {
             throw new SecurityException("Token has expired");
         }
         checkRevoked(data.getId());
+        checkPasswordChanged(data);
         return data;
     }
 
@@ -111,6 +125,16 @@ public class TokenManager {
                 new Columns.All(), new Condition.Equals("id", tokenId)));
         if (revoked != null) {
             throw new SecurityException("Token has been revoked");
+        }
+    }
+
+    private void checkPasswordChanged(TokenData data) throws StorageException {
+        if (invalidateOnPasswordChange) {
+            User user = storage.getObject(User.class, new Request(
+                    new Columns.All(), new Condition.Equals("id", data.getUserId())));
+            if (user != null && UserUtil.isInvalidatedByPasswordChange(user, data.getIssued())) {
+                throw new SecurityException("Token has been invalidated");
+            }
         }
     }
 

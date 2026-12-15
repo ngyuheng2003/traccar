@@ -30,6 +30,7 @@ public final class SessionHelper {
     public static final String EXPIRATION_KEY = "expiration";
     public static final String TOKEN_ID_KEY = "tokenId";
     public static final String ORIGIN_KEY = "origin";
+    public static final String LOGIN_TIME_KEY = "loginTime";
 
     private SessionHelper() {}
 
@@ -37,6 +38,7 @@ public final class SessionHelper {
             LogAction actionLogger, HttpServletRequest request, User user, Date expiration, Long tokenId) {
         request.getSession().invalidate();
         request.getSession().setAttribute(USER_ID_KEY, user.getId());
+        request.getSession().setAttribute(LOGIN_TIME_KEY, new Date());
 
         if (expiration != null) {
             request.getSession().setAttribute(EXPIRATION_KEY, expiration);

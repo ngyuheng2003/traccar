@@ -25,6 +25,7 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.traccar.helper.DateUtil;
 import org.traccar.helper.model.PositionUtil;
+import org.traccar.helper.model.UserUtil;
 import org.traccar.model.Device;
 import org.traccar.model.Event;
 import org.traccar.model.LogRecord;
@@ -59,6 +60,8 @@ public class AsyncSocket implements Session.Listener.AutoDemanding, ConnectionMa
     private final Storage storage;
     private final long userId;
     private final Long tokenId;
+    private final boolean invalidateOnPasswordChange;
+    private final Date connected = new Date();
 
     private volatile long expiration;
     private volatile boolean invalidated;
@@ -67,12 +70,13 @@ public class AsyncSocket implements Session.Listener.AutoDemanding, ConnectionMa
 
     public AsyncSocket(
             ObjectMapper objectMapper, ConnectionManager connectionManager, Storage storage,
-            long userId, Date expiration, Long tokenId) {
+            long userId, Date expiration, Long tokenId, boolean invalidateOnPasswordChange) {
         this.objectMapper = objectMapper;
         this.connectionManager = connectionManager;
         this.storage = storage;
         this.userId = userId;
         this.tokenId = tokenId;
+        this.invalidateOnPasswordChange = invalidateOnPasswordChange;
         this.expiration = DateUtil.getTimeOrMax(expiration);
     }
 
@@ -126,7 +130,8 @@ public class AsyncSocket implements Session.Listener.AutoDemanding, ConnectionMa
 
     @Override
     public void onUpdateUser(User user) {
-        if (user == null || user.getDisabled()) {
+        if (user == null || user.getDisabled()
+                || invalidateOnPasswordChange && UserUtil.isInvalidatedByPasswordChange(user, connected)) {
             invalidate();
         } else {
             expiration = Math.min(expiration, DateUtil.getTimeOrMax(user.getExpirationTime()));

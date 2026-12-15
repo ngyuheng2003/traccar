@@ -58,6 +58,7 @@ public class LoginService {
     private final boolean forceLdap;
     private final boolean forceOpenId;
     private final boolean allowOpenIdRegistration;
+    private final boolean invalidateOnPasswordChange;
 
     @Inject
     public LoginService(
@@ -72,6 +73,12 @@ public class LoginService {
         forceLdap = config.getBoolean(Keys.LDAP_FORCE);
         forceOpenId = config.getBoolean(Keys.OPENID_FORCE);
         allowOpenIdRegistration = config.getBoolean(Keys.OPENID_ALLOW_REGISTRATION);
+        invalidateOnPasswordChange = config.getBoolean(Keys.WEB_INVALIDATE_TOKENS_ON_PASSWORD_CHANGE);
+    }
+
+    public boolean isSessionInvalidated(User user, HttpSession session) {
+        return invalidateOnPasswordChange && UserUtil.isInvalidatedByPasswordChange(
+                user, (Date) session.getAttribute(SessionHelper.LOGIN_TIME_KEY));
     }
 
     public LoginResult login(HttpServletRequest request) throws StorageException {
@@ -86,6 +93,10 @@ public class LoginService {
                     User user = permissionsServiceProvider.get().getUser(userId);
                     if (user != null) {
                         checkUserEnabled(user);
+                        if (isSessionInvalidated(user, session)) {
+                            session.invalidate();
+                            return null;
+                        }
                         Long tokenId = (Long) session.getAttribute(SessionHelper.TOKEN_ID_KEY);
                         if (tokenId != null) {
                             tokenManager.checkRevoked(tokenId);

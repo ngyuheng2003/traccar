@@ -17,6 +17,7 @@ package org.traccar.api.resource;
 
 import com.nimbusds.oauth2.sdk.ParseException;
 import org.traccar.api.BaseResource;
+import org.traccar.api.security.AccountLockedException;
 import org.traccar.api.security.CodeRequiredException;
 import org.traccar.api.security.LoginResult;
 import org.traccar.api.security.LoginService;
@@ -136,6 +137,13 @@ public class SessionResource extends BaseResource {
             Response response = Response
                     .status(Response.Status.UNAUTHORIZED)
                     .header("WWW-Authenticate", "TOTP")
+                    .build();
+            throw new WebApplicationException(response);
+        } catch (AccountLockedException e) {
+            actionLogger.failedLogin(request);
+            Response response = Response
+                    .status(Response.Status.FORBIDDEN)
+                    .entity(e.getMessage())
                     .build();
             throw new WebApplicationException(response);
         }

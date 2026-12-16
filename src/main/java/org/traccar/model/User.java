@@ -268,9 +268,18 @@ public class User extends ExtendedModel implements UserRestrictions, Disableable
         return null;
     }
 
+    private transient String plainPassword;
+
+    @JsonIgnore
+    @QueryIgnore
+    public String getPlainPassword() {
+        return plainPassword;
+    }
+
     @QueryIgnore
     public void setPassword(String password) {
         if (password != null && !password.isEmpty()) {
+            plainPassword = password;
             Hashing.HashingResult hashingResult = Hashing.createHash(password);
             hashedPassword = hashingResult.getHash();
             salt = hashingResult.getSalt();

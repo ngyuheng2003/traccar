@@ -1757,6 +1757,9 @@ paths:
                 password:
                   type: string
                   format: password
+                code:
+                  type: integer
+                  description: Time-based one-time password for accounts with two-factor authentication enabled
         required: true
       responses:
         '200':
@@ -1766,8 +1769,29 @@ paths:
               schema:
                 $ref: '#/components/schemas/User'
         '401':
-          description: Unauthorized
-          content: {}
+          description: Invalid credentials or a required two-factor authentication code
+          headers:
+            WWW-Authenticate:
+              description: Present with the value TOTP when a two-factor authentication code is required
+              schema:
+                type: string
+                enum:
+                  - TOTP
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AuthErrorResponse'
+              examples:
+                invalidCredentials:
+                  summary: Unknown account or incorrect password
+                  value:
+                    code: AUTH_INVALID_CREDENTIALS
+                    message: Invalid email or password.
+                mfaRequired:
+                  summary: Correct password but no two-factor authentication code
+                  value:
+                    code: MFA_REQUIRED
+                    message: A two-factor authentication code is required.
     delete:
       operationId: deleteSession
       summary: Close the Session
@@ -4178,6 +4202,22 @@ paths:
           content: {}
 components:
   schemas:
+    AuthErrorResponse:
+      type: object
+      required:
+        - code
+        - message
+      properties:
+        code:
+          type: string
+          description: Stable application error code for a supported password-login failure
+          enum:
+            - AUTH_INVALID_CREDENTIALS
+            - MFA_REQUIRED
+        message:
+          type: string
+          minLength: 1
+          description: User-facing message without stack traces or internal exception details
     ShareLink:
       type: object
       properties:

@@ -18,6 +18,12 @@ public final class AuthErrorException extends WebApplicationException {
                 Response.status(Response.Status.UNAUTHORIZED).build());
     }
 
+    public static AuthErrorException mfaRequired() {
+        return new AuthErrorException(
+                new AuthErrorResponse("MFA_REQUIRED", "A two-factor authentication code is required."),
+                Response.status(Response.Status.UNAUTHORIZED).header("WWW-Authenticate", "TOTP").build());
+    }
+
     public AuthErrorResponse getError() {
         return error;
     }

@@ -65,6 +65,34 @@ public class SessionResourceTest {
     }
 
     @Test
+    public void testMissingTotpCode() throws Exception {
+        Config config = mock(Config.class);
+        Storage storage = mock(Storage.class);
+        User user = mock(User.class);
+        when(user.isPasswordValid("correct-password")).thenReturn(true);
+        when(user.getTotpKey()).thenReturn("JBSWY3DPEHPK3PXP");
+        when(storage.getObject(eq(User.class), any(Request.class))).thenReturn(user);
+        LoginService loginService = new LoginService(config, storage, null, null, null);
+        LogAction logger = mock(LogAction.class);
+        HttpServletRequest request = mock(HttpServletRequest.class);
+        SessionResource resource = new SessionResource();
+        inject(resource, "loginService", loginService);
+        inject(resource, "actionLogger", logger);
+        inject(resource, "request", request);
+
+        AuthErrorException exception = assertThrows(AuthErrorException.class,
+                () -> resource.add("user@example.com", "correct-password", null));
+        Response response = new ResourceErrorHandler(config).toResponse(exception);
+
+        assertEquals(401, response.getStatus());
+        assertEquals("TOTP", response.getHeaderString("WWW-Authenticate"));
+        assertEquals(new AuthErrorResponse("MFA_REQUIRED", "A two-factor authentication code is required."),
+                response.getEntity());
+        verify(request, never()).getSession();
+        verify(logger, never()).failedLogin(request);
+    }
+
+    @Test
     public void testSuccessfulLogin() throws Exception {
         Config config = mock(Config.class);
         Storage storage = mock(Storage.class);

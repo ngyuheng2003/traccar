@@ -134,11 +134,7 @@ public class SessionResource extends BaseResource {
         try {
             loginResult = loginService.login(email, password, code);
         } catch (CodeRequiredException e) {
-            Response response = Response
-                    .status(Response.Status.UNAUTHORIZED)
-                    .header("WWW-Authenticate", "TOTP")
-                    .build();
-            throw new WebApplicationException(response);
+            throw AuthErrorException.mfaRequired();
         }
         if (loginResult != null) {
             User user = loginResult.getUser();

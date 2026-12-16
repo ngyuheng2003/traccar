@@ -50,6 +50,20 @@ public class ResourceErrorHandlerTest {
     }
 
     @ParameterizedTest
+    @ValueSource(booleans = {false, true})
+    public void testMfaRequired(boolean showStackTraces) throws Exception {
+        Response response = createHandler(showStackTraces).toResponse(AuthErrorException.mfaRequired());
+
+        assertEquals(401, response.getStatus());
+        assertEquals(MediaType.APPLICATION_JSON_TYPE, response.getMediaType());
+        assertEquals("TOTP", response.getHeaderString("WWW-Authenticate"));
+        ObjectMapper mapper = new ObjectMapper();
+        assertEquals(mapper.readTree("""
+                {"code":"MFA_REQUIRED","message":"A two-factor authentication code is required."}
+                """), mapper.readTree(mapper.writeValueAsString(response.getEntity())));
+    }
+
+    @ParameterizedTest
     @ValueSource(ints = {401, 403})
     public void testUnrelatedWebError(int status) {
         Response response = createHandler(false).toResponse(new WebApplicationException(

@@ -33,9 +33,9 @@ It identifies which components may need modification or retesting, as the shared
 | Impact set                           | Definition                                                   | What it contains for this CR                                 |
 | ------------------------------------ | ------------------------------------------------------------ | ------------------------------------------------------------ |
 | **SIS** (Starting Impact Set)        | Those initial components expected to change directly, before tracing their dependencies. | `SessionResource`, `ResourceErrorHandler`, `openapi.yaml`, and new types needed to represent the structured authentication errors. |
-| **CIS** (Candidate Impact Set)       | Components estimated to need modification or regression testing after dependency analysis, including the SIS. | SIS plus related components such as `LoginService`, `CodeRequiredException`, API registration, stack-trace configuration and frontend login page. |
-| **AIS** (Actual Impact Set)          | Components confirmed to be affected after implementation and verification. | It would include the components actually modified or confirmed when this CR is implemented. |
-| **FPIS** (False Positive Impact Set) | Components included as candidates but later confirmed to be unaffected by the change. | Possible candidates include background notification code found through historical co-change with the shared error handler |
+| **CIS** (Candidate Impact Set)       | The SIS plus components that depend on its classes, configuration or response contract and may therefore need modification or regression testing. | SIS plus `ApiResourceConfig`, `LoginPage.jsx`, `WebServer`, `McpApiInvoker` and the OpenAPI reader `McpToolRegistry`. |
+| **AIS** (Actual Impact Set)          | Components confirmed to be affected after implementation and verification. Before implementation, an expected AIS can be estimated. | **Expected** changes: modify `ResourceErrorHandler`, `SessionResource` and `openapi.yaml`; create `AuthErrorException`, `AuthErrorResponse`, `ResourceErrorHandlerTest` and `SessionResourceTest`.|
+| **FPIS** (False Positive Impact Set) | Components investigated as candidates but then found not to be affected within this CR's scope. | `McpToolRegistry` is a likely false positive because it reads OpenAPI GET tool definitions rather than POST response schemas. Background notification code is another likely false positive investigated through historical co-change. |
 | **DIS** (Discovered Impact Set)      | Affected components missed by the original CIS and discovered during later implementation or verification. | Possible examples are external API clients or deployment middleware that depend on the old error text and were absent from the original estimate. |
 
 ### A4. Traceability versus dependency analysis
@@ -79,19 +79,19 @@ The following components form my initial Starting Impact Set. They are expected 
 I compile four existing classes: 
 
 - `ResourceErrorHandler`
-- ``SessionResource`
+- `SessionResource`
 - `ApiResourceConfig` 
 - `SecurityRequestFilter`
 
 After compilation, I use `jdeps` to inspect their class dependencies.
 
-![](C:\Users\passi\AppData\Roaming\Typora\typora-user-images\image-20261210180744054.png)
+![jdeps class dependency output](https://raw.githubusercontent.com/ngyuheng2003/traccar/assignment_wang_yingqi/docs/impact-analysis/23050522/01-jdeps-result.png)
 
 The output shows that `ApiResourceConfig` depends on `ResourceErrorHandler`. Reading the source confirms that it registers the error handler. This identifies a component that depends directly on a SIS item.
 
 Also, the output shows that `ResourceErrorHandler` depends on `Config` and `Keys`, while `SessionResource` depends on `CodeRequiredException`, `LoginService` and `LogAction`. 
 
-These results guide further source inspection and help identify regression test candidates for configuration, TOTP handling, authentication and failed-login logging. But `jdeps` reports class references, so it can include references used by other methods outside this CR. 
+The first relationship is an outward-impact candidate: `ApiResourceConfig` depends on the changed mapper. The other relationships point in the opposite direction: they identify components used by the SIS. 
 
 #### Tool 2: Git history and co-change analysis
 
@@ -101,7 +101,7 @@ I select `ResourceErrorHandler.java` for Git history analysis as it is part of m
 
 `git log --oneline -10 -- src/main/java/org/traccar/api/ResourceErrorHandler.java`
 
-![image-20261210183358103](C:\Users\passi\AppData\Roaming\Typora\typora-user-images\image-20261210183358103.png)
+![ResourceErrorHandler commit history](https://raw.githubusercontent.com/ngyuheng2003/traccar/assignment_wang_yingqi/docs/impact-analysis/23050522/02-relevant-commits.png)
 
 I selected `6e8f85734 Add option to disable API stack traces` because its title relates to API stack traces, which directly relates to the requirement to hide internal details. I also selected `e79703ce3 Add notificator async methods` to investigate why an asynchronous notification change required changes to the shared error handler.
 
@@ -113,13 +113,13 @@ The file list shows that `ResourceErrorHandler.java` and `Keys.java` changed tog
 
 `git show 6e8f85734`
 
-![image-20261210183542384](C:\Users\passi\AppData\Roaming\Typora\typora-user-images\image-20261210183542384.png)
+![Files changed in commit 6e8f85734](https://raw.githubusercontent.com/ngyuheng2003/traccar/assignment_wang_yingqi/docs/impact-analysis/23050522/03-cochange-6e8f85734.png)
 
 `Keys.java` introduced `WEB_SHOW_STACK_TRACES`. `ResourceErrorHandler` reads this setting to choose between a stack trace and an exception message. This confirms a configuration dependency.
 
-![image-20261210183830914](C:\Users\passi\AppData\Roaming\Typora\typora-user-images\image-20261210183830914.png)
+![Stack-trace configuration changes](https://raw.githubusercontent.com/ngyuheng2003/traccar/assignment_wang_yingqi/docs/impact-analysis/23050522/04-cochange-6e8f85734.png)
 
-For my CR, supported authentication errors must return safe JSON whether this setting is true or false. I therefore include `Keys.java` as a retest-only candidate. No change to the configuration definition is currently expected.
+For my CR, supported authentication errors must return safe JSON whether this setting is true or false. I therefore test the mapper under both setting values.
 
 **3. Inspect the asynchronous-error co-change**
 
@@ -127,7 +127,7 @@ For my CR, supported authentication errors must return safe JSON whether this se
 git show --name-only e79703ce3
 ```
 
-![image-20261210183927962](C:\Users\passi\AppData\Roaming\Typora\typora-user-images\image-20261210183927962.png)
+![Files changed in commit e79703ce3](https://raw.githubusercontent.com/ngyuheng2003/traccar/assignment_wang_yingqi/docs/impact-analysis/23050522/05-cochange-e79703ce3.png)
 
 This commit changed `ResourceErrorHandler` together with `NotificationResource`, `NotificationManager` and `Notificator`. I checked the mapper diff:
 
@@ -135,13 +135,12 @@ This commit changed `ResourceErrorHandler` together with `NotificationResource`,
 git show e79703ce3 -- src/main/java/org/traccar/api/ResourceErrorHandler.java
 ```
 
-![image-20261210183952002](C:\Users\passi\AppData\Roaming\Typora\typora-user-images\image-20261210183952002.png)
+![Exception-unwrapping changes](https://raw.githubusercontent.com/ngyuheng2003/traccar/assignment_wang_yingqi/docs/impact-analysis/23050522/06-cochange-e79703ce3.png)
 
 The diff added exception unwrapping for `CompletionException` and `ExecutionException`. This allows the mapper to inspect the original exception inside a wrapper.
 
 For my CR, unwrapping must remain in place before identifying a supported authentication error. Regression tests should cover wrapped authentication errors and preserve existing handling of unrelated wrapped exceptions.
 
-The notification files are candidates for further inspection. Co-change alone does not prove that they need modification.
 
 #### Tool 3: Source search with `git grep`
 
@@ -153,7 +152,11 @@ Commands:
 
 `git grep -n -F "ResourceErrorHandler.class" -- src/main/java`
 
-![image-20261210183145057](C:\Users\passi\AppData\Roaming\Typora\typora-user-images\image-20261210183145057.png)
+Additional search for consumers of the API specification:
+
+`git grep -n -F "openapi.yaml" -- src/main/java/org/traccar/web`
+
+![Source search for API configuration and mapper registration](https://raw.githubusercontent.com/ngyuheng2003/traccar/assignment_wang_yingqi/docs/impact-analysis/23050522/07-git-grep.png)
 
 The first search found calls to `ApiResourceConfig.create()` in `WebServer.java:184` and `McpApiInvoker.java:48`. The second found `ResourceErrorHandler.class` in `ApiResourceConfig.java:37`. Reading the surrounding code confirms that `ApiResourceConfig` registers the error handler.
 
@@ -161,29 +164,31 @@ This identifies a two-level dependency path from the SIS outward: `ResourceError
 
 These components are regression-test candidates because they use the configuration containing the shared mapper. 
 
+The additional search identifies `McpToolRegistry`, which loads `openapi.yaml`. This makes it a level-1 data/configuration candidate from the SIS specification; B4 checks whether it actually consumes the changed part of that file. Separately, `LoginPage.jsx` consumes `POST /api/session` and checks HTTP 401 and `WWW-Authenticate: TOTP`, so it is a level-1 response-contract dependent even though it does not import a Java class.
+
 ### B3. Build the CIS with ripple levels
 
-| Component                                 | Dependency type                                    | Ripple level | How found                                                    | Action |
-| ----------------------------------------- | -------------------------------------------------- | ------------ | ------------------------------------------------------------ | ------ |
-| `api/ResourceErrorHandler.java`           | -                                                  | 0            | Inspected how exceptions become HTTP responses               | Modify |
-| `api/resource/SessionResource.java`       | -                                                  | 0            | Traced the invalid-credentials and TOTP branches in `POST /api/session` | Modify |
-| `api/AuthErrorException.java`             | Exception                                          | 0            | Compared the two error branches and proposed a dedicated exception carrying the error code and safe message | Create |
-| `api/AuthErrorResponse.java`              | Data                                               | 0            | Derived from the required JSON fields: `code` and `message`  | Create |
-| `/session` POST of `openapi.yaml`         | API contract                                       | 0            | Inspected the current 401 response definition                | Modify |
-| `api/ApiResourceConfig.java`              | Configuration / registration: registers the mapper | 1            | `jdeps`, `git grep` and source inspection                    | Retest |
-| `config/Config.java`                      | Configuration: supplies the mapper's setting       | 1            | `jdeps` and the mapper constructor                           | Retest |
-| `config/Keys.java`                        | Configuration: defines `WEB_SHOW_STACK_TRACES`     | 1            | `jdeps` and commit `6e8f85734`                               | Retest |
-| `api/security/CodeRequiredException.java` | Exception flow: caught by the session endpoint     | 1            | `jdeps` and the TOTP catch block                             | Retest |
-| `api/security/LoginService.java`          | Call: used by the session endpoint                 | 1            | `jdeps` and `SessionResource.add()`                          | Retest |
-| `helper/LogAction.java`                   | Call: records failed login attempts                | 1            | `jdeps` and the invalid-credentials branch                   | Retest |
-| `traccar-web/src/login/LoginPage.jsx`     | Data: consumes the login response                  | 1            | Inspected the pinned frontend source; it checks HTTP 401 and the TOTP header | Retest |
-| `database/NotificationManager.java`       | Co-change                                          | 1            | Changed together in commit `e79703ce3`                       | Retest |
-| `web/WebServer.java`                      | Call: creates the API configuration                | 2            | `git grep` and the call to `ApiResourceConfig.create()`      | Retest |
-| `web/McpApiInvoker.java`                  | Call: creates the same API configuration           | 2            | `git grep` and source inspection                             | Retest |
+Each level follows a component that **depends on an earlier component**, rather than a component that the SIS calls. Level 0 contains the five SIS components; levels 1 and 2 contain their candidate dependents.
+
+| Component | Dependency | Ripple level | How found | Action |
+| --- | --- | --- | --- | --- |
+| `api/ResourceErrorHandler.java` | SIS: converts exceptions into responses | 0 | Inspected `toResponse()` | Modify |
+| `api/resource/SessionResource.java` | SIS: signals the two supported login failures | 0 | Inspected `POST /api/session` | Modify |
+| `api/AuthErrorException.java` | SIS: proposed typed authentication failure | 0 | Proposed after comparing the two 401 branches | Create |
+| `api/AuthErrorResponse.java` | SIS: proposed JSON response model | 0 | Derived from the required `code` and `message` fields | Create |
+| `/session` POST of `openapi.yaml` | SIS: defines the public login-response contract | 0 | Inspected the existing 401 documentation | Modify |
+| `api/ApiResourceConfig.java` | Registers `ResourceErrorHandler` | 1 | `jdeps`, `git grep` and source inspection | Retest mapper registration and response mapping |
+| `traccar-web/src/login/LoginPage.jsx` | Consumes the response from `SessionResource` | 1 | Inspected the login request and its 401/TOTP handling | Retest login and challenge handling |
+| `web/McpToolRegistry.java` | Reads the SIS API specification | 1 | Searched for `getResourceAsStream("openapi.yaml")` | Inspect whether changed schemas are consumed; refine in B4 |
+| `web/WebServer.java` | Calls level-1 `ApiResourceConfig.create()` to serve the API | 2 | `git grep` and source inspection | Retest the HTTP API response path |
+| `web/McpApiInvoker.java` | Calls level-1 `ApiResourceConfig.create()` for its internal Jersey handler | 2 | `git grep` and source inspection | Check compatibility of the shared mapper on existing GET error paths |
 
 **Ripple Graph**
 
-![image-20261210235356614](C:\Users\passi\AppData\Roaming\Typora\typora-user-images\image-20261210235356614.png)
+Arrows below mean outward impact tracing: the component on the right depends on the component on the left.
+
+![Authentication error response ripple graph](https://raw.githubusercontent.com/ngyuheng2003/traccar/assignment_wang_yingqi/docs/impact-analysis/23050522/08-ripple-graph.png)
+
 
 ### B4. Check the estimate
 
@@ -198,11 +203,19 @@ These components are regression-test candidates because they use the configurati
 
 Manual trace confirms the registration and call relationships identified in B2: <u>A change to the mapper can affect error responses served through this API configuration.</u> 
 
+**Likely false positive: `McpToolRegistry`**
+
+`McpToolRegistry` reads `openapi.yaml`, so it is a candidate dependent of the SIS. However, its constructor selects GET operations marked `x-mcp`, and `parseTool()` reads their input parameters. This CR changes the POST `/session` response documentation and introduces a response schema, neither of which is consumed by that logic. No source modification or dedicated tool-definition regression test is expected for this scoped change, so it is removed from the active retest estimate.
+
+**Scope of the `McpApiInvoker` check**
+
+`McpApiInvoker` constructs its Jersey handler through `ApiResourceConfig`, but currently issues GET requests. It does not call the modified password-login POST. The proposed check concerns preservation of unrelated errors through the shared mapper, not a claim that MCP consumes the new login JSON.
+
 **Likely false positive: `NotificationManager`**
 
-`NotificationManager` entered the CIS because it changed together with the mapper in commit `e79703ce3`. But after I read`database/NotificationManager.java`  from Line 138 to Line 149 that shows it sends background notifications through `sendAsync()` and logs failures through `exceptionally(...)`.
+`NotificationManager` was investigated because it changed together with the mapper in commit `e79703ce3`. This was a historical lead, not evidence that it depends on the SIS. Source inspection around `sendAsync()` shows that it logs background notification failures through `exceptionally(...)`.
 
-This code does not consume the password-login response. With the existing handling of unrelated exceptions preserved, no modification or dedicated regression test is currently expected for this component. So I treat it as a likely false positive and remove it from the active retest estimate. 
+This code does not consume the password-login response. With the existing handling of unrelated exceptions preserved, no modification or dedicated regression test is currently expected for this component. I therefore treat it as a likely false positive from historical exploration and do not assign it an outward ripple level.
 
 **Possible DIS**
 
@@ -213,10 +226,13 @@ This code does not consume the password-login response. With the existing handli
 
 **Estimated change size**
 
-- **Modify or create: 5 components.**
+- **Modify or create: 5 production/specification components.**
   - <u>Modify</u> `ResourceErrorHandler`, `SessionResource` and `openapi.yaml`
   - <u>Create</u> the proposed `AuthErrorException` and `AuthErrorResponse`.
-- **Retest only: 9 components.** `ApiResourceConfig`, `Config`, `Keys`, `CodeRequiredException`, `LoginService`, `LogAction`, `LoginPage.jsx`, `WebServer` and `McpApiInvoker`.
+- **Create 2 focused test classes:** `ResourceErrorHandlerTest` and `SessionResourceTest`, covering the response contract and login branch behavior.
+- **Active dependent components to check: 4.** `ApiResourceConfig`, `LoginPage.jsx`, `WebServer` and `McpApiInvoker`.
+- **Candidate excluded after inspection:** `McpToolRegistry`, because it does not consume the changed POST response definition. `NotificationManager` is also excluded as a historical co-change lead without a relevant dependent relationship.
+- **Supporting regression conditions:** both stack-trace setting values, existing login/TOTP decisions and logging interactions. These checks use `Config`, `Keys`, `LoginService`, `CodeRequiredException` and `LogAction`; those providers are not counted as outward-dependent components.
 
 **Risk: Medium**
 
@@ -228,7 +244,7 @@ An incorrect implementation could change unrelated error responses or remove the
 
 - **`jdeps`**
   - **Strength:** Identifies class dependencies, such as `ApiResourceConfig` referencing `ResourceErrorHandler`.
-  - **Limitation:** Reports class-level references rather than method-level behavior, so results may include dependencies outside this CR.
+  - **Limitation:** Reports class-level references rather than method-level behavior. The direction must be checked: dependencies used by the SIS are not automatically dependents affected by changing the SIS. It also cannot directly identify a JavaScript client consuming a Java endpoint's response.
 
 - **Co-change analysis by Git history**
   - **Strength:** Explains earlier changes, including the stack-trace setting and exception unwrapping.

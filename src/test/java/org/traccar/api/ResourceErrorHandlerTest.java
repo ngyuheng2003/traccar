@@ -6,6 +6,8 @@ import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.ValueSource;
 import org.traccar.config.Config;
 import org.traccar.config.Keys;
+import org.traccar.helper.PasswordPolicy;
+import org.traccar.helper.PasswordPolicyException;
 
 import jakarta.ws.rs.WebApplicationException;
 import jakarta.ws.rs.core.MediaType;
@@ -14,6 +16,8 @@ import java.util.concurrent.CompletionException;
 import java.util.concurrent.ExecutionException;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
@@ -72,6 +76,40 @@ public class ResourceErrorHandlerTest {
         assertEquals(status, response.getStatus());
         assertEquals("preserved", response.getHeaderString("X-Test"));
         assertEquals("Existing error", response.getEntity());
+    }
+
+    @ParameterizedTest
+    @ValueSource(booleans = {false, true})
+    public void testPasswordPolicyError(boolean showStackTraces) throws Exception {
+        PasswordPolicyException exception = assertThrows(PasswordPolicyException.class,
+                () -> PasswordPolicy.validate("weak"));
+        Response response = createHandler(showStackTraces).toResponse(exception);
+
+        assertEquals(400, response.getStatus());
+        assertEquals(MediaType.APPLICATION_JSON_TYPE, response.getMediaType());
+        assertNull(response.getHeaderString("WWW-Authenticate"));
+        ObjectMapper mapper = new ObjectMapper();
+        assertEquals(mapper.readTree("""
+                {"code":"INVALID_PASSWORD_FORMAT","message":"Password must be at least 8 characters and contain a digit"}
+                """), mapper.readTree(mapper.writeValueAsString(response.getEntity())));
+    }
+
+    @Test
+    public void testWrappedPasswordPolicyError() {
+        Response response = createHandler(true).toResponse(
+                new CompletionException(new ExecutionException(new PasswordPolicyException())));
+
+        assertEquals(400, response.getStatus());
+        assertEquals(MediaType.APPLICATION_JSON_TYPE, response.getMediaType());
+        assertEquals(new AuthErrorResponse("INVALID_PASSWORD_FORMAT", PasswordPolicy.MESSAGE), response.getEntity());
+    }
+
+    @Test
+    public void testUnrelatedErrorWithPasswordPolicyMessage() {
+        Response response = createHandler(false).toResponse(new IllegalArgumentException(PasswordPolicy.MESSAGE));
+
+        assertEquals(400, response.getStatus());
+        assertEquals(PasswordPolicy.MESSAGE, response.getEntity());
     }
 
     @ParameterizedTest

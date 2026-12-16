@@ -17,6 +17,7 @@ package org.traccar.api;
 
 import org.traccar.config.Config;
 import org.traccar.config.Keys;
+import org.traccar.helper.PasswordPolicyException;
 
 import jakarta.inject.Inject;
 import jakarta.ws.rs.WebApplicationException;
@@ -52,6 +53,13 @@ public class ResourceErrorHandler implements ExceptionMapper<Exception> {
             return Response.fromResponse(authException.getResponse())
                     .type(MediaType.APPLICATION_JSON_TYPE)
                     .entity(authException.getError())
+                    .build();
+        }
+
+        if (throwable instanceof PasswordPolicyException policyException) {
+            return Response.status(Response.Status.BAD_REQUEST)
+                    .type(MediaType.APPLICATION_JSON_TYPE)
+                    .entity(new AuthErrorResponse("INVALID_PASSWORD_FORMAT", policyException.getMessage()))
                     .build();
         }
 

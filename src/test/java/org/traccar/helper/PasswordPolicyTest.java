@@ -36,7 +36,7 @@ public class PasswordPolicyTest {
 
     @Test
     public void testValidateThrowsWithMessage() {
-        var exception = assertThrows(IllegalArgumentException.class, () -> PasswordPolicy.validate("weak"));
+        var exception = assertThrows(PasswordPolicyException.class, () -> PasswordPolicy.validate("weak"));
         assertEquals(PasswordPolicy.MESSAGE, exception.getMessage());
     }
 

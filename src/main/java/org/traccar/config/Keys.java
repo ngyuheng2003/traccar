@@ -2274,6 +2274,10 @@ public final class Keys {
             "web.sameSiteCookie",
             List.of(KeyType.CONFIG));
 
+    public static final ConfigKey<Boolean> WEB_SESSION_COOKIE_FORCE_SECURE = new BooleanConfigKey(
+            "web.sessionCookieForceSecure",
+            List.of(KeyType.CONFIG));        
+
     /**
      * Enables persisting Jetty sessions to the database.
      */

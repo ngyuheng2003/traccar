@@ -16,7 +16,7 @@
  */
 package org.traccar.helper;
 
-import org.apache.commons.lang3.StringUtils;
+import com.google.common.net.InetAddresses;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.traccar.model.Action;
@@ -43,11 +43,19 @@ public final class LogAction {
     private static final DateTimeFormatter DATE_FORMAT = DateTimeFormatter
             .ofPattern("yyyy-MM-dd HH:mm").withZone(ZoneId.systemDefault());
 
+    public enum LoginContext {
+        UNSPECIFIED, FORM
+    }
+
+    private static final int MAX_ADDRESS_LENGTH = 48;
+
     private final Storage storage;
+    private final LoginFailureMonitor failureMonitor;
 
     @Inject
-    public LogAction(Storage storage) {
+    public LogAction(Storage storage, LoginFailureMonitor failureMonitor) {
         this.storage = storage;
+        this.failureMonitor = failureMonitor;
     }
 
     private static final String ACTION_CREATE = "create";
@@ -106,14 +114,42 @@ public final class LogAction {
     }
 
     public void failedLogin(HttpServletRequest request) {
+        failedLogin(request, LoginContext.UNSPECIFIED);
+    }
+
+    public void failedLogin(HttpServletRequest request, LoginContext context) {
+        String address = auditAddress(WebHelper.retrieveRemoteAddress(request));
+        boolean form = context == LoginContext.FORM;
+        boolean warn = form && failureMonitor.recordFailure(address);
+
         Action action = new Action();
-        action.setAddress(WebHelper.retrieveRemoteAddress(request));
+        action.setAddress(address);
         action.setActionType(ACTION_DENIED);
+        if (form) {
+            action.set("eventCategory", "authentication");
+            action.set("authMethod", "form");
+            action.set("outcome", "login_rejected");
+        }
         storeAction(action);
 
-        LOGGER.info(String.format(
-                "login failed from: %s",
-                StringUtils.isEmpty(action.getAddress()) ? "unknown" : action.getAddress()));
+        LOGGER.info("login failed from: {}", address != null ? address : "unknown");
+        if (warn) {
+            LOGGER.warn("Repeated login failures: eventCategory=authentication authMethod=form "
+                    + "count={} windowSeconds={} address={}",
+                    LoginFailureMonitor.THRESHOLD, LoginFailureMonitor.WINDOW_SECONDS, address);
+        }
+    }
+
+    private static String auditAddress(String address) {
+        // The resolver can return a raw proxy header. Accept only bounded IP literals, without scope IDs.
+        if (address == null || address.length() > MAX_ADDRESS_LENGTH || address.contains("%")) {
+            return null;
+        }
+        String value = address.trim();
+        if (!InetAddresses.isInetAddress(value)) {
+            return null;
+        }
+        return InetAddresses.toAddrString(InetAddresses.forString(value));
     }
 
     public void resetAccumulators(HttpServletRequest request, long userId, long deviceId) {

@@ -61,7 +61,7 @@ public class SessionResourceTest {
 
         assertEquals(401, response.getStatus());
         assertEquals(new AuthErrorResponse("AUTH_INVALID_CREDENTIALS", "Invalid email or password."), response.getEntity());
-        verify(logger).failedLogin(request);
+        verify(logger).failedLogin(request, LogAction.LoginContext.FORM);
     }
 
     @Test
@@ -89,7 +89,7 @@ public class SessionResourceTest {
         assertEquals(new AuthErrorResponse("MFA_REQUIRED", "A two-factor authentication code is required."),
                 response.getEntity());
         verify(request, never()).getSession();
-        verify(logger, never()).failedLogin(request);
+        verify(logger, never()).failedLogin(request, LogAction.LoginContext.FORM);
     }
 
     @Test
@@ -115,7 +115,7 @@ public class SessionResourceTest {
         verify(session).invalidate();
         verify(session).setAttribute(SessionHelper.USER_ID_KEY, 42L);
         verify(logger).login(request, 42L);
-        verify(logger, never()).failedLogin(request);
+        verify(logger, never()).failedLogin(request, LogAction.LoginContext.FORM);
     }
 
 }

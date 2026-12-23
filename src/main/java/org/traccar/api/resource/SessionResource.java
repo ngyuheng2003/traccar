@@ -144,7 +144,7 @@ public class SessionResource extends BaseResource {
             SessionHelper.userLogin(actionLogger, request, user, null, null);
             return user;
         } else {
-            actionLogger.failedLogin(request);
+            actionLogger.failedLogin(request, LogAction.LoginContext.FORM);
             throw new WebApplicationException(Response.status(Response.Status.UNAUTHORIZED).build());
         }
     }

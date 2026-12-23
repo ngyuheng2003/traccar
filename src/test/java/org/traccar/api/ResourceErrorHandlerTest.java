@@ -63,7 +63,7 @@ public class ResourceErrorHandlerTest {
         assertEquals("TOTP", response.getHeaderString("WWW-Authenticate"));
         ObjectMapper mapper = new ObjectMapper();
         assertEquals(mapper.readTree("""
-                {"code":"MFA_REQUIRED","message":"A two-factor authentication code is required."}
+                {"code":"AUTH_MFA_REQUIRED","message":"A two-factor authentication code is required."}
                 """), mapper.readTree(mapper.writeValueAsString(response.getEntity())));
     }
 

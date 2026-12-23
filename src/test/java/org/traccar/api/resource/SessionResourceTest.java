@@ -27,6 +27,7 @@ import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.verifyNoMoreInteractions;
 import static org.mockito.Mockito.when;
 
 public class SessionResourceTest {
@@ -62,6 +63,7 @@ public class SessionResourceTest {
         assertEquals(401, response.getStatus());
         assertEquals(new AuthErrorResponse("AUTH_INVALID_CREDENTIALS", "Invalid email or password."), response.getEntity());
         verify(logger).failedLogin(request, LogAction.LoginContext.FORM);
+        verifyNoMoreInteractions(logger);
     }
 
     @Test
@@ -86,7 +88,7 @@ public class SessionResourceTest {
 
         assertEquals(401, response.getStatus());
         assertEquals("TOTP", response.getHeaderString("WWW-Authenticate"));
-        assertEquals(new AuthErrorResponse("MFA_REQUIRED", "A two-factor authentication code is required."),
+        assertEquals(new AuthErrorResponse("AUTH_MFA_REQUIRED", "A two-factor authentication code is required."),
                 response.getEntity());
         verify(request, never()).getSession();
         verify(logger, never()).failedLogin(request, LogAction.LoginContext.FORM);

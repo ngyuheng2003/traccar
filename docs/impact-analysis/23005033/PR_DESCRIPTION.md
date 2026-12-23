@@ -58,7 +58,7 @@ In the **IEEE 1219** maintenance process, impact analysis takes place in the **A
 - `User` is used by **61** classes. Most of them use only the name, email or permissions, not the password, so this result is too broad and needed to be narrowed down.
 - `BaseObjectResource` is extended by 4 classes, and 10 more resources extend those (groups, geofences, drivers and others). Changing `update()` therefore affects **14** classes, which all need retesting.
 - `UserResource` and `PasswordResource` have **0** dependents, because the web framework calls them at run time, not other Java code.
-- `Hashing` is used only by `User`, and `ResourceErrorHandler` only by `ApiResourceConfig`.
+- `Hashing` is used only by `User`, and `ResourceErrorHandler` only by `ApiResourceConfig`. `Hashing` is called by S1 rather than depending on it, so it is not part of the impact set.
 
 #### Tool 2: `git grep` (data dependency)
 
@@ -101,7 +101,6 @@ Prompts I used (exact text):
 | Component | Dependency type | Ripple level | How found | Action |
 |---|---|---|---|---|
 | S1–S5 (see B1) | – | 0 (SIS) | Keyword search, UI tracing | **Modify** |
-| `Hashing` – `helper/Hashing.java` | call | 1 | jdeps | Retest |
 | `User.isPasswordValid()` – `model/User.java:306` | data | 1 | git grep | Retest |
 | `PermissionsService` – `api/security/PermissionsService.java:180` | call | 1 | AI, checked in code | Retest |
 | `ResourceErrorHandler` – `api/ResourceErrorHandler.java:44` | call | 1 | AI, checked with jdeps | Retest |
@@ -118,6 +117,8 @@ Prompts I used (exact text):
 | `en.json` – `traccar-web/src/resources/l10n/` | configuration | 2 | git grep | **Modify** |
 | 10 resources extending `ExtendedObjectResource` / `SimpleObjectResource` (`GroupResource`, `GeofenceResource`, `DriverResource`, …) | inheritance | 2 | jdeps | Retest |
 | `McpToolRegistry` – `web/McpToolRegistry.java:44` (reads `openapi.yaml`) | configuration | 2 | AI, checked with git grep | Retest |
+
+**Note (after review):** `Hashing` (`helper/Hashing.java`) was removed from this table. S1 calls it, but `Hashing` does not depend on S1, and the change does not alter how it is called, so it cannot be affected.
 
 #### Ripple graph
 
@@ -142,7 +143,7 @@ Prompts I used (exact text):
 
 **Size of the change:**
 - **Modify: 11 components**: S1–S5, `RegisterPage.jsx`, `UserPage.jsx`, `ResetPasswordPage.jsx`, `simple/index.html`, `openapi.yaml`, `en.json`.
-- **Retest only: 12 components**: `Hashing`, `User.isPasswordValid()`, `PermissionsService`, `ResourceErrorHandler`, `LoginService`, `SessionResource`, the web error message, the 3 subclasses of `BaseObjectResource`, the 10 resources below them (one group), LDAP/OpenID/Share, the email notification classes, `McpToolRegistry`.
+- **Retest only: 11 components**: `User.isPasswordValid()`, `PermissionsService`, `ResourceErrorHandler`, `LoginService`, `SessionResource`, the web error message, the 3 subclasses of `BaseObjectResource`, the 10 resources below them (one group), LDAP/OpenID/Share, the email notification classes, `McpToolRegistry`.
 
 **Risk: Medium.** The change affects how users get into their accounts, and a mistake in the shared `BaseObjectResource.update()` would affect 14 other classes. The risk is not high because login itself is not changed, so existing users can still log in.
 

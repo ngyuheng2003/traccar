@@ -16,6 +16,7 @@
 package org.traccar.api.resource;
 
 import com.nimbusds.oauth2.sdk.ParseException;
+import org.traccar.api.AuthErrorException;
 import org.traccar.api.BaseResource;
 import org.traccar.api.security.CodeRequiredException;
 import org.traccar.api.security.LoginResult;
@@ -133,19 +134,15 @@ public class SessionResource extends BaseResource {
         try {
             loginResult = loginService.login(email, password, code);
         } catch (CodeRequiredException e) {
-            Response response = Response
-                    .status(Response.Status.UNAUTHORIZED)
-                    .header("WWW-Authenticate", "TOTP")
-                    .build();
-            throw new WebApplicationException(response);
+            throw AuthErrorException.mfaRequired();
         }
         if (loginResult != null) {
             User user = loginResult.getUser();
             SessionHelper.userLogin(actionLogger, request, user, null, null);
             return user;
         } else {
-            actionLogger.failedLogin(request);
-            throw new WebApplicationException(Response.status(Response.Status.UNAUTHORIZED).build());
+            actionLogger.failedLogin(request, LogAction.LoginContext.FORM);
+            throw AuthErrorException.invalidCredentials();
         }
     }
 

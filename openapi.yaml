@@ -1156,6 +1156,8 @@ paths:
         '200':
           description: OK
           content: {}
+        '400':
+          $ref: '#/components/responses/PasswordPolicyBadRequest'
         '404':
           description: User not found
           content: {}
@@ -1757,6 +1759,9 @@ paths:
                 password:
                   type: string
                   format: password
+                code:
+                  type: integer
+                  description: Time-based one-time password for accounts with two-factor authentication enabled
         required: true
       responses:
         '200':
@@ -1766,8 +1771,29 @@ paths:
               schema:
                 $ref: '#/components/schemas/User'
         '401':
-          description: Unauthorized
-          content: {}
+          description: Invalid credentials or a required two-factor authentication code
+          headers:
+            WWW-Authenticate:
+              description: Present with the value TOTP when a two-factor authentication code is required
+              schema:
+                type: string
+                enum:
+                  - TOTP
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AuthErrorResponse'
+              examples:
+                invalidCredentials:
+                  summary: Unknown account or incorrect password
+                  value:
+                    code: AUTH_INVALID_CREDENTIALS
+                    message: Invalid email or password.
+                mfaRequired:
+                  summary: Correct password but no two-factor authentication code
+                  value:
+                    code: AUTH_MFA_REQUIRED
+                    message: A two-factor authentication code is required.
     delete:
       operationId: deleteSession
       summary: Close the Session
@@ -1953,8 +1979,7 @@ paths:
           description: Unauthorized
           content: {}
         '400':
-          description: Bad request
-          content: {}
+          $ref: '#/components/responses/PasswordPolicyBadRequest'
   /users/totp:
     post:
       operationId: postUsersTotp
@@ -2025,8 +2050,7 @@ paths:
           description: Unauthorized
           content: {}
         '400':
-          description: Bad request
-          content: {}
+          $ref: '#/components/responses/PasswordPolicyBadRequest'
     delete:
       operationId: deleteUsersId
       summary: Delete a User
@@ -4177,7 +4201,34 @@ paths:
           description: Unauthorized
           content: {}
 components:
+  responses:
+    PasswordPolicyBadRequest:
+      description: Bad request. Password-policy violations return the JSON error below.
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/AuthErrorResponse'
+          example:
+            code: INVALID_PASSWORD_FORMAT
+            message: Password must be at least 8 characters and contain a digit
   schemas:
+    AuthErrorResponse:
+      type: object
+      required:
+        - code
+        - message
+      properties:
+        code:
+          type: string
+          description: Stable application error code for a supported authentication or password-policy error
+          enum:
+            - AUTH_INVALID_CREDENTIALS
+            - AUTH_MFA_REQUIRED
+            - INVALID_PASSWORD_FORMAT
+        message:
+          type: string
+          minLength: 1
+          description: User-facing message without stack traces or internal exception details
     ShareLink:
       type: object
       properties:

@@ -1737,6 +1737,22 @@ paths:
         '404':
           description: Not found
           content: {}
+        '429':
+          description: Too Many Requests
+          headers:
+            Retry-After:
+              description: Seconds to wait before retrying
+              schema:
+                type: integer
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  message:
+                    type: string
+                  retryAfter:
+                    type: integer
     post:
       operationId: postSession
       summary: Create a new Session
@@ -1768,6 +1784,22 @@ paths:
         '401':
           description: Unauthorized
           content: {}
+        '429':
+          description: Too Many Requests
+          headers:
+            Retry-After:
+              description: Seconds to wait before retrying
+              schema:
+                type: integer
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  message:
+                    type: string
+                  retryAfter:
+                    type: integer
     delete:
       operationId: deleteSession
       summary: Close the Session
@@ -1780,6 +1812,22 @@ paths:
         '401':
           description: Unauthorized
           content: {}
+        '429':
+          description: Too Many Requests
+          headers:
+            Retry-After:
+              description: Seconds to wait before retrying
+              schema:
+                type: integer
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  message:
+                    type: string
+                  retryAfter:
+                    type: integer
   /session/{id}:
     get:
       operationId: getSessionId
@@ -1835,6 +1883,22 @@ paths:
         '400':
           description: Bad request
           content: {}
+        '429':
+          description: Too Many Requests
+          headers:
+            Retry-After:
+              description: Seconds to wait before retrying
+              schema:
+                type: integer
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  message:
+                    type: string
+                  retryAfter:
+                    type: integer
   /session/token/revoke:
     post:
       operationId: postSessionTokenRevoke

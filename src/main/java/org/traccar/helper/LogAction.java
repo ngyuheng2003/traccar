@@ -60,6 +60,7 @@ public final class LogAction {
     private static final String ACTION_LOGIN = "login";
     private static final String ACTION_LOGOUT = "logout";
     private static final String ACTION_DENIED = "denied";
+    private static final String ACTION_RATE_LIMITED = "rateLimited";
 
     private static final String ACTION_ACCUMULATORS = "accumulators";
     private static final String ACTION_COMMAND = "command";
@@ -114,6 +115,18 @@ public final class LogAction {
         LOGGER.info(String.format(
                 "login failed from: %s",
                 StringUtils.isEmpty(action.getAddress()) ? "unknown" : action.getAddress()));
+    }
+
+    public void rateLimited(HttpServletRequest request, String path) {
+        Action action = new Action();
+        action.setAddress(WebHelper.retrieveRemoteAddress(request));
+        action.setActionType(ACTION_RATE_LIMITED);
+        action.set("path", path);
+        storeAction(action);
+
+        LOGGER.warn(String.format(
+                "rate limit exceeded from: %s on /%s",
+                StringUtils.isEmpty(action.getAddress()) ? "unknown" : action.getAddress(), path));
     }
 
     public void resetAccumulators(HttpServletRequest request, long userId, long deviceId) {

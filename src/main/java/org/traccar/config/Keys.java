@@ -1023,6 +1023,48 @@ public final class Keys {
             "max-age=3600,public");
 
     /**
+     * Add browser security headers to all web responses. Set to false to disable all of them.
+     */
+    public static final ConfigKey<Boolean> WEB_SECURITY_HEADERS = new BooleanConfigKey(
+            "web.securityHeaders",
+            List.of(KeyType.CONFIG),
+            true);
+
+    /**
+     * X-Frame-Options header value. SAMEORIGIN keeps the database console working. Set to empty to disable.
+     */
+    public static final ConfigKey<String> WEB_FRAME_OPTIONS = new StringConfigKey(
+            "web.frameOptions",
+            List.of(KeyType.CONFIG),
+            "SAMEORIGIN");
+
+    /**
+     * Content-Security-Policy header value. By default, only framing by other sites is blocked, so scripts, styles
+     * and map tiles are not affected. Set to empty to disable.
+     */
+    public static final ConfigKey<String> WEB_CONTENT_SECURITY_POLICY = new StringConfigKey(
+            "web.contentSecurityPolicy",
+            List.of(KeyType.CONFIG),
+            "frame-ancestors 'self'");
+
+    /**
+     * Referrer-Policy header value. Set to empty to disable.
+     */
+    public static final ConfigKey<String> WEB_REFERRER_POLICY = new StringConfigKey(
+            "web.referrerPolicy",
+            List.of(KeyType.CONFIG),
+            "strict-origin-when-cross-origin");
+
+    /**
+     * Strict-Transport-Security max-age in seconds. The header is sent only for HTTPS requests, including requests
+     * forwarded by a proxy with X-Forwarded-Proto. Set to 0 to disable.
+     */
+    public static final ConfigKey<Long> WEB_HSTS_MAX_AGE = new LongConfigKey(
+            "web.hstsMaxAge",
+            List.of(KeyType.CONFIG),
+            31536000L);
+
+    /**
      * Path to localization files.
      */
     public static final ConfigKey<String> WEB_LOCALIZATION_PATH = new StringConfigKey(

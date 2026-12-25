@@ -4,6 +4,7 @@ import org.junit.jupiter.api.Test;
 import org.mockito.ArgumentCaptor;
 import org.traccar.config.Config;
 import org.traccar.config.Keys;
+import org.traccar.helper.LogAction;
 
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.ws.rs.container.ContainerRequestContext;
@@ -52,7 +53,8 @@ public class SessionRateLimitFilterTest {
     public void testAllowsSessionRequestsWithinLimit() {
         var clock = Clock.fixed(Instant.ofEpochSecond(1_000), ZoneOffset.UTC);
         var limiter = new SessionRateLimiter(createConfig(2, 60), clock);
-        var filter = new SessionRateLimitFilter(limiter, mockRequest("192.0.2.1", null));
+        var actionLogger = mock(LogAction.class);
+        var filter = new SessionRateLimitFilter(limiter, actionLogger, mockRequest("192.0.2.1", null));
 
         var firstContext = mockContext("session");
         var secondContext = mockContext("session/token");
@@ -62,6 +64,7 @@ public class SessionRateLimitFilterTest {
 
         verify(firstContext, never()).abortWith(any());
         verify(secondContext, never()).abortWith(any());
+        verify(actionLogger, never()).rateLimited(any(), any());
     }
 
     @Test
@@ -69,7 +72,9 @@ public class SessionRateLimitFilterTest {
     public void testBlocksSessionRequestsWhenLimitExceeded() {
         var clock = Clock.fixed(Instant.ofEpochSecond(1_000), ZoneOffset.UTC);
         var limiter = new SessionRateLimiter(createConfig(2, 60), clock);
-        var filter = new SessionRateLimitFilter(limiter, mockRequest("192.0.2.1", null));
+        var actionLogger = mock(LogAction.class);
+        var request = mockRequest("192.0.2.1", null);
+        var filter = new SessionRateLimitFilter(limiter, actionLogger, request);
 
         filter.filter(mockContext("session"));
         filter.filter(mockContext("session"));
@@ -79,6 +84,7 @@ public class SessionRateLimitFilterTest {
 
         var responseCaptor = ArgumentCaptor.forClass(Response.class);
         verify(blockedContext, times(1)).abortWith(responseCaptor.capture());
+        verify(actionLogger, times(1)).rateLimited(request, "session");
 
         Response response = responseCaptor.getValue();
         assertEquals(429, response.getStatus());
@@ -93,9 +99,12 @@ public class SessionRateLimitFilterTest {
     public void testUsesForwardedIpHeader() {
         var clock = Clock.fixed(Instant.ofEpochSecond(1_000), ZoneOffset.UTC);
         var limiter = new SessionRateLimiter(createConfig(1, 60), clock);
+        var actionLogger = mock(LogAction.class);
 
-        var filterClientA = new SessionRateLimitFilter(limiter, mockRequest("10.0.0.1", "198.51.100.10, 10.0.0.1"));
-        var filterClientB = new SessionRateLimitFilter(limiter, mockRequest("10.0.0.1", "198.51.100.20, 10.0.0.1"));
+        var filterClientA = new SessionRateLimitFilter(
+                limiter, actionLogger, mockRequest("10.0.0.1", "198.51.100.10, 10.0.0.1"));
+        var filterClientB = new SessionRateLimitFilter(
+                limiter, actionLogger, mockRequest("10.0.0.1", "198.51.100.20, 10.0.0.1"));
 
         var contextA1 = mockContext("session");
         var contextA2 = mockContext("session");
@@ -114,13 +123,15 @@ public class SessionRateLimitFilterTest {
     public void testIgnoresNonSessionEndpoints() {
         var clock = Clock.fixed(Instant.ofEpochSecond(1_000), ZoneOffset.UTC);
         var limiter = new SessionRateLimiter(createConfig(1, 60), clock);
-        var filter = new SessionRateLimitFilter(limiter, mockRequest("192.0.2.1", null));
+        var actionLogger = mock(LogAction.class);
+        var filter = new SessionRateLimitFilter(limiter, actionLogger, mockRequest("192.0.2.1", null));
 
         for (int i = 0; i < 5; i++) {
             var context = mockContext("devices");
             filter.filter(context);
             verify(context, never()).abortWith(any());
         }
+        verify(actionLogger, never()).rateLimited(any(), any());
     }
 
 }

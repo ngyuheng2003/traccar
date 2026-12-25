@@ -15,6 +15,7 @@
  */
 package org.traccar.api.security;
 
+import org.traccar.helper.LogAction;
 import org.traccar.helper.WebHelper;
 
 import jakarta.annotation.Priority;
@@ -32,17 +33,21 @@ import java.util.Map;
 public class SessionRateLimitFilter implements ContainerRequestFilter {
 
     private final SessionRateLimiter rateLimiter;
+    private final LogAction actionLogger;
 
     @Context
     private HttpServletRequest request;
 
     @Inject
-    public SessionRateLimitFilter(SessionRateLimiter rateLimiter) {
+    public SessionRateLimitFilter(SessionRateLimiter rateLimiter, LogAction actionLogger) {
         this.rateLimiter = rateLimiter;
+        this.actionLogger = actionLogger;
     }
 
-    SessionRateLimitFilter(SessionRateLimiter rateLimiter, HttpServletRequest request) {
+    SessionRateLimitFilter(
+            SessionRateLimiter rateLimiter, LogAction actionLogger, HttpServletRequest request) {
         this.rateLimiter = rateLimiter;
+        this.actionLogger = actionLogger;
         this.request = request;
     }
 
@@ -59,6 +64,9 @@ public class SessionRateLimitFilter implements ContainerRequestFilter {
         String clientIp = WebHelper.retrieveRemoteAddress(request);
         long retryAfterSeconds = rateLimiter.tryAcquire(clientIp);
         if (retryAfterSeconds > 0) {
+            if (actionLogger != null) {
+                actionLogger.rateLimited(request, path);
+            }
             requestContext.abortWith(Response.status(Response.Status.TOO_MANY_REQUESTS)
                     .header("Retry-After", retryAfterSeconds)
                     .type(MediaType.APPLICATION_JSON_TYPE)

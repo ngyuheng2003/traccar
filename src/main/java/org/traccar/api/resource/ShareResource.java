@@ -27,6 +27,7 @@ import org.traccar.model.Group;
 import org.traccar.model.ObjectOperation;
 import org.traccar.model.Permission;
 import org.traccar.model.User;
+import org.traccar.model.UserRestrictions;
 import org.traccar.session.cache.CacheManager;
 import org.traccar.storage.StorageException;
 import org.traccar.storage.query.Columns;
@@ -71,6 +72,7 @@ public class ShareResource extends BaseResource {
     private User share(User user, Class<? extends BaseModel> clazz, long id, Date expiration, boolean create)
             throws StorageException {
 
+        permissionsService.checkRestriction(user.getId(), UserRestrictions::getReadonly);
         if (permissionsService.getServer().getBoolean(Keys.DEVICE_SHARE_DISABLE.getKey())) {
             throw new SecurityException("Sharing is disabled");
         }
@@ -84,15 +86,15 @@ public class ShareResource extends BaseResource {
                         new Condition.Equals("id", id),
                         new Condition.Permission(User.class, user.getId(), clazz))));
 
-        String shareEmail;
-        if (clazz == Device.class) {
-            shareEmail = user.getEmail() + ":" + ((Device) object).getUniqueId();
-        } else {
-            shareEmail = user.getEmail() + ":" + clazz.getSimpleName().toLowerCase(Locale.ROOT) + ":" + object.getId();
-        }
+        String shareEmail = "user:" + user.getId() + ":"
+                + clazz.getSimpleName().toLowerCase(Locale.ROOT) + ":" + object.getId();
 
         User share = storage.getObject(User.class, new Request(
-                new Columns.All(), new Condition.Equals("email", shareEmail.toLowerCase(Locale.ROOT))));
+                new Columns.All(), new Condition.Equals("email", shareEmail)));
+
+        if (share != null && !share.getTemporary()) {
+            throw new SecurityException("Invalid share user");
+        }
 
         if (share == null) {
             if (!create) {

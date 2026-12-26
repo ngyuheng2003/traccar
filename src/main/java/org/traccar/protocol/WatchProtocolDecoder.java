@@ -48,13 +48,13 @@ public class WatchProtocolDecoder extends BaseProtocolDecoder {
             .number("(dd)(dd)(dd),")             // date (ddmmyy)
             .number("(dd)(dd)(dd),")             // time (hhmmss)
             .expression("([AV]),")               // validity
-            .number(" *(-?d+.?d*),")             // latitude
+            .number(" *(-?d+(?:.d*)?),")         // latitude
             .expression("([NS])?,")
-            .number(" *(-?d+.?d*),")             // longitude
+            .number(" *(-?d+(?:.d*)?),")         // longitude
             .expression("([EW])?,")
-            .number("(d+.?d*),")                 // speed
-            .number("(d+.?d*),")                 // course
-            .number("(-?d+.?d*),")               // altitude
+            .number("(d+(?:.d*)?),")             // speed
+            .number("(d+(?:.d*)?),")             // course
+            .number("(-?d+(?:.d*)?),")           // altitude
             .number("(d+),")                     // satellites
             .number("(d+),")                     // rssi
             .number("(d+),")                     // battery
@@ -270,6 +270,10 @@ public class WatchProtocolDecoder extends BaseProtocolDecoder {
         } else if (type.startsWith("UD") || type.startsWith("AL") || type.startsWith("WT")) {
 
             Position position = decodePosition(deviceSession, buf.toString(StandardCharsets.US_ASCII));
+
+            if (position != null && position.getNetwork() != null && type.endsWith("_LTE")) {
+                position.getNetwork().setRadioType("lte");
+            }
 
             if (type.startsWith("AL")) {
                 if (position != null && !position.hasAttribute(Position.KEY_ALARM)) {

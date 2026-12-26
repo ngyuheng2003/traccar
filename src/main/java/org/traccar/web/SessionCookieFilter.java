@@ -49,11 +49,13 @@ public class SessionCookieFilter implements Filter {
         if (request instanceof HttpServletRequest httpRequest && response instanceof HttpServletResponse httpResponse) {
             boolean secure = isSecureRequest(httpRequest);
             String sameSite = resolveSameSite();
+            boolean effectiveSecure = secure || "None".equals(sameSite);
+
             HttpServletResponseWrapper wrappedResponse = new HttpServletResponseWrapper(httpResponse) {
                 @Override
                 public void addHeader(String name, String value) {
                     if ("Set-Cookie".equalsIgnoreCase(name) && isSessionCookie(value)) {
-                        super.addHeader(name, hardenCookieHeader(value, secure, sameSite));
+                        super.addHeader(name, hardenCookieHeader(value, effectiveSecure, sameSite));
                     } else {
                         super.addHeader(name, value);
                     }
@@ -62,7 +64,7 @@ public class SessionCookieFilter implements Filter {
                 @Override
                 public void setHeader(String name, String value) {
                     if ("Set-Cookie".equalsIgnoreCase(name) && isSessionCookie(value)) {
-                        super.setHeader(name, hardenCookieHeader(value, secure, sameSite));
+                        super.setHeader(name, hardenCookieHeader(value, effectiveSecure, sameSite));
                     } else {
                         super.setHeader(name, value);
                     }
@@ -106,11 +108,13 @@ public class SessionCookieFilter implements Filter {
     }
 
     private String hardenCookieHeader(String headerValue, boolean secure, String sameSite) {
-        String[] parts = headerValue.split(";");
+        List<String> parts = splitOutsideQuotes(headerValue);
         List<String> attributes = new ArrayList<>();
-        attributes.add(parts[0].trim());
-        for (int i = 1; i < parts.length; i++) {
-            String attr = parts[i].trim();
+        if (!parts.isEmpty()) {
+            attributes.add(parts.get(0).trim());
+        }
+        for (int i = 1; i < parts.size(); i++) {
+            String attr = parts.get(i).trim();
             String lower = attr.toLowerCase(Locale.ROOT);
             if (!attr.isEmpty()
                     && !lower.equals("httponly")
@@ -125,5 +129,25 @@ public class SessionCookieFilter implements Filter {
             attributes.add("Secure");
         }
         return String.join("; ", attributes);
+    }
+
+    private List<String> splitOutsideQuotes(String value) {
+        List<String> result = new ArrayList<>();
+        StringBuilder current = new StringBuilder();
+        boolean inQuotes = false;
+        for (int i = 0; i < value.length(); i++) {
+            char c = value.charAt(i);
+            if (c == '"') {
+                inQuotes = !inQuotes;
+                current.append(c);
+            } else if (c == ';' && !inQuotes) {
+                result.add(current.toString());
+                current.setLength(0);
+            } else {
+                current.append(c);
+            }
+        }
+        result.add(current.toString());
+        return result;
     }
 }

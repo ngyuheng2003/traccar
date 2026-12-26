@@ -86,6 +86,10 @@ public class WebServer implements LifecycleObject {
         ServletContextHandler servletHandler = new ServletContextHandler(ServletContextHandler.SESSIONS);
         JettyWebSocketServletContainerInitializer.configure(servletHandler, null);
         servletHandler.addFilter(GuiceFilter.class, "/*", EnumSet.allOf(DispatcherType.class));
+        servletHandler.addFilter(
+                new FilterHolder(injector.getInstance(SessionCookieFilter.class)),
+                "/*",
+                EnumSet.of(DispatcherType.REQUEST));
 
         initApi(servletHandler);
         initSessionConfig(servletHandler);

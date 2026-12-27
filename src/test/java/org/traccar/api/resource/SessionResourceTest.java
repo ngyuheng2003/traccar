@@ -1,7 +1,5 @@
 package org.traccar.api.resource;
 
-import jakarta.servlet.http.HttpServletRequest;
-import jakarta.ws.rs.WebApplicationException;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.traccar.api.security.AccountLockedException;
@@ -9,6 +7,8 @@ import org.traccar.api.security.LoginService;
 import org.traccar.helper.LogAction;
 import org.traccar.storage.StorageException;
 
+import jakarta.servlet.http.HttpServletRequest;
+import jakarta.ws.rs.WebApplicationException;
 import java.lang.reflect.Field;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;

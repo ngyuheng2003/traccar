@@ -985,6 +985,23 @@ public final class Keys {
             List.of(KeyType.CONFIG));
 
     /**
+    /**
+     * Maximum consecutive failed password login attempts before locking the account.
+     */
+    public static final ConfigKey<Integer> WEB_LOGIN_MAX_ATTEMPTS = new IntegerConfigKey(
+            "web.loginMaxAttempts",
+            List.of(KeyType.CONFIG),
+            5);
+
+    /**
+     * Account lockout duration in minutes after exceeding failed login attempts.
+     */
+    public static final ConfigKey<Integer> WEB_LOGIN_LOCKOUT_MINUTES = new IntegerConfigKey(
+            "web.loginLockoutMinutes",
+            List.of(KeyType.CONFIG),
+            15);
+
+    /**
      * Enable IP-based rate limiting on '/api/session' authentication endpoints.
      */
     public static final ConfigKey<Boolean> WEB_SESSION_RATE_LIMIT = new BooleanConfigKey(

@@ -6,16 +6,19 @@ import org.junit.jupiter.params.provider.ValueSource;
 import org.traccar.api.AuthErrorException;
 import org.traccar.api.AuthErrorResponse;
 import org.traccar.api.ResourceErrorHandler;
+import org.traccar.api.security.AccountLockedException;
 import org.traccar.api.security.LoginService;
 import org.traccar.config.Config;
 import org.traccar.helper.LogAction;
 import org.traccar.helper.SessionHelper;
 import org.traccar.model.User;
 import org.traccar.storage.Storage;
+import org.traccar.storage.StorageException;
 import org.traccar.storage.query.Request;
 
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpSession;
+import jakarta.ws.rs.WebApplicationException;
 import jakarta.ws.rs.core.Response;
 import java.lang.reflect.Field;
 
@@ -61,7 +64,8 @@ public class SessionResourceTest {
         Response response = new ResourceErrorHandler(config).toResponse(exception);
 
         assertEquals(401, response.getStatus());
-        assertEquals(new AuthErrorResponse("AUTH_INVALID_CREDENTIALS", "Invalid email or password."), response.getEntity());
+        assertEquals(new AuthErrorResponse("AUTH_INVALID_CREDENTIALS", "Invalid email or password."),
+                response.getEntity());
         verify(logger).failedLogin(request, LogAction.LoginContext.FORM);
         verifyNoMoreInteractions(logger);
     }
@@ -118,6 +122,27 @@ public class SessionResourceTest {
         verify(session).setAttribute(SessionHelper.USER_ID_KEY, 42L);
         verify(logger).login(request, 42L);
         verify(logger, never()).failedLogin(request, LogAction.LoginContext.FORM);
+    }
+
+    @Test
+    public void testLockedAccountReturns403() throws StorageException, ReflectiveOperationException {
+        LoginService loginService = mock(LoginService.class);
+        LogAction logger = mock(LogAction.class);
+        HttpServletRequest request = mock(HttpServletRequest.class);
+        SessionResource resource = new SessionResource();
+        inject(resource, "loginService", loginService);
+        inject(resource, "actionLogger", logger);
+        inject(resource, "request", request);
+
+        when(loginService.login("user@example.com", "correct", (Integer) null))
+                .thenThrow(new AccountLockedException());
+
+        WebApplicationException ex = assertThrows(WebApplicationException.class,
+                () -> resource.add("user@example.com", "correct", null));
+
+        assertEquals(403, ex.getResponse().getStatus());
+        assertEquals("Account is temporarily locked", ex.getResponse().getEntity());
+        verify(logger).failedLogin(request);
     }
 
 }

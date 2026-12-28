@@ -1151,10 +1151,15 @@ paths:
                 password:
                   type: string
                   format: password
+                  minLength: 8
+                  description: New password. Must be at least 8 characters long and contain a digit.
         required: true
       responses:
         '200':
           description: OK
+          content: {}
+        '400':
+          description: Password must be at least 8 characters and contain a digit
           content: {}
         '404':
           description: User not found
@@ -1953,7 +1958,7 @@ paths:
           description: Unauthorized
           content: {}
         '400':
-          description: Bad request
+          description: Bad request, for example a password that is too weak
           content: {}
   /users/totp:
     post:
@@ -2025,7 +2030,7 @@ paths:
           description: Unauthorized
           content: {}
         '400':
-          description: Bad request
+          description: Bad request, for example a password that is too weak
           content: {}
     delete:
       operationId: deleteUsersId
@@ -4285,7 +4290,11 @@ components:
           description: Default map zoom level on login
         password:
           type: string
-          description: Password for user authentication
+          format: password
+          minLength: 8
+          description: >-
+            Password for user authentication. When set or changed, it must be at least
+            8 characters long and contain a digit, otherwise the request fails with `400`.
         coordinateFormat:
           type: [string, 'null']
           description: Preferred coordinate display format

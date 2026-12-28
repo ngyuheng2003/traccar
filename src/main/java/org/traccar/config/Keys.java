@@ -985,6 +985,30 @@ public final class Keys {
             List.of(KeyType.CONFIG));
 
     /**
+     * Enable IP-based rate limiting on '/api/session' authentication endpoints.
+     */
+    public static final ConfigKey<Boolean> WEB_SESSION_RATE_LIMIT = new BooleanConfigKey(
+            "web.sessionRateLimit",
+            List.of(KeyType.CONFIG),
+            true);
+
+    /**
+     * Maximum number of '/api/session' requests allowed per IP within the rate-limit window.
+     */
+    public static final ConfigKey<Integer> WEB_SESSION_RATE_LIMIT_ATTEMPTS = new IntegerConfigKey(
+            "web.sessionRateLimitAttempts",
+            List.of(KeyType.CONFIG),
+            10);
+
+    /**
+     * Time window duration in seconds for IP-based '/api/session' rate limiting.
+     */
+    public static final ConfigKey<Integer> WEB_SESSION_RATE_LIMIT_WINDOW = new IntegerConfigKey(
+            "web.sessionRateLimitWindow",
+            List.of(KeyType.CONFIG),
+            60);
+
+    /**
      * Enable database access console via '/console' URL. Use only for debugging. Never use in production.
      */
     public static final ConfigKey<Boolean> WEB_CONSOLE = new BooleanConfigKey(

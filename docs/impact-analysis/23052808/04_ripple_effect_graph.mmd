@@ -1,0 +1,21 @@
+flowchart LR
+  LA["Level 0 SIS: LogAction class
+failedLogin + constructor: Modify"]
+  SR["Level 0 SIS: SessionResource.add
+Modify"]
+  SH["Level 1: SessionHelper.userLogin
+Retest Only"]
+  OI["Level 2: OpenIdProvider.handleCallback
+Retest Only; likely FPIS"]
+  AR["Level 1: AuditResource.get
+Retest Only"]
+  SW["Level 2: StreamWriter.writeTo
+Retest Only"]
+  LA -->|"reverse call: add calls failedLogin, line 147"| SR
+  LA -->|"reverse call: userLogin calls login, line 53"| SH
+  SH -->|"reverse call: callback calls userLogin, line 211"| OI
+  LA -.->|"Data: produces stored Action records; storage collapsed"| AR
+  AR -.->|"Data: Stream of Action; provider registered in ApiResourceConfig"| SW
+  N["Proposed new SecurityFailureMonitor: no baseline edge
+Levels use method-call projection; not all class type references.
+Solid = reverse calls; dashed = data influence / configured consumption."]

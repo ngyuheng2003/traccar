@@ -1,0 +1,43 @@
+$ git diff --exit-code c007359c8dd181930d9b4a19b41a140cf52e4131 -- src schema
+
+[exit 0]
+$ git diff --check
+
+[exit 0]
+$ git status --short
+?? docs/
+
+[exit 0]
+$ git branch --show-current
+assignment_chen_haomai
+
+[exit 0]
+PASS: all 9 required headings, exact CIS columns, 49 baseline source links/ranges, 5 PNG signatures.
+PASS: three focused call sites independently checked against saved AST output.
+PASS: no tracked production Java or schema diff from baseline.
+Evidence PNGs visually inspected. No application runtime tests: no implementation was made.
+Commit scope will be checked again after staging; PR/reviewer status verified after publication.
+
+Staged verification (intentional transcript whitespace and Markdown hard breaks preserved):
+$ git -c core.whitespace=-blank-at-eol diff --cached --check
+[exit 0]
+$ git diff --cached --name-only
+docs/impact-analysis/23052808/01_existing_failed_login.png
+docs/impact-analysis/23052808/01_source_extracts.txt
+docs/impact-analysis/23052808/02_ast_calls.json
+docs/impact-analysis/23052808/02_static_analysis.png
+docs/impact-analysis/23052808/02_static_analysis.txt
+docs/impact-analysis/23052808/03_git_history.png
+docs/impact-analysis/23052808/03_git_history.txt
+docs/impact-analysis/23052808/04_ripple_effect_graph.mmd
+docs/impact-analysis/23052808/04_ripple_effect_graph.png
+docs/impact-analysis/23052808/05_manual_dependency_trace.png
+docs/impact-analysis/23052808/06_analysis_tool_outputs.txt
+docs/impact-analysis/23052808/07_ai_prompt.txt
+docs/impact-analysis/23052808/08_assignment_crosscheck.md
+docs/impact-analysis/23052808/README.md
+docs/impact-analysis/23052808/REPORT.md
+docs/impact-analysis/23052808/analyze.py
+docs/impact-analysis/23052808/render_evidence.py
+docs/impact-analysis/23052808/requirements-analysis.txt
+[exit 0]

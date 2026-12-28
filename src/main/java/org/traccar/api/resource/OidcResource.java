@@ -1,5 +1,5 @@
 /*
- * Copyright 2025 Anton Tananaev (anton@traccar.org)
+ * Copyright 2025 - 2026 Anton Tananaev (anton@traccar.org)
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -20,8 +20,10 @@ import org.traccar.api.BaseResource;
 import org.traccar.api.security.OidcSessionManager;
 import org.traccar.api.security.OidcSessionManager.AuthorizationCode;
 import org.traccar.api.signature.TokenManager;
+import org.traccar.api.signature.TokenPurpose;
 import org.traccar.config.Config;
 import org.traccar.config.Keys;
+import org.traccar.helper.DataConverter;
 import org.traccar.model.User;
 import org.traccar.storage.StorageException;
 
@@ -44,7 +46,6 @@ import java.net.URI;
 import java.nio.charset.StandardCharsets;
 import java.security.GeneralSecurityException;
 import java.util.Arrays;
-import java.util.Base64;
 import java.util.Collections;
 import java.util.LinkedHashMap;
 import java.util.Map;
@@ -77,9 +78,9 @@ public class OidcResource extends BaseResource {
             @QueryParam("response_type") String responseType,
             @QueryParam("code_challenge") String codeChallenge,
             @QueryParam("code_challenge_method") String codeChallengeMethod,
-            @QueryParam("nonce") String nonce) {
+            @QueryParam("nonce") String nonce) throws StorageException {
 
-        ClientConfig client = getClients().get(clientId);
+        ClientConfig client = getClients(permissionsService.getUser(getUserId())).get(clientId);
         if (client == null) {
             throw new WebApplicationException(Response.Status.UNAUTHORIZED);
         }
@@ -114,15 +115,10 @@ public class OidcResource extends BaseResource {
             throws StorageException, IOException, GeneralSecurityException, JOSEException {
 
         if (authorization != null && authorization.startsWith("Basic ")) {
-            String[] credentials = new String(Base64.getDecoder().decode(
+            String[] credentials = new String(DataConverter.parseBase64(
                     authorization.substring("Basic ".length())), StandardCharsets.UTF_8).split(":");
             clientId = credentials[0];
             clientSecret = credentials[1];
-        }
-
-        ClientConfig client = getClients().get(clientId);
-        if (client == null || !client.secret().equals(clientSecret)) {
-            throw new WebApplicationException(Response.Status.UNAUTHORIZED);
         }
 
         AuthorizationCode authCode = sessionManager.consumeCode(
@@ -131,11 +127,17 @@ public class OidcResource extends BaseResource {
             throw new WebApplicationException(Response.Status.BAD_REQUEST);
         }
 
-        String token = tokenManager.generateToken(authCode.userId());
+        User user = permissionsService.getUser(authCode.userId());
+        ClientConfig client = getClients(user).get(clientId);
+        if (client == null || !client.secret().equals(clientSecret)
+                || !client.redirectUris().contains(authCode.redirectUri())) {
+            throw new WebApplicationException(Response.Status.UNAUTHORIZED);
+        }
+
+        String token = tokenManager.generateToken(authCode.userId(), null, TokenPurpose.ACCESS);
         TokenManager.TokenData tokenData = tokenManager.decodeToken(token);
         long expiresIn = Math.max(0, (tokenData.getExpiration().getTime() - System.currentTimeMillis()) / 1000);
         Set<String> scopes = sessionManager.parseScopes(authCode.scope());
-        User user = permissionsService.getUser(authCode.userId());
         String idToken = sessionManager.generateIdToken(authCode, clientId, tokenData, scopes, user);
 
         Map<String, Object> response = new LinkedHashMap<>();
@@ -165,8 +167,8 @@ public class OidcResource extends BaseResource {
         return sessionManager.getJwks();
     }
 
-    private Map<String, ClientConfig> getClients() {
-        String value = config.getString(Keys.OPENID_CLIENTS);
+    private Map<String, ClientConfig> getClients(User user) {
+        String value = user.getString(Keys.OPENID_CLIENTS.getKey(), config.getString(Keys.OPENID_CLIENTS));
         if (value == null || value.isBlank()) {
             return Collections.emptyMap();
         }

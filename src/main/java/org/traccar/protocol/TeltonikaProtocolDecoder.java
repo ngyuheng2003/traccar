@@ -129,7 +129,7 @@ public class TeltonikaProtocolDecoder extends BaseProtocolDecoder {
                 ByteBuf photo = newMediaBuffer(buf.readInt());
                 sendImageRequest(
                         channel, remoteAddress, photoId,
-                        0, Math.min(IMAGE_PACKET_MAX, photo.capacity()));
+                        0, Math.min(IMAGE_PACKET_MAX, photo.maxCapacity()));
 
             } else if (subtype == 0x02) {
 
@@ -137,10 +137,10 @@ public class TeltonikaProtocolDecoder extends BaseProtocolDecoder {
                 buf.readInt(); // offset
                 ByteBuf photo = getMediaBuffer();
                 photo.writeBytes(buf, buf.readUnsignedShort());
-                if (photo.writableBytes() > 0) {
+                if (photo.maxWritableBytes() > 0) {
                     sendImageRequest(
                             channel, remoteAddress, photoId,
-                            photo.writerIndex(), Math.min(IMAGE_PACKET_MAX, photo.writableBytes()));
+                            photo.writerIndex(), Math.min(IMAGE_PACKET_MAX, photo.maxWritableBytes()));
                 } else {
                     position.set(Position.KEY_IMAGE, writeMediaFile(deviceSession.getUniqueId(), "jpg"));
                 }
@@ -463,17 +463,25 @@ public class TeltonikaProtocolDecoder extends BaseProtocolDecoder {
 
             position.set("priority", buf.readUnsignedByte());
 
-            position.setLongitude(buf.readInt() / 10000000.0);
-            position.setLatitude(buf.readInt() / 10000000.0);
-            position.setAltitude(buf.readShort());
-            position.setCourse(buf.readUnsignedShort());
-
+            int longitude = buf.readInt();
+            int latitude = buf.readInt();
+            int altitude = buf.readShort();
+            int course = buf.readUnsignedShort();
             int satellites = buf.readUnsignedByte();
+            int speed = buf.readUnsignedShort();
+
             position.set(Position.KEY_SATELLITES, satellites);
 
-            position.setValid(satellites != 0);
-
-            position.setSpeed(UnitsConverter.knotsFromKph(buf.readUnsignedShort()));
+            if (latitude != Integer.MAX_VALUE) {
+                position.setLongitude(longitude / 10000000.0);
+                position.setLatitude(latitude / 10000000.0);
+                position.setAltitude(altitude);
+                position.setCourse(course);
+                position.setValid(satellites != 0);
+                position.setSpeed(UnitsConverter.knotsFromKph(speed));
+            } else {
+                getLastLocation(position, position.getDeviceTime());
+            }
 
             position.set(Position.KEY_EVENT, readExtByte(buf, codec, CODEC_8_EXT, CODEC_16));
             if (codec == CODEC_16) {
@@ -543,20 +551,24 @@ public class TeltonikaProtocolDecoder extends BaseProtocolDecoder {
                     int index = 1;
                     while (data.isReadable()) {
                         int flags = data.readUnsignedByte();
-                        if (BitUtil.from(flags, 4) > 0) {
-                            position.set("beacon" + index + "Uuid", ByteBufUtil.hexDump(data.readSlice(16)));
-                            position.set("beacon" + index + "Major", data.readUnsignedShort());
-                            position.set("beacon" + index + "Minor", data.readUnsignedShort());
-                        } else {
-                            position.set("beacon" + index + "Namespace", ByteBufUtil.hexDump(data.readSlice(10)));
-                            position.set("beacon" + index + "Instance", ByteBufUtil.hexDump(data.readSlice(6)));
-                        }
-                        position.set("beacon" + index + "Rssi", (int) data.readByte());
-                        if (BitUtil.check(flags, 1)) {
-                            position.set("beacon" + index + "Battery", data.readUnsignedShort() / 100.0);
-                        }
-                        if (BitUtil.check(flags, 2)) {
-                            position.set("beacon" + index + "Temp", data.readUnsignedShort());
+                        int beaconLength = (BitUtil.from(flags, 4) > 0 ? 20 : 16) + 1
+                                + (BitUtil.check(flags, 1) ? 2 : 0) + (BitUtil.check(flags, 2) ? 2 : 0);
+                        if (data.isReadable(beaconLength)) {
+                            if (BitUtil.from(flags, 4) > 0) {
+                                position.set("beacon" + index + "Uuid", ByteBufUtil.hexDump(data.readSlice(16)));
+                                position.set("beacon" + index + "Major", data.readUnsignedShort());
+                                position.set("beacon" + index + "Minor", data.readUnsignedShort());
+                            } else {
+                                position.set("beacon" + index + "Namespace", ByteBufUtil.hexDump(data.readSlice(10)));
+                                position.set("beacon" + index + "Instance", ByteBufUtil.hexDump(data.readSlice(6)));
+                            }
+                            position.set("beacon" + index + "Rssi", (int) data.readByte());
+                            if (BitUtil.check(flags, 1)) {
+                                position.set("beacon" + index + "Battery", data.readUnsignedShort() / 100.0);
+                            }
+                            if (BitUtil.check(flags, 2)) {
+                                position.set("beacon" + index + "Temp", data.readUnsignedShort());
+                            }
                         }
                         index += 1;
                     }
@@ -715,6 +727,12 @@ public class TeltonikaProtocolDecoder extends BaseProtocolDecoder {
     }
 
     private Object decodeUdp(Channel channel, SocketAddress remoteAddress, ByteBuf buf) {
+
+        if (buf.getInt(buf.readerIndex()) == 0) {
+            buf.skipBytes(4); // preamble
+            buf.readUnsignedInt(); // data length
+            return parseData(channel, remoteAddress, buf, 0);
+        }
 
         buf.readUnsignedShort(); // length
         buf.readUnsignedShort(); // packet id

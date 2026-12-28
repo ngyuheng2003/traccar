@@ -37,11 +37,13 @@ public class FilterHandler extends BasePositionHandler {
 
     private final CacheManager cacheManager;
     private final StatisticsManager statisticsManager;
+    private final int globalDailyLimit;
 
     @Inject
     public FilterHandler(CacheManager cacheManager, StatisticsManager statisticsManager) {
         this.cacheManager = cacheManager;
         this.statisticsManager = statisticsManager;
+        globalDailyLimit = cacheManager.getConfig().getInteger(Keys.FILTER_GLOBAL_DAILY_LIMIT);
     }
 
     private boolean filterInvalid(Position position) {
@@ -76,14 +78,20 @@ public class FilterHandler extends BasePositionHandler {
 
     private boolean filterFuture(Position position) {
         Long filterFuture = AttributeUtil.lookup(cacheManager, Keys.FILTER_FUTURE, position.getDeviceId());
-        return filterFuture != null && filterFuture > 0
-                && position.getFixTime().getTime() > System.currentTimeMillis() + filterFuture * 1000;
+        if (filterFuture != null && filterFuture > 0) {
+            long limit = System.currentTimeMillis() + filterFuture * 1000;
+            return position.getFixTime().getTime() > limit || position.getDeviceTime().getTime() > limit;
+        }
+        return false;
     }
 
     private boolean filterPast(Position position) {
         Long filterPast = AttributeUtil.lookup(cacheManager, Keys.FILTER_PAST, position.getDeviceId());
-        return filterPast != null && filterPast > 0
-                && position.getFixTime().getTime() < System.currentTimeMillis() - filterPast * 1000;
+        if (filterPast != null && filterPast > 0) {
+            long limit = System.currentTimeMillis() - filterPast * 1000;
+            return position.getFixTime().getTime() < limit || position.getDeviceTime().getTime() < limit;
+        }
+        return false;
     }
 
     private boolean filterAccuracy(Position position) {
@@ -131,8 +139,9 @@ public class FilterHandler extends BasePositionHandler {
     private boolean filterDailyLimit(Position position, Position last) {
         long deviceId = position.getDeviceId();
         Integer filterDailyLimit = AttributeUtil.lookup(cacheManager, Keys.FILTER_DAILY_LIMIT, deviceId);
-        if (filterDailyLimit != null && filterDailyLimit > 0
-                && statisticsManager.messageStoredCount(deviceId) >= filterDailyLimit) {
+        if ((filterDailyLimit != null && filterDailyLimit > 0
+                && statisticsManager.messageStoredCount(deviceId) >= filterDailyLimit)
+                || (globalDailyLimit > 0 && statisticsManager.messageStoredCount() >= globalDailyLimit)) {
             Integer filterDailyLimitInterval = AttributeUtil.lookup(
                     cacheManager, Keys.FILTER_DAILY_LIMIT_INTERVAL, deviceId);
             long lastTime = last != null ? last.getFixTime().getTime() : 0;

@@ -24,7 +24,6 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertNull;
-import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.mock;
@@ -70,7 +69,7 @@ public class BaseObjectResourceTest {
         when(permissionsService.getUser(CALLER_ID)).thenReturn(createUser(CALLER_ID));
 
         SecurityContext securityContext = mock(SecurityContext.class);
-        when(securityContext.getUserPrincipal()).thenReturn(new UserPrincipal(CALLER_ID, null, null));
+        when(securityContext.getUserPrincipal()).thenReturn(new UserPrincipal(CALLER_ID, null, null, null));
 
         HttpServletRequest request = mock(HttpServletRequest.class);
         when(request.getSession(false)).thenReturn(session);
@@ -120,8 +119,9 @@ public class BaseObjectResourceTest {
         resource.update(entity);
 
         assertNotNull(entity.getPasswordChanged());
-        List<List<String>> columns = updatedColumns(2);
-        assertEquals(List.of("hashedPassword", "salt", "passwordChanged"), columns.get(1));
+        List<List<String>> columns = updatedColumns(3);
+        assertEquals(List.of("hashedPassword", "salt"), columns.get(1));
+        assertEquals(List.of("passwordChanged"), columns.get(2));
         verify(session).invalidate();
     }
 
@@ -134,7 +134,7 @@ public class BaseObjectResourceTest {
         resource.update(entity);
 
         assertNotNull(entity.getPasswordChanged());
-        assertTrue(updatedColumns(2).get(1).contains("passwordChanged"));
+        assertEquals(List.of("passwordChanged"), updatedColumns(3).get(2));
         verify(session, never()).invalidate();
     }
 

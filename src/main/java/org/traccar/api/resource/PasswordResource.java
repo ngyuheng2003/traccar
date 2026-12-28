@@ -88,10 +88,7 @@ public class PasswordResource extends BaseResource {
                 new Columns.All(), new Condition.Equals("id", userId)));
         if (user != null) {
             user.setPassword(password);
-            UserUtil.markPasswordChanged(user);
-            storage.updateObject(user, new Request(
-                    new Columns.Include("hashedPassword", "salt", "passwordChanged"),
-                    new Condition.Equals("id", userId)));
+            UserUtil.savePassword(storage, user);
             cacheManager.invalidateObject(true, User.class, userId, ObjectOperation.UPDATE);
             return Response.ok().build();
         }

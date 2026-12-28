@@ -95,7 +95,8 @@ public class SessionResource extends BaseResource {
             if (loginResult != null) {
                 User user = loginResult.getUser();
                 SessionHelper.userLogin(
-                        actionLogger, request, user, loginResult.getExpiration(), loginResult.getTokenId());
+                        actionLogger, request, user, loginResult.getExpiration(), loginResult.getTokenId(),
+                        loginResult.getLoginTime());
                 return user;
             }
         }
@@ -122,7 +123,8 @@ public class SessionResource extends BaseResource {
         User user = storage.getObject(User.class, new Request(
                 new Columns.All(), new Condition.Equals("id", userId)));
         SessionHelper.userLogin(
-                actionLogger, request, user, getUserPrincipal().getExpiration(), getUserPrincipal().getTokenId());
+                actionLogger, request, user, getUserPrincipal().getExpiration(), getUserPrincipal().getTokenId(),
+                new Date());
         return user;
     }
 
@@ -144,7 +146,7 @@ public class SessionResource extends BaseResource {
         }
         if (loginResult != null) {
             User user = loginResult.getUser();
-            SessionHelper.userLogin(actionLogger, request, user, null, null);
+            SessionHelper.userLogin(actionLogger, request, user, null, null, loginResult.getLoginTime());
             return user;
         } else {
             actionLogger.failedLogin(request);
@@ -164,7 +166,8 @@ public class SessionResource extends BaseResource {
     public String requestToken(
             @FormParam("expiration") Date expiration) throws StorageException, GeneralSecurityException, IOException {
         expiration = DateUtil.min(expiration, getUserPrincipal().getExpiration());
-        String token = tokenManager.generateToken(getUserId(), expiration, TokenPurpose.ACCESS);
+        String token = tokenManager.generateToken(
+                getUserId(), expiration, TokenPurpose.ACCESS, getUserPrincipal().getLoginTime());
         TokenManager.TokenData data = tokenManager.decodeToken(token);
         actionLogger.token(request, getUserId(), data.getId());
         return token;

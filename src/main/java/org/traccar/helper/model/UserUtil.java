@@ -22,6 +22,7 @@ import org.traccar.model.User;
 import org.traccar.storage.Storage;
 import org.traccar.storage.StorageException;
 import org.traccar.storage.query.Columns;
+import org.traccar.storage.query.Condition;
 import org.traccar.storage.query.Order;
 import org.traccar.storage.query.Request;
 
@@ -80,20 +81,35 @@ public final class UserUtil {
     }
 
     /**
-     * Records the current time as the user's password change time. The value is truncated to whole
-     * seconds so that it is stored identically by databases without fractional second precision.
+     * Records the current time as the user's password change time. The value is rounded up to the next whole
+     * second, so it is stored identically by databases without fractional second precision and every
+     * credential created up to the change, including in the same second, is older than it.
      */
     public static void markPasswordChanged(User user) {
         long now = System.currentTimeMillis();
-        user.setPasswordChanged(new Date(now - now % 1000));
+        user.setPasswordChanged(new Date(now - now % 1000 + 1000));
     }
 
     /**
-     * Checks whether a token or session issued at the given time was invalidated by a later password change.
-     * A missing issue time (legacy token or session) is treated as issued before any password change.
+     * Saves a new password hash and then records the change time. The time is taken after the hash is stored,
+     * so any login that still read the old hash has an earlier login time and is invalidated.
      */
-    public static boolean isInvalidatedByPasswordChange(User user, Date issued) {
+    public static void savePassword(Storage storage, User user) throws StorageException {
+        storage.updateObject(user, new Request(
+                new Columns.Include("hashedPassword", "salt"),
+                new Condition.Equals("id", user.getId())));
+        markPasswordChanged(user);
+        storage.updateObject(user, new Request(
+                new Columns.Include("passwordChanged"),
+                new Condition.Equals("id", user.getId())));
+    }
+
+    /**
+     * Checks whether a token or session derived from a login at the given time was invalidated by a later
+     * password change. A missing login time (legacy token or session) is treated as older than any change.
+     */
+    public static boolean isInvalidatedByPasswordChange(User user, Date loginTime) {
         Date passwordChanged = user.getPasswordChanged();
-        return passwordChanged != null && (issued == null || issued.before(passwordChanged));
+        return passwordChanged != null && (loginTime == null || loginTime.before(passwordChanged));
     }
 }

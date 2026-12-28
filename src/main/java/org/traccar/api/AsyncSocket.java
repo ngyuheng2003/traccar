@@ -61,7 +61,7 @@ public class AsyncSocket implements Session.Listener.AutoDemanding, ConnectionMa
     private final long userId;
     private final Long tokenId;
     private final boolean invalidateOnPasswordChange;
-    private final Date connected = new Date();
+    private final Date loginTime;
 
     private volatile long expiration;
     private volatile boolean invalidated;
@@ -70,12 +70,13 @@ public class AsyncSocket implements Session.Listener.AutoDemanding, ConnectionMa
 
     public AsyncSocket(
             ObjectMapper objectMapper, ConnectionManager connectionManager, Storage storage,
-            long userId, Date expiration, Long tokenId, boolean invalidateOnPasswordChange) {
+            long userId, Date expiration, Long tokenId, Date loginTime, boolean invalidateOnPasswordChange) {
         this.objectMapper = objectMapper;
         this.connectionManager = connectionManager;
         this.storage = storage;
         this.userId = userId;
         this.tokenId = tokenId;
+        this.loginTime = loginTime;
         this.invalidateOnPasswordChange = invalidateOnPasswordChange;
         this.expiration = DateUtil.getTimeOrMax(expiration);
     }
@@ -131,7 +132,7 @@ public class AsyncSocket implements Session.Listener.AutoDemanding, ConnectionMa
     @Override
     public void onUpdateUser(User user) {
         if (user == null || user.getDisabled()
-                || invalidateOnPasswordChange && UserUtil.isInvalidatedByPasswordChange(user, connected)) {
+                || invalidateOnPasswordChange && UserUtil.isInvalidatedByPasswordChange(user, loginTime)) {
             invalidate();
         } else {
             expiration = Math.min(expiration, DateUtil.getTimeOrMax(user.getExpirationTime()));

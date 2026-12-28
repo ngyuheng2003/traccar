@@ -101,7 +101,8 @@ public class LoginService {
                         if (tokenId != null) {
                             tokenManager.checkRevoked(tokenId);
                         }
-                        return new LoginResult(user, expiration, tokenId);
+                        return new LoginResult(user, expiration, tokenId,
+                                (Date) session.getAttribute(SessionHelper.LOGIN_TIME_KEY));
                     }
                 }
             }
@@ -125,7 +126,7 @@ public class LoginService {
 
     public LoginResult login(String token) throws StorageException, GeneralSecurityException, IOException {
         if (serviceAccountToken != null && serviceAccountToken.equals(token)) {
-            return new LoginResult(new ServiceAccountUser());
+            return new LoginResult(new ServiceAccountUser(), new Date());
         }
         TokenManager.TokenData tokenData = tokenManager.verifyToken(token, TokenPurpose.ACCESS);
         User user = storage.getObject(User.class, new Request(
@@ -133,10 +134,11 @@ public class LoginService {
         if (user != null) {
             checkUserEnabled(user);
         }
-        return new LoginResult(user, tokenData.getExpiration(), tokenData.getId());
+        return new LoginResult(user, tokenData.getExpiration(), tokenData.getId(), tokenData.getLoginTime());
     }
 
     public LoginResult login(String email, String password, Integer code) throws StorageException {
+        Date loginTime = new Date();
         if (forceOpenId) {
             return null;
         }
@@ -153,20 +155,21 @@ public class LoginService {
                     || !forceLdap && user.isPasswordValid(password)) {
                 checkUserCode(user, code);
                 checkUserEnabled(user);
-                return new LoginResult(user);
+                return new LoginResult(user, loginTime);
             }
         } else {
             if (ldapProvider != null && ldapProvider.login(email, password)) {
                 user = ldapProvider.getUser(email);
                 user.setId(storage.addObject(user, new Request(new Columns.Exclude("id"))));
                 checkUserEnabled(user);
-                return new LoginResult(user);
+                return new LoginResult(user, loginTime);
             }
         }
         return null;
     }
 
     public LoginResult login(String email, String name, Boolean administrator) throws StorageException {
+        Date loginTime = new Date();
 
         User user = storage.getObject(User.class, new Request(
                 new Columns.All(),
@@ -204,7 +207,7 @@ public class LoginService {
         }
 
         checkUserEnabled(user);
-        return new LoginResult(user);
+        return new LoginResult(user, loginTime);
     }
 
     private void checkUserEnabled(User user) throws SecurityException {

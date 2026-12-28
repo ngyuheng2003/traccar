@@ -59,7 +59,7 @@ public class TokenManager {
         @JsonProperty("p")
         private TokenPurpose purpose;
         @JsonProperty("t")
-        private Date issued;
+        private Date loginTime;
 
         public long getId() {
             return id;
@@ -77,8 +77,8 @@ public class TokenManager {
             return purpose != null ? purpose : TokenPurpose.ACCESS;
         }
 
-        public Date getIssued() {
-            return issued;
+        public Date getLoginTime() {
+            return loginTime;
         }
     }
 
@@ -92,11 +92,20 @@ public class TokenManager {
 
     public String generateToken(long userId, Date expiration, TokenPurpose purpose)
             throws IOException, GeneralSecurityException, StorageException {
+        return generateToken(userId, expiration, purpose, new Date());
+    }
+
+    /**
+     * Generates a token derived from an earlier login. The token keeps the original login time instead of
+     * the current time, so re-issuing tokens from an old token or session cannot outlive a password change.
+     */
+    public String generateToken(long userId, Date expiration, TokenPurpose purpose, Date loginTime)
+            throws IOException, GeneralSecurityException, StorageException {
         TokenData data = new TokenData();
         data.userId = userId;
         data.purpose = purpose;
         data.id = random.nextLong() & Long.MAX_VALUE;
-        data.issued = new Date();
+        data.loginTime = loginTime;
         if (expiration != null) {
             data.expiration = expiration;
         } else {
@@ -132,7 +141,7 @@ public class TokenManager {
         if (invalidateOnPasswordChange) {
             User user = storage.getObject(User.class, new Request(
                     new Columns.All(), new Condition.Equals("id", data.getUserId())));
-            if (user != null && UserUtil.isInvalidatedByPasswordChange(user, data.getIssued())) {
+            if (user != null && UserUtil.isInvalidatedByPasswordChange(user, data.getLoginTime())) {
                 throw new SecurityException("Token has been invalidated");
             }
         }

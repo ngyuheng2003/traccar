@@ -133,10 +133,7 @@ public abstract class BaseObjectResource<T extends BaseModel> extends BaseResour
                 new Condition.Equals("id", entity.getId())));
         if (entity instanceof User user) {
             if (user.getHashedPassword() != null) {
-                UserUtil.markPasswordChanged(user);
-                storage.updateObject(entity, new Request(
-                        new Columns.Include("hashedPassword", "salt", "passwordChanged"),
-                        new Condition.Equals("id", entity.getId())));
+                UserUtil.savePassword(storage, user);
                 if (user.getId() == getUserId()
                         && config.getBoolean(Keys.WEB_INVALIDATE_TOKENS_ON_PASSWORD_CHANGE)) {
                     HttpSession session = request.getSession(false);

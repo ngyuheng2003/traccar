@@ -23,11 +23,13 @@ public class UserPrincipal implements Principal {
     private final long userId;
     private final Date expiration;
     private final Long tokenId;
+    private final Date loginTime;
 
-    public UserPrincipal(long userId, Date expiration, Long tokenId) {
+    public UserPrincipal(long userId, Date expiration, Long tokenId, Date loginTime) {
         this.userId = userId;
         this.expiration = expiration;
         this.tokenId = tokenId;
+        this.loginTime = loginTime;
     }
 
     public Long getUserId() {
@@ -40,6 +42,10 @@ public class UserPrincipal implements Principal {
 
     public Long getTokenId() {
         return tokenId;
+    }
+
+    public Date getLoginTime() {
+        return loginTime;
     }
 
     @Override

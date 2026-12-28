@@ -7,6 +7,7 @@ import org.traccar.config.Config;
 import org.traccar.config.Keys;
 import org.traccar.helper.LogAction;
 import org.traccar.helper.SessionHelper;
+import org.traccar.helper.model.UserUtil;
 import org.traccar.model.User;
 import org.traccar.storage.Storage;
 
@@ -23,6 +24,7 @@ import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyString;
+import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.doAnswer;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.never;
@@ -36,11 +38,14 @@ public class LoginServiceTest {
     private Map<String, Object> attributes;
     private HttpSession session;
     private HttpServletRequest request;
+    private Storage storage;
 
     @BeforeEach
     public void setUp() throws Exception {
         user = new User();
         user.setId(1);
+        user.setEmail("user1@example.com");
+        storage = mock(Storage.class);
 
         permissionsService = mock(PermissionsService.class);
         when(permissionsService.getUser(1L)).thenReturn(user);
@@ -59,8 +64,7 @@ public class LoginServiceTest {
     private LoginService createLoginService(boolean invalidateOnPasswordChange) {
         Config config = new Config();
         config.setString(Keys.WEB_INVALIDATE_TOKENS_ON_PASSWORD_CHANGE, String.valueOf(invalidateOnPasswordChange));
-        return new LoginService(
-                config, mock(Storage.class), mock(TokenManager.class), null, () -> permissionsService);
+        return new LoginService(config, storage, mock(TokenManager.class), null, () -> permissionsService);
     }
 
     private void loginSession(Date loginTime) {
@@ -71,13 +75,43 @@ public class LoginServiceTest {
     }
 
     @Test
-    public void testUserLoginRecordsLoginTime() {
-        long before = System.currentTimeMillis();
-        SessionHelper.userLogin(mock(LogAction.class), request, user, null, null);
+    public void testUserLoginKeepsOriginalLoginTime() {
+        Date originalLogin = new Date(System.currentTimeMillis() - 60_000);
+        SessionHelper.userLogin(mock(LogAction.class), request, user, null, null, originalLogin);
 
         Object loginTime = attributes.get(SessionHelper.LOGIN_TIME_KEY);
         assertInstanceOf(Date.class, loginTime);
-        assertTrue(((Date) loginTime).getTime() >= before);
+        assertEquals(originalLogin, loginTime);
+    }
+
+    @Test
+    public void testPasswordLoginRecordsLoginTime() throws Exception {
+        user.setPassword("pass1");
+        when(storage.getObject(eq(User.class), any())).thenReturn(user);
+        long before = System.currentTimeMillis();
+
+        LoginResult result = createLoginService(true).login("user1@example.com", "pass1", (Integer) null);
+
+        assertNotNull(result.getLoginTime());
+        assertTrue(result.getLoginTime().getTime() >= before);
+        assertTrue(result.getLoginTime().getTime() <= System.currentTimeMillis());
+    }
+
+    @Test
+    public void testSessionLoginReturnsOriginalLoginTime() throws Exception {
+        Date originalLogin = new Date(System.currentTimeMillis() - 60_000);
+        loginSession(originalLogin);
+
+        assertEquals(originalLogin, createLoginService(true).login(request).getLoginTime());
+    }
+
+    @Test
+    public void testSessionFromSameSecondInvalidated() throws Exception {
+        loginSession(new Date());
+        UserUtil.markPasswordChanged(user);
+
+        assertNull(createLoginService(true).login(request));
+        verify(session).invalidate();
     }
 
     @Test

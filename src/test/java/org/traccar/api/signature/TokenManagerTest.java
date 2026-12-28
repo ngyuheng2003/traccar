@@ -6,6 +6,7 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.traccar.config.Config;
 import org.traccar.config.Keys;
+import org.traccar.helper.model.UserUtil;
 import org.traccar.model.User;
 import org.traccar.storage.Storage;
 
@@ -53,14 +54,14 @@ public class TokenManagerTest {
     }
 
     @Test
-    public void testGeneratedTokenHasIssueTime() throws Exception {
+    public void testGeneratedTokenHasLoginTime() throws Exception {
         TokenManager tokenManager = createTokenManager(true);
         long before = System.currentTimeMillis();
         String token = tokenManager.generateToken(user.getId(), null, TokenPurpose.ACCESS);
 
-        Date issued = tokenManager.decodeToken(token).getIssued();
-        assertNotNull(issued);
-        assertTrue(issued.getTime() >= before && issued.getTime() <= System.currentTimeMillis());
+        Date loginTime = tokenManager.decodeToken(token).getLoginTime();
+        assertNotNull(loginTime);
+        assertTrue(loginTime.getTime() >= before && loginTime.getTime() <= System.currentTimeMillis());
     }
 
     @Test
@@ -75,9 +76,9 @@ public class TokenManagerTest {
     public void testTokenRejectedAfterPasswordChange() throws Exception {
         TokenManager tokenManager = createTokenManager(true);
         String token = tokenManager.generateToken(user.getId(), null, TokenPurpose.ACCESS);
-        Date issued = tokenManager.decodeToken(token).getIssued();
+        Date loginTime = tokenManager.decodeToken(token).getLoginTime();
 
-        user.setPasswordChanged(shift(issued, 1000));
+        user.setPasswordChanged(shift(loginTime, 1000));
 
         SecurityException e = assertThrows(
                 SecurityException.class, () -> tokenManager.verifyToken(token, TokenPurpose.ACCESS));
@@ -88,9 +89,9 @@ public class TokenManagerTest {
     public void testNewTokenAcceptedAfterPasswordChange() throws Exception {
         TokenManager tokenManager = createTokenManager(true);
         String token = tokenManager.generateToken(user.getId(), null, TokenPurpose.ACCESS);
-        Date issued = tokenManager.decodeToken(token).getIssued();
+        Date loginTime = tokenManager.decodeToken(token).getLoginTime();
 
-        user.setPasswordChanged(shift(issued, -1000));
+        user.setPasswordChanged(shift(loginTime, -1000));
 
         assertEquals(user.getId(), tokenManager.verifyToken(token, TokenPurpose.ACCESS).getUserId());
     }
@@ -99,11 +100,11 @@ public class TokenManagerTest {
     public void testPasswordResetTokenCannotBeReused() throws Exception {
         TokenManager tokenManager = createTokenManager(true);
         String token = tokenManager.generateToken(user.getId(), null, TokenPurpose.PASSWORD);
-        Date issued = tokenManager.decodeToken(token).getIssued();
+        Date loginTime = tokenManager.decodeToken(token).getLoginTime();
 
         assertEquals(user.getId(), tokenManager.verifyToken(token, TokenPurpose.PASSWORD).getUserId());
 
-        user.setPasswordChanged(shift(issued, 1000));
+        user.setPasswordChanged(shift(loginTime, 1000));
 
         assertThrows(SecurityException.class, () -> tokenManager.verifyToken(token, TokenPurpose.PASSWORD));
     }
@@ -115,7 +116,7 @@ public class TokenManagerTest {
         String token = Base64.encodeBase64URLSafeString(objectMapper.writeValueAsBytes(
                 Map.of("i", 5, "u", user.getId(), "e", expiration.getTime())));
 
-        assertNull(tokenManager.decodeToken(token).getIssued());
+        assertNull(tokenManager.decodeToken(token).getLoginTime());
         assertEquals(user.getId(), tokenManager.verifyToken(token, TokenPurpose.ACCESS).getUserId());
 
         user.setPasswordChanged(new Date());
@@ -127,11 +128,47 @@ public class TokenManagerTest {
     public void testTokenAcceptedWhenFeatureDisabled() throws Exception {
         TokenManager tokenManager = createTokenManager(false);
         String token = tokenManager.generateToken(user.getId(), null, TokenPurpose.ACCESS);
-        Date issued = tokenManager.decodeToken(token).getIssued();
+        Date loginTime = tokenManager.decodeToken(token).getLoginTime();
 
-        user.setPasswordChanged(shift(issued, 1000));
+        user.setPasswordChanged(shift(loginTime, 1000));
 
         assertEquals(user.getId(), tokenManager.verifyToken(token, TokenPurpose.ACCESS).getUserId());
+    }
+
+    @Test
+    public void testDerivedTokenKeepsOriginalLoginTime() throws Exception {
+        TokenManager tokenManager = createTokenManager(true);
+        Date originalLogin = new Date(System.currentTimeMillis() - 60_000);
+        String token = tokenManager.generateToken(user.getId(), null, TokenPurpose.ACCESS, originalLogin);
+
+        assertEquals(originalLogin, tokenManager.decodeToken(token).getLoginTime());
+    }
+
+    @Test
+    public void testReissuedTokenCannotOutlivePasswordChange() throws Exception {
+        TokenManager tokenManager = createTokenManager(true);
+        Date stolenLogin = new Date(System.currentTimeMillis() - 60_000);
+        String stolen = tokenManager.generateToken(user.getId(), null, TokenPurpose.ACCESS, stolenLogin);
+
+        // attacker keeps re-issuing tokens from the stolen one, as POST /api/session/token does
+        String latest = stolen;
+        for (int i = 0; i < 5; i++) {
+            Date inherited = tokenManager.verifyToken(latest, TokenPurpose.ACCESS).getLoginTime();
+            latest = tokenManager.generateToken(user.getId(), null, TokenPurpose.ACCESS, inherited);
+        }
+        UserUtil.markPasswordChanged(user);
+
+        String finalToken = latest;
+        assertThrows(SecurityException.class, () -> tokenManager.verifyToken(finalToken, TokenPurpose.ACCESS));
+    }
+
+    @Test
+    public void testTokenFromSameSecondRejected() throws Exception {
+        TokenManager tokenManager = createTokenManager(true);
+        String token = tokenManager.generateToken(user.getId(), null, TokenPurpose.ACCESS);
+        UserUtil.markPasswordChanged(user);
+
+        assertThrows(SecurityException.class, () -> tokenManager.verifyToken(token, TokenPurpose.ACCESS));
     }
 
 }

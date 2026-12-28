@@ -34,11 +34,19 @@ public final class SessionHelper {
 
     private SessionHelper() {}
 
+    /**
+     * @param loginTime time of the original credential check this session derives from. It is not the current
+     *                  time when the session is created from an existing token, so the session cannot outlive a
+     *                  password change. Null (legacy credential) is treated as older than any password change.
+     */
     public static void userLogin(
-            LogAction actionLogger, HttpServletRequest request, User user, Date expiration, Long tokenId) {
+            LogAction actionLogger, HttpServletRequest request, User user, Date expiration, Long tokenId,
+            Date loginTime) {
         request.getSession().invalidate();
         request.getSession().setAttribute(USER_ID_KEY, user.getId());
-        request.getSession().setAttribute(LOGIN_TIME_KEY, new Date());
+        if (loginTime != null) {
+            request.getSession().setAttribute(LOGIN_TIME_KEY, loginTime);
+        }
 
         if (expiration != null) {
             request.getSession().setAttribute(EXPIRATION_KEY, expiration);

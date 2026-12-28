@@ -1151,11 +1151,15 @@ paths:
                 password:
                   type: string
                   format: password
+                  minLength: 8
+                  description: New password. Must be at least 8 characters long and contain a digit.
         required: true
       responses:
         '200':
           description: OK
           content: {}
+        '400':
+          $ref: '#/components/responses/PasswordPolicyBadRequest'
         '404':
           description: User not found
           content: {}
@@ -1737,6 +1741,22 @@ paths:
         '404':
           description: Not found
           content: {}
+        '429':
+          description: Too Many Requests
+          headers:
+            Retry-After:
+              description: Seconds to wait before retrying
+              schema:
+                type: integer
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  message:
+                    type: string
+                  retryAfter:
+                    type: integer
     post:
       operationId: postSession
       summary: Create a new Session
@@ -1757,6 +1777,9 @@ paths:
                 password:
                   type: string
                   format: password
+                code:
+                  type: integer
+                  description: Time-based one-time password for accounts with two-factor authentication enabled
         required: true
       responses:
         '200':
@@ -1766,8 +1789,45 @@ paths:
               schema:
                 $ref: '#/components/schemas/User'
         '401':
-          description: Unauthorized
-          content: {}
+          description: Invalid credentials or a required two-factor authentication code
+          headers:
+            WWW-Authenticate:
+              description: Present with the value TOTP when a two-factor authentication code is required
+              schema:
+                type: string
+                enum:
+                  - TOTP
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AuthErrorResponse'
+              examples:
+                invalidCredentials:
+                  summary: Unknown account or incorrect password
+                  value:
+                    code: AUTH_INVALID_CREDENTIALS
+                    message: Invalid email or password.
+                mfaRequired:
+                  summary: Correct password but no two-factor authentication code
+                  value:
+                    code: AUTH_MFA_REQUIRED
+                    message: A two-factor authentication code is required.
+        '429':
+          description: Too Many Requests
+          headers:
+            Retry-After:
+              description: Seconds to wait before retrying
+              schema:
+                type: integer
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  message:
+                    type: string
+                  retryAfter:
+                    type: integer
     delete:
       operationId: deleteSession
       summary: Close the Session
@@ -1780,6 +1840,22 @@ paths:
         '401':
           description: Unauthorized
           content: {}
+        '429':
+          description: Too Many Requests
+          headers:
+            Retry-After:
+              description: Seconds to wait before retrying
+              schema:
+                type: integer
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  message:
+                    type: string
+                  retryAfter:
+                    type: integer
   /session/{id}:
     get:
       operationId: getSessionId
@@ -1835,6 +1911,22 @@ paths:
         '400':
           description: Bad request
           content: {}
+        '429':
+          description: Too Many Requests
+          headers:
+            Retry-After:
+              description: Seconds to wait before retrying
+              schema:
+                type: integer
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  message:
+                    type: string
+                  retryAfter:
+                    type: integer
   /session/token/revoke:
     post:
       operationId: postSessionTokenRevoke
@@ -1953,8 +2045,7 @@ paths:
           description: Unauthorized
           content: {}
         '400':
-          description: Bad request
-          content: {}
+          $ref: '#/components/responses/PasswordPolicyBadRequest'
   /users/totp:
     post:
       operationId: postUsersTotp
@@ -2025,8 +2116,7 @@ paths:
           description: Unauthorized
           content: {}
         '400':
-          description: Bad request
-          content: {}
+          $ref: '#/components/responses/PasswordPolicyBadRequest'
     delete:
       operationId: deleteUsersId
       summary: Delete a User
@@ -4177,7 +4267,34 @@ paths:
           description: Unauthorized
           content: {}
 components:
+  responses:
+    PasswordPolicyBadRequest:
+      description: Bad request. Password-policy violations return the JSON error below.
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/AuthErrorResponse'
+          example:
+            code: INVALID_PASSWORD_FORMAT
+            message: Password must be at least 8 characters and contain a digit
   schemas:
+    AuthErrorResponse:
+      type: object
+      required:
+        - code
+        - message
+      properties:
+        code:
+          type: string
+          description: Stable application error code for a supported authentication or password-policy error
+          enum:
+            - AUTH_INVALID_CREDENTIALS
+            - AUTH_MFA_REQUIRED
+            - INVALID_PASSWORD_FORMAT
+        message:
+          type: string
+          minLength: 1
+          description: User-facing message without stack traces or internal exception details
     ShareLink:
       type: object
       properties:
@@ -4285,7 +4402,11 @@ components:
           description: Default map zoom level on login
         password:
           type: string
-          description: Password for user authentication
+          format: password
+          minLength: 8
+          description: >-
+            Password for user authentication. When set or changed, it must be at least
+            8 characters long and contain a digit, otherwise the request fails with `400`.
         coordinateFormat:
           type: [string, 'null']
           description: Preferred coordinate display format

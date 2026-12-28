@@ -19,9 +19,12 @@ import org.traccar.api.BaseResource;
 import org.traccar.api.signature.TokenManager;
 import org.traccar.api.signature.TokenPurpose;
 import org.traccar.helper.PasswordPolicy;
+import org.traccar.helper.model.UserUtil;
 import org.traccar.mail.MailManager;
+import org.traccar.model.ObjectOperation;
 import org.traccar.model.User;
 import org.traccar.notification.TextTemplateFormatter;
+import org.traccar.session.cache.CacheManager;
 import org.traccar.storage.StorageException;
 import org.traccar.storage.query.Columns;
 import org.traccar.storage.query.Condition;
@@ -55,6 +58,9 @@ public class PasswordResource extends BaseResource {
     @Inject
     private TextTemplateFormatter textTemplateFormatter;
 
+    @Inject
+    private CacheManager cacheManager;
+
     @Path("reset")
     @PermitAll
     @POST
@@ -76,8 +82,7 @@ public class PasswordResource extends BaseResource {
     @PermitAll
     @POST
     public Response update(
-            @FormParam("token") String token, @FormParam("password") String password)
-            throws StorageException, GeneralSecurityException, IOException {
+            @FormParam("token") String token, @FormParam("password") String password) throws Exception {
 
         long userId = tokenManager.verifyToken(token, TokenPurpose.PASSWORD).getUserId();
         User user = storage.getObject(User.class, new Request(
@@ -85,9 +90,8 @@ public class PasswordResource extends BaseResource {
         if (user != null) {
             PasswordPolicy.validate(password);
             user.setPassword(password);
-            storage.updateObject(user, new Request(
-                    new Columns.Include("hashedPassword", "salt"),
-                    new Condition.Equals("id", userId)));
+            UserUtil.savePassword(storage, user);
+            cacheManager.invalidateObject(true, User.class, userId, ObjectOperation.UPDATE);
             return Response.ok().build();
         }
         return Response.status(Response.Status.NOT_FOUND).build();

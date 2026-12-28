@@ -66,7 +66,8 @@ public class OidcSessionManager {
             Instant expiration,
             String nonce,
             String codeChallenge,
-            String codeChallengeMethod) {}
+            String codeChallengeMethod,
+            Date loginTime) {}
 
     public static final JWSAlgorithm ID_TOKEN_ALGORITHM = JWSAlgorithm.ES256;
     private static final Duration DEFAULT_LIFETIME = Duration.ofMinutes(5);
@@ -91,14 +92,15 @@ public class OidcSessionManager {
             String scope,
             String nonce,
             String codeChallenge,
-            String codeChallengeMethod) {
+            String codeChallengeMethod,
+            Date loginTime) {
         byte[] random = new byte[32];
         secureRandom.nextBytes(random);
         String code = Base64.encodeBase64URLSafeString(random);
         codes.put(code, new AuthorizationCode(
                 userId, Objects.requireNonNull(clientId), redirectUri,
                 scope == null || scope.isBlank() ? "openid" : scope,
-                Instant.now().plus(DEFAULT_LIFETIME), nonce, codeChallenge, codeChallengeMethod));
+                Instant.now().plus(DEFAULT_LIFETIME), nonce, codeChallenge, codeChallengeMethod, loginTime));
         return code;
     }
 

@@ -72,7 +72,9 @@ public class SecurityRequestFilter implements ContainerRequestFilter {
                         User user = loginResult.getUser();
                         statisticsManager.registerRequest(user.getId());
                         securityContext = new UserSecurityContext(
-                                new UserPrincipal(user.getId(), loginResult.getExpiration(), loginResult.getTokenId()));
+                                new UserPrincipal(
+                                        user.getId(), loginResult.getExpiration(), loginResult.getTokenId(),
+                                        loginResult.getLoginTime()));
                     }
                 } catch (StorageException | GeneralSecurityException | IOException e) {
                     throw new WebApplicationException(e);
@@ -85,7 +87,9 @@ public class SecurityRequestFilter implements ContainerRequestFilter {
                     User user = loginResult.getUser();
                     statisticsManager.registerRequest(user.getId());
                     securityContext = new UserSecurityContext(
-                            new UserPrincipal(user.getId(), loginResult.getExpiration(), loginResult.getTokenId()));
+                            new UserPrincipal(
+                                user.getId(), loginResult.getExpiration(), loginResult.getTokenId(),
+                                loginResult.getLoginTime()));
                 }
 
             }

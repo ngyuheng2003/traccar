@@ -18,8 +18,11 @@ package org.traccar.api;
 
 import org.traccar.api.security.ServiceAccountUser;
 import org.traccar.broadcast.BroadcastService;
+import org.traccar.config.Config;
+import org.traccar.config.Keys;
 import org.traccar.helper.LogAction;
 import org.traccar.helper.PasswordPolicy;
+import org.traccar.helper.model.UserUtil;
 import org.traccar.model.BaseModel;
 import org.traccar.model.Device;
 import org.traccar.model.Group;
@@ -35,6 +38,7 @@ import org.traccar.storage.query.Request;
 
 import jakarta.inject.Inject;
 import jakarta.servlet.http.HttpServletRequest;
+import jakarta.servlet.http.HttpSession;
 import jakarta.ws.rs.DELETE;
 import jakarta.ws.rs.GET;
 import jakarta.ws.rs.POST;
@@ -56,6 +60,9 @@ public abstract class BaseObjectResource<T extends BaseModel> extends BaseResour
 
     @Inject
     private LogAction actionLogger;
+
+    @Inject
+    private Config config;
 
     @Context
     private HttpServletRequest request;
@@ -130,9 +137,14 @@ public abstract class BaseObjectResource<T extends BaseModel> extends BaseResour
                 new Condition.Equals("id", entity.getId())));
         if (entity instanceof User user) {
             if (user.getHashedPassword() != null) {
-                storage.updateObject(entity, new Request(
-                        new Columns.Include("hashedPassword", "salt"),
-                        new Condition.Equals("id", entity.getId())));
+                UserUtil.savePassword(storage, user);
+                if (user.getId() == getUserId()
+                        && config.getBoolean(Keys.WEB_INVALIDATE_TOKENS_ON_PASSWORD_CHANGE)) {
+                    HttpSession session = request.getSession(false);
+                    if (session != null) {
+                        session.invalidate();
+                    }
+                }
             }
         }
         cacheManager.invalidateObject(true, entity.getClass(), entity.getId(), ObjectOperation.UPDATE);

@@ -160,9 +160,9 @@ public final class LogAction {
         action.set("path", path);
         storeAction(action);
 
-        LOGGER.warn(String.format(
-                "rate limit exceeded from: %s on /%s",
-                StringUtils.isEmpty(action.getAddress()) ? "unknown" : action.getAddress(), path));
+        LOGGER.warn(
+                "rate limit exceeded from: {} on /{}",
+                action.getAddress() == null || action.getAddress().isEmpty() ? "unknown" : action.getAddress(), path);
     }
 
     public void resetAccumulators(HttpServletRequest request, long userId, long deviceId) {

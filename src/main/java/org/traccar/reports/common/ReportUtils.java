@@ -134,21 +134,22 @@ public class ReportUtils {
             return last.getDouble(Position.KEY_FUEL_USED) - first.getDouble(Position.KEY_FUEL_USED);
         } else if (first.hasAttribute(Position.KEY_FUEL) && last.hasAttribute(Position.KEY_FUEL)) {
             double delta = first.getDouble(Position.KEY_FUEL) - last.getDouble(Position.KEY_FUEL);
-            return delta + sumFuelEvents(fuelEvents, first.getFixTime(), last.getFixTime());
+            return delta + sumFuelEvents(fuelEvents, first, last);
         } else if (first.hasAttribute(Position.KEY_FUEL_LEVEL) && last.hasAttribute(Position.KEY_FUEL_LEVEL)
                 && device.hasAttribute(Keys.FUEL_CAPACITY.getKey())) {
             double delta = ((first.getDouble(Position.KEY_FUEL_LEVEL) - last.getDouble(Position.KEY_FUEL_LEVEL)) / 100)
                     * device.getDouble(Keys.FUEL_CAPACITY.getKey());
-            return delta + sumFuelEvents(fuelEvents, first.getFixTime(), last.getFixTime());
+            return delta + sumFuelEvents(fuelEvents, first, last);
         }
         return 0;
     }
 
-    private double sumFuelEvents(List<Event> fuelEvents, Date from, Date to) {
+    private double sumFuelEvents(List<Event> fuelEvents, Position first, Position last) {
         double total = 0;
         for (Event event : fuelEvents) {
             Date eventTime = event.getEventTime();
-            if (!eventTime.before(from) && !eventTime.after(to)) {
+            if (event.getPositionId() != first.getId()
+                    && !eventTime.before(first.getFixTime()) && !eventTime.after(last.getFixTime())) {
                 total += event.getDouble("after") - event.getDouble("before");
             }
         }
@@ -175,11 +176,13 @@ public class ReportUtils {
         return null;
     }
 
-    public String findDriverName(String driverUniqueId) throws StorageException {
+    public String findDriverName(long deviceId, String driverUniqueId) throws StorageException {
         if (driverUniqueId != null) {
             Driver driver = storage.getObject(Driver.class, new Request(
                     new Columns.All(),
-                    new Condition.Equals("uniqueId", driverUniqueId)));
+                    new Condition.And(
+                            new Condition.Equals("uniqueId", driverUniqueId),
+                            new Condition.Permission(Device.class, deviceId, Driver.class))));
             if (driver != null) {
                 return driver.getName();
             }
@@ -251,7 +254,7 @@ public class ReportUtils {
         trip.setSpentFuel(calculateFuel(startTrip, endTrip, device, fuelEvents));
 
         trip.setDriverUniqueId(findDriver(startTrip, endTrip));
-        trip.setDriverName(findDriverName(trip.getDriverUniqueId()));
+        trip.setDriverName(findDriverName(device.getId(), trip.getDriverUniqueId()));
 
         if (!ignoreOdometer
                 && startTrip.getDouble(Position.KEY_ODOMETER) != 0
@@ -464,7 +467,7 @@ public class ReportUtils {
                         new Condition.Or(
                                 new Condition.Equals("type", Event.TYPE_DEVICE_MOVING),
                                 new Condition.Equals("type", Event.TYPE_DEVICE_STOPPED)))),
-                new Order("eventTime")));
+                new Order(List.of("eventTime", "id"))));
 
         Position startPosition = PositionUtil.getEdgePosition(storage, device.getId(), from, to, false);
         if (startPosition != null && startPosition.getBoolean(Position.KEY_MOTION) != trips) {

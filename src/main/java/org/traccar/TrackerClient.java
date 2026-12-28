@@ -36,6 +36,7 @@ public abstract class TrackerClient implements TrackerConnector {
     private final long interval;
 
     private final Bootstrap bootstrap;
+    private volatile boolean running;
 
     private final String address;
     private final String[] devices;
@@ -86,6 +87,7 @@ public abstract class TrackerClient implements TrackerConnector {
         bootstrap = new Bootstrap()
                 .group(eventLoopGroupFactory.getWorkerGroup())
                 .channel(NioSocketChannel.class)
+                .attr(BasePipelineFactory.CHANNEL_GROUP, channelGroup)
                 .handler(pipelineFactory);
     }
 
@@ -96,20 +98,18 @@ public abstract class TrackerClient implements TrackerConnector {
     }
 
     @Override
-    public ChannelGroup getChannelGroup() {
-        return channelGroup;
-    }
-
-    @Override
     public void start(int port) throws Exception {
+        running = true;
         bootstrap.connect(address, port)
                 .syncUninterruptibly().channel().closeFuture().addListener(new GenericFutureListener<>() {
                     @Override
                     public void operationComplete(Future<? super Void> future) {
                         if (interval > 0) {
                             GlobalEventExecutor.INSTANCE.schedule(() -> {
-                                bootstrap.connect(address, port)
-                                        .syncUninterruptibly().channel().closeFuture().addListener(this);
+                                if (running) {
+                                    bootstrap.connect(address, port)
+                                            .syncUninterruptibly().channel().closeFuture().addListener(this);
+                                }
                             }, interval, TimeUnit.SECONDS);
                         }
                     }
@@ -118,6 +118,7 @@ public abstract class TrackerClient implements TrackerConnector {
 
     @Override
     public void stop() {
+        running = false;
         channelGroup.close().awaitUninterruptibly();
     }
 

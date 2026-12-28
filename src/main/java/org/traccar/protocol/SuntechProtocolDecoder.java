@@ -1,5 +1,5 @@
 /*
- * Copyright 2013 - 2022 Anton Tananaev (anton@traccar.org)
+ * Copyright 2013 - 2026 Anton Tananaev (anton@traccar.org)
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -17,7 +17,6 @@ package org.traccar.protocol;
 
 import io.netty.buffer.ByteBuf;
 import io.netty.buffer.ByteBufUtil;
-import io.netty.buffer.Unpooled;
 import io.netty.channel.Channel;
 import org.traccar.BaseProtocolDecoder;
 import org.traccar.Protocol;
@@ -58,8 +57,6 @@ public class SuntechProtocolDecoder extends BaseProtocolDecoder {
     private boolean includeAdc;
     private boolean includeRpm;
     private boolean includeTemp;
-
-    private ByteBuf crash;
 
     public SuntechProtocolDecoder(Protocol protocol) {
         super(protocol);
@@ -522,6 +519,8 @@ public class SuntechProtocolDecoder extends BaseProtocolDecoder {
 
         if (BitUtil.check(mask, 4) && BitUtil.check(mask, 5)) {
             position.setTime(DateUtil.parse(DATE_FORMAT, values[index++] + values[index++]));
+        } else {
+            getLastLocation(position, null);
         }
 
         CellTower cellTower = new CellTower();
@@ -767,6 +766,8 @@ public class SuntechProtocolDecoder extends BaseProtocolDecoder {
                     .setDate(buf.readUnsignedByte(), buf.readUnsignedByte(), buf.readUnsignedByte())
                     .setTime(buf.readUnsignedByte(), buf.readUnsignedByte(), buf.readUnsignedByte())
                     .getDate());
+        } else {
+            getLastLocation(position, null);
         }
 
         if (BitUtil.check(mask, 6)) {
@@ -876,8 +877,9 @@ public class SuntechProtocolDecoder extends BaseProtocolDecoder {
         int currentIndex = Integer.parseInt(values[2]);
         int totalIndex = Integer.parseInt(values[3]);
 
+        ByteBuf crash = getMediaBuffer();
         if (crash == null) {
-            crash = Unpooled.buffer();
+            crash = newMediaBuffer();
         }
 
         crash.writeBytes(buf.readSlice(buf.readableBytes() - 3));
@@ -930,8 +932,7 @@ public class SuntechProtocolDecoder extends BaseProtocolDecoder {
 
             }
 
-            crash.release();
-            crash = null;
+            releaseMediaBuffer();
 
             return positions;
 

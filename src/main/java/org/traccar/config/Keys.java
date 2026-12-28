@@ -985,6 +985,47 @@ public final class Keys {
             List.of(KeyType.CONFIG));
 
     /**
+    /**
+     * Maximum consecutive failed password login attempts before locking the account.
+     */
+    public static final ConfigKey<Integer> WEB_LOGIN_MAX_ATTEMPTS = new IntegerConfigKey(
+            "web.loginMaxAttempts",
+            List.of(KeyType.CONFIG),
+            5);
+
+    /**
+     * Account lockout duration in minutes after exceeding failed login attempts.
+     */
+    public static final ConfigKey<Integer> WEB_LOGIN_LOCKOUT_MINUTES = new IntegerConfigKey(
+            "web.loginLockoutMinutes",
+            List.of(KeyType.CONFIG),
+            15);
+
+    /**
+     * Enable IP-based rate limiting on '/api/session' authentication endpoints.
+     */
+    public static final ConfigKey<Boolean> WEB_SESSION_RATE_LIMIT = new BooleanConfigKey(
+            "web.sessionRateLimit",
+            List.of(KeyType.CONFIG),
+            true);
+
+    /**
+     * Maximum number of '/api/session' requests allowed per IP within the rate-limit window.
+     */
+    public static final ConfigKey<Integer> WEB_SESSION_RATE_LIMIT_ATTEMPTS = new IntegerConfigKey(
+            "web.sessionRateLimitAttempts",
+            List.of(KeyType.CONFIG),
+            10);
+
+    /**
+     * Time window duration in seconds for IP-based '/api/session' rate limiting.
+     */
+    public static final ConfigKey<Integer> WEB_SESSION_RATE_LIMIT_WINDOW = new IntegerConfigKey(
+            "web.sessionRateLimitWindow",
+            List.of(KeyType.CONFIG),
+            60);
+
+    /**
      * Enable database access console via '/console' URL. Use only for debugging. Never use in production.
      */
     public static final ConfigKey<Boolean> WEB_CONSOLE = new BooleanConfigKey(
@@ -1021,6 +1062,48 @@ public final class Keys {
             "web.cacheControl",
             List.of(KeyType.CONFIG),
             "max-age=3600,public");
+
+    /**
+     * Add browser security headers to all web responses. Set to false to disable all of them.
+     */
+    public static final ConfigKey<Boolean> WEB_SECURITY_HEADERS = new BooleanConfigKey(
+            "web.securityHeaders",
+            List.of(KeyType.CONFIG),
+            true);
+
+    /**
+     * X-Frame-Options header value. SAMEORIGIN keeps the database console working. Set to empty to disable.
+     */
+    public static final ConfigKey<String> WEB_FRAME_OPTIONS = new StringConfigKey(
+            "web.frameOptions",
+            List.of(KeyType.CONFIG),
+            "SAMEORIGIN");
+
+    /**
+     * Content-Security-Policy header value. By default, only framing by other sites is blocked, so scripts, styles
+     * and map tiles are not affected. Set to empty to disable.
+     */
+    public static final ConfigKey<String> WEB_CONTENT_SECURITY_POLICY = new StringConfigKey(
+            "web.contentSecurityPolicy",
+            List.of(KeyType.CONFIG),
+            "frame-ancestors 'self'");
+
+    /**
+     * Referrer-Policy header value. Set to empty to disable.
+     */
+    public static final ConfigKey<String> WEB_REFERRER_POLICY = new StringConfigKey(
+            "web.referrerPolicy",
+            List.of(KeyType.CONFIG),
+            "strict-origin-when-cross-origin");
+
+    /**
+     * Strict-Transport-Security max-age in seconds. The header is sent only for HTTPS requests, including requests
+     * forwarded by a proxy with X-Forwarded-Proto. Set to 0 to disable.
+     */
+    public static final ConfigKey<Long> WEB_HSTS_MAX_AGE = new LongConfigKey(
+            "web.hstsMaxAge",
+            List.of(KeyType.CONFIG),
+            31536000L);
 
     /**
      * Path to localization files.

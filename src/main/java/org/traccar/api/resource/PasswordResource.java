@@ -18,6 +18,7 @@ package org.traccar.api.resource;
 import org.traccar.api.BaseResource;
 import org.traccar.api.signature.TokenManager;
 import org.traccar.api.signature.TokenPurpose;
+import org.traccar.helper.PasswordPolicy;
 import org.traccar.helper.model.UserUtil;
 import org.traccar.mail.MailManager;
 import org.traccar.model.ObjectOperation;
@@ -87,6 +88,7 @@ public class PasswordResource extends BaseResource {
         User user = storage.getObject(User.class, new Request(
                 new Columns.All(), new Condition.Equals("id", userId)));
         if (user != null) {
+            PasswordPolicy.validate(password);
             user.setPassword(password);
             UserUtil.savePassword(storage, user);
             cacheManager.invalidateObject(true, User.class, userId, ObjectOperation.UPDATE);

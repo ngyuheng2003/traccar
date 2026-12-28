@@ -10,17 +10,24 @@ import org.traccar.helper.SessionHelper;
 import org.traccar.helper.model.UserUtil;
 import org.traccar.model.User;
 import org.traccar.storage.Storage;
+import org.traccar.storage.StorageException;
+import org.traccar.storage.query.Request;
 
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpSession;
+import java.time.Clock;
+import java.time.Instant;
+import java.time.ZoneId;
 import java.util.Date;
 import java.util.HashMap;
 import java.util.Map;
+import java.util.concurrent.atomic.AtomicLong;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertInstanceOf;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyString;
@@ -39,6 +46,33 @@ public class LoginServiceTest {
     private HttpSession session;
     private HttpServletRequest request;
     private Storage storage;
+
+    private static final class MutableClock extends Clock {
+        private final AtomicLong millis;
+
+        private MutableClock(long initialMillis) {
+            this.millis = new AtomicLong(initialMillis);
+        }
+
+        private void advanceMinutes(long minutes) {
+            millis.addAndGet(minutes * 60_000L);
+        }
+
+        @Override
+        public ZoneId getZone() {
+            return ZoneId.of("UTC");
+        }
+
+        @Override
+        public Clock withZone(ZoneId zone) {
+            return this;
+        }
+
+        @Override
+        public Instant instant() {
+            return Instant.ofEpochMilli(millis.get());
+        }
+    }
 
     @BeforeEach
     public void setUp() throws Exception {
@@ -65,6 +99,23 @@ public class LoginServiceTest {
         Config config = new Config();
         config.setString(Keys.WEB_INVALIDATE_TOKENS_ON_PASSWORD_CHANGE, String.valueOf(invalidateOnPasswordChange));
         return new LoginService(config, storage, mock(TokenManager.class), null, () -> permissionsService);
+    }
+
+    private LoginService createLockoutLoginService(MutableClock clock) throws StorageException {
+        Config config = mock(Config.class);
+        when(config.getInteger(Keys.WEB_LOGIN_MAX_ATTEMPTS)).thenReturn(5);
+        when(config.getInteger(Keys.WEB_LOGIN_LOCKOUT_MINUTES)).thenReturn(15);
+
+        User lockoutUser = new User();
+        lockoutUser.setId(1);
+        lockoutUser.setEmail("user@example.com");
+        lockoutUser.setPassword("correct-password");
+
+        Storage lockoutStorage = mock(Storage.class);
+        when(lockoutStorage.getObject(eq(User.class), any(Request.class))).thenReturn(lockoutUser);
+
+        return new LoginService(
+                config, lockoutStorage, mock(TokenManager.class), null, () -> permissionsService, clock);
     }
 
     private void loginSession(Date loginTime) {
@@ -162,6 +213,57 @@ public class LoginServiceTest {
 
         assertNotNull(createLoginService(false).login(request));
         verify(session, never()).invalidate();
+    }
+
+    @Test
+    public void testNormalLoginSucceeds() throws StorageException {
+        var clock = new MutableClock(1_700_000_000_000L);
+        var service = createLockoutLoginService(clock);
+        assertNotNull(service.login("user@example.com", "correct-password", (Integer) null));
+    }
+
+    @Test
+    public void testFailuresBelowThresholdResetOnSuccess() throws StorageException {
+        var clock = new MutableClock(1_700_000_000_000L);
+        var service = createLockoutLoginService(clock);
+        for (int i = 0; i < 4; i++) {
+            assertNull(service.login("user@example.com", "wrong-password", (Integer) null));
+        }
+
+        assertNotNull(service.login("user@example.com", "correct-password", (Integer) null));
+
+        for (int i = 0; i < 4; i++) {
+            assertNull(service.login("user@example.com", "wrong-password", (Integer) null));
+        }
+        assertNotNull(service.login("user@example.com", "correct-password", (Integer) null));
+    }
+
+    @Test
+    public void testAccountLockedAfterFiveFailedAttempts() throws StorageException {
+        var clock = new MutableClock(1_700_000_000_000L);
+        var service = createLockoutLoginService(clock);
+        for (int i = 0; i < 5; i++) {
+            assertNull(service.login("user@example.com", "wrong-password", (Integer) null));
+        }
+
+        assertThrows(AccountLockedException.class, () ->
+                service.login("user@example.com", "correct-password", (Integer) null));
+    }
+
+    @Test
+    public void testAccountUnlocksAfterFifteenMinutes() throws StorageException {
+        var clock = new MutableClock(1_700_000_000_000L);
+        var service = createLockoutLoginService(clock);
+        for (int i = 0; i < 5; i++) {
+            assertNull(service.login("user@example.com", "wrong-password", (Integer) null));
+        }
+
+        clock.advanceMinutes(14);
+        assertThrows(AccountLockedException.class, () ->
+                service.login("user@example.com", "correct-password", (Integer) null));
+
+        clock.advanceMinutes(1);
+        assertNotNull(service.login("user@example.com", "correct-password", (Integer) null));
     }
 
 }

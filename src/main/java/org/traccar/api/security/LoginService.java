@@ -41,9 +41,11 @@ import jakarta.servlet.http.HttpSession;
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;
 import java.security.GeneralSecurityException;
+import java.time.Clock;
 import java.util.Date;
 import java.util.Locale;
 import java.util.Objects;
+import java.util.concurrent.ConcurrentHashMap;
 
 @Singleton
 public class LoginService {
@@ -59,21 +61,37 @@ public class LoginService {
     private final boolean forceOpenId;
     private final boolean allowOpenIdRegistration;
     private final boolean invalidateOnPasswordChange;
+    private final int maxLoginAttempts;
+    private final long lockoutDurationMillis;
+    private final Clock clock;
+    private final ConcurrentHashMap<String, FailedLoginState> failedLogins = new ConcurrentHashMap<>();
+
+    private record FailedLoginState(int attempts, long lockedUntilMillis) {
+    }
 
     @Inject
     public LoginService(
             Config config, Storage storage, TokenManager tokenManager, @Nullable LdapProvider ldapProvider,
             Provider<PermissionsService> permissionsServiceProvider) {
+        this(config, storage, tokenManager, ldapProvider, permissionsServiceProvider, Clock.systemUTC());
+    }
+
+    LoginService(
+            Config config, Storage storage, TokenManager tokenManager, @Nullable LdapProvider ldapProvider,
+            Provider<PermissionsService> permissionsServiceProvider, Clock clock) {
         this.storage = storage;
         this.config = config;
         this.tokenManager = tokenManager;
         this.ldapProvider = ldapProvider;
         this.permissionsServiceProvider = permissionsServiceProvider;
+        this.clock = clock;
         serviceAccountToken = config.getString(Keys.WEB_SERVICE_ACCOUNT_TOKEN);
         forceLdap = config.getBoolean(Keys.LDAP_FORCE);
         forceOpenId = config.getBoolean(Keys.OPENID_FORCE);
         allowOpenIdRegistration = config.getBoolean(Keys.OPENID_ALLOW_REGISTRATION);
         invalidateOnPasswordChange = config.getBoolean(Keys.WEB_INVALIDATE_TOKENS_ON_PASSWORD_CHANGE);
+        maxLoginAttempts = config.getInteger(Keys.WEB_LOGIN_MAX_ATTEMPTS);
+        lockoutDurationMillis = config.getInteger(Keys.WEB_LOGIN_LOCKOUT_MINUTES) * 60_000L;
     }
 
     public boolean isSessionInvalidated(User user, HttpSession session) {
@@ -144,6 +162,7 @@ public class LoginService {
         }
 
         email = email.trim().toLowerCase(Locale.ROOT);
+        checkAccountNotLocked(email);
         User user = storage.getObject(User.class, new Request(
                 new Columns.All(), new Condition.Equals("email", email)));
         if (user == null) {
@@ -155,6 +174,7 @@ public class LoginService {
                     || !forceLdap && user.isPasswordValid(password)) {
                 checkUserCode(user, code);
                 checkUserEnabled(user);
+                failedLogins.remove(email);
                 return new LoginResult(user, loginTime);
             }
         } else {
@@ -162,10 +182,40 @@ public class LoginService {
                 user = ldapProvider.getUser(email);
                 user.setId(storage.addObject(user, new Request(new Columns.Exclude("id"))));
                 checkUserEnabled(user);
+                failedLogins.remove(email);
                 return new LoginResult(user, loginTime);
             }
         }
+        recordFailedAttempt(email);
         return null;
+    }
+
+    private void checkAccountNotLocked(String email) {
+        if (maxLoginAttempts <= 0 || lockoutDurationMillis <= 0) {
+            return;
+        }
+        FailedLoginState state = failedLogins.get(email);
+        if (state != null && state.lockedUntilMillis() > 0) {
+            if (clock.millis() < state.lockedUntilMillis()) {
+                throw new AccountLockedException();
+            }
+            failedLogins.remove(email, state);
+        }
+    }
+
+    private void recordFailedAttempt(String email) {
+        if (maxLoginAttempts <= 0 || lockoutDurationMillis <= 0) {
+            return;
+        }
+        long now = clock.millis();
+        failedLogins.compute(email, (key, current) -> {
+            if (current != null && current.lockedUntilMillis() > 0 && now >= current.lockedUntilMillis()) {
+                current = null;
+            }
+            int nextAttempts = current == null ? 1 : current.attempts() + 1;
+            long lockedUntil = nextAttempts >= maxLoginAttempts ? now + lockoutDurationMillis : 0L;
+            return new FailedLoginState(nextAttempts, lockedUntil);
+        });
     }
 
     public LoginResult login(String email, String name, Boolean administrator) throws StorageException {

@@ -21,6 +21,7 @@ import org.traccar.broadcast.BroadcastService;
 import org.traccar.config.Config;
 import org.traccar.config.Keys;
 import org.traccar.helper.LogAction;
+import org.traccar.helper.PasswordPolicy;
 import org.traccar.helper.model.UserUtil;
 import org.traccar.model.BaseModel;
 import org.traccar.model.Device;
@@ -118,6 +119,9 @@ public abstract class BaseObjectResource<T extends BaseModel> extends BaseResour
             User before = storage.getObject(User.class, new Request(
                     new Columns.All(), new Condition.Equals("id", entity.getId())));
             permissionsService.checkUserUpdate(getUserId(), before, after);
+            if (after.getPlainPassword() != null) {
+                PasswordPolicy.validate(after.getPlainPassword());
+            }
             skipReadonly = permissionsService.getUser(getUserId())
                     .compare(after, "notificationTokens", "termsAccepted");
         }

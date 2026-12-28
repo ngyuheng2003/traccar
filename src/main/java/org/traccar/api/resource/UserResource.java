@@ -20,6 +20,7 @@ import org.traccar.api.BaseObjectResource;
 import org.traccar.config.Config;
 import org.traccar.config.Keys;
 import org.traccar.helper.LogAction;
+import org.traccar.helper.PasswordPolicy;
 import org.traccar.helper.SessionHelper;
 import org.traccar.helper.model.UserUtil;
 import org.traccar.model.Device;
@@ -124,6 +125,10 @@ public class UserResource extends BaseObjectResource<User> {
                 }
                 UserUtil.setUserDefaults(entity, config);
             }
+        }
+
+        if (entity.getPlainPassword() != null) {
+            PasswordPolicy.validate(entity.getPlainPassword());
         }
 
         entity.setId(storage.addObject(entity, new Request(new Columns.Exclude("id"))));

@@ -33,7 +33,7 @@ public final class PasswordPolicy {
 
     public static void validate(String password) {
         if (!isValid(password)) {
-            throw new IllegalArgumentException(MESSAGE);
+            throw new PasswordPolicyException();
         }
     }
 

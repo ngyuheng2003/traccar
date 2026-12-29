@@ -187,6 +187,10 @@ public class WebServer implements LifecycleObject {
             LOGGER.warn("Failed to load API resources");
         }
         servletHandler.addServlet(new ServletHolder(new ServletContainer(resourceConfig)), "/api/*");
+
+        servletHandler.addFilter(
+                new FilterHolder(injector.getInstance(SessionCookieFilter.class)),
+                "/*", EnumSet.of(DispatcherType.REQUEST));
     }
 
     private void initSessionConfig(ServletContextHandler servletHandler) {

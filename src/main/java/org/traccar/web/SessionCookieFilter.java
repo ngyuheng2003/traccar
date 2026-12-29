@@ -15,6 +15,9 @@
  */
 package org.traccar.web;
 
+import org.traccar.config.Config;
+import org.traccar.config.Keys;
+
 import jakarta.inject.Inject;
 import jakarta.inject.Singleton;
 import jakarta.servlet.Filter;
@@ -25,9 +28,6 @@ import jakarta.servlet.ServletResponse;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import jakarta.servlet.http.HttpServletResponseWrapper;
-import org.traccar.config.Config;
-import org.traccar.config.Keys;
-
 import java.io.IOException;
 import java.util.ArrayList;
 import java.util.List;

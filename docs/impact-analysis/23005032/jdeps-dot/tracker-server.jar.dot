@@ -1,0 +1,31 @@
+digraph "tracker-server.jar" {
+    // Path: target\tracker-server.jar
+   "org.traccar.MainModule"                           -> "org.traccar.api.security.LoginService (tracker-server.jar)";
+   "org.traccar.api.AsyncSocketServlet"               -> "org.traccar.api.security.LoginService (tracker-server.jar)";
+   "org.traccar.api.ExtendedObjectResource"           -> "org.traccar.api.BaseObjectResource (tracker-server.jar)";
+   "org.traccar.api.MediaFilter"                      -> "org.traccar.api.security.LoginService (tracker-server.jar)";
+   "org.traccar.api.SimpleObjectResource"             -> "org.traccar.api.BaseObjectResource (tracker-server.jar)";
+   "org.traccar.api.resource.DeviceResource"          -> "org.traccar.api.BaseObjectResource (tracker-server.jar)";
+   "org.traccar.api.resource.OidcResource"            -> "org.traccar.api.signature.TokenManager (tracker-server.jar)";
+   "org.traccar.api.resource.OidcResource"            -> "org.traccar.api.signature.TokenManager$TokenData (tracker-server.jar)";
+   "org.traccar.api.resource.PasswordResource"        -> "org.traccar.api.signature.TokenManager (tracker-server.jar)";
+   "org.traccar.api.resource.PasswordResource"        -> "org.traccar.api.signature.TokenManager$TokenData (tracker-server.jar)";
+   "org.traccar.api.resource.SessionResource"         -> "org.traccar.api.security.LoginService (tracker-server.jar)";
+   "org.traccar.api.resource.SessionResource"         -> "org.traccar.api.signature.TokenManager (tracker-server.jar)";
+   "org.traccar.api.resource.SessionResource"         -> "org.traccar.api.signature.TokenManager$TokenData (tracker-server.jar)";
+   "org.traccar.api.resource.ShareResource"           -> "org.traccar.api.signature.TokenManager (tracker-server.jar)";
+   "org.traccar.api.resource.UnsubscribeResource"     -> "org.traccar.api.signature.TokenManager (tracker-server.jar)";
+   "org.traccar.api.resource.UnsubscribeResource"     -> "org.traccar.api.signature.TokenManager$TokenData (tracker-server.jar)";
+   "org.traccar.api.resource.UserResource"            -> "org.traccar.api.BaseObjectResource (tracker-server.jar)";
+   "org.traccar.api.security.LoginService"            -> "org.traccar.api.signature.TokenManager (tracker-server.jar)";
+   "org.traccar.api.security.LoginService"            -> "org.traccar.api.signature.TokenManager$TokenData (tracker-server.jar)";
+   "org.traccar.api.security.OidcSessionManager"      -> "org.traccar.api.signature.TokenManager (tracker-server.jar)";
+   "org.traccar.api.security.OidcSessionManager"      -> "org.traccar.api.signature.TokenManager$TokenData (tracker-server.jar)";
+   "org.traccar.api.security.SecurityRequestFilter"   -> "org.traccar.api.security.LoginService (tracker-server.jar)";
+   "org.traccar.api.signature.TokenManager"           -> "org.traccar.api.signature.TokenManager$TokenData (tracker-server.jar)";
+   "org.traccar.api.signature.TokenManager$TokenData" -> "org.traccar.api.signature.TokenManager (tracker-server.jar)";
+   "org.traccar.database.OpenIdProvider"              -> "org.traccar.api.security.LoginService (tracker-server.jar)";
+   "org.traccar.notification.TextTemplateFormatter"   -> "org.traccar.api.signature.TokenManager (tracker-server.jar)";
+   "org.traccar.web.McpAuthFilter"                    -> "org.traccar.api.security.LoginService (tracker-server.jar)";
+   "org.traccar.web.WebServer"                        -> "org.traccar.api.security.LoginService (tracker-server.jar)";
+}
